@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect, useRef } from 'react';
 import { Barcode, Search, Plus, Minus, Trash2, Printer, CreditCard, Banknote, Smartphone, Store, Calculator, User, Phone, UserPlus, X, FileText, BookOpen, Clock, RefreshCw, Edit3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../utils/api';
@@ -59,6 +60,13 @@ const POS = () => {
 
   // Billing Cycle & Payment Mode State
   const [paymentMethod, setPaymentMethod] = useState('Cash'); // 'Cash' | 'Card' | 'UPI' | 'Credit'
+  const [businessDay, setBusinessDay] = useState(() => new Date());
+  useEffect(() => {
+    const midnight = new Date(businessDay);
+    midnight.setHours(24, 0, 0, 0);
+    const timer = setTimeout(() => setBusinessDay(new Date()), Math.max(0, midnight.getTime() - Date.now()));
+    return () => clearTimeout(timer);
+  }, [businessDay]);
   const [billingCycle, setBillingCycle] = useState('15 Days'); // '10 Days' | '15 Days' | '30 Days'
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
@@ -199,11 +207,11 @@ const POS = () => {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => scheduleRequest(() => {
     fetchProducts();
     fetchCustomers();
     fetchCreditCustomers();
-  }, []);
+  }), []);
 
   // Close customer dropdown on outside click
   useEffect(() => {
@@ -554,8 +562,9 @@ const POS = () => {
     setIsSubmitting(true);
     const finalCustomerName = customerName.trim() || 'Walk-in Customer';
     const finalCustomerPhone = customerPhone.trim() || '';
-    const billNo = `POS-${Date.now().toString().slice(-6)}`;
-    const billDate = new Date().toLocaleString('en-IN', {
+    const checkoutTime = new Date();
+    const billNo = `POS-${checkoutTime.getTime().toString().slice(-6)}`;
+    const billDate = checkoutTime.toLocaleString('en-IN', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -1580,7 +1589,7 @@ const POS = () => {
                       <div className="flex justify-between items-center text-[11px] text-amber-900 pt-1 border-t border-amber-200/70">
                         <span>Expected Due Date:</span>
                         <span className="font-bold font-mono">
-                          {new Date(Date.now() + (billingCycle.includes('10') ? 10 : billingCycle.includes('30') ? 30 : 15) * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                          {new Date(businessDay.getTime() + (billingCycle.includes('10') ? 10 : billingCycle.includes('30') ? 30 : 15) * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </span>
                       </div>
 

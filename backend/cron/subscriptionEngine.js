@@ -87,9 +87,9 @@ const resumeIfDue = async (sub, today, costPaise) => {
 };
 
 /** Build the order line items, taking names and images from the products. */
-const buildOrderItems = async (sub) => {
+const buildOrderItems = async (sub, session) => {
   const ids = (sub.items || []).map((i) => i.product).filter(Boolean);
-  const products = await Product.find({ _id: { $in: ids } }).select('name image').lean();
+  const products = await Product.find({ _id: { $in: ids } }).select('name image').session(session).lean();
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   return (sub.items || []).map((item) => {
@@ -125,43 +125,79 @@ const processSubscription = async (sub, deliveryDate, today) => {
   const user = await User.findById(sub.user);
   if (!user) return 'no-user';
 
-  // Claim the day before anything irreversible happens. The unique index on
-  // (subscription, deliveryDate) is what makes a second run a no-op: the
-  // duplicate-key error below is the expected outcome, not a failure.
-  let claim;
+  // Commit every financial write together. The transaction callback may be retried,
+  // so customer notifications are sent only after a successful commit.
+  let remainingPaise;
   try {
-    claim = await SubscriptionDelivery.create({
-      subscription: sub._id,
-      user: sub.user,
-      deliveryDate,
-      amount: toRupees(costPaise),
-      status: 'claimed'
+    remainingPaise = await mongoose.connection.transaction(async (session) => {
+      const [claim] = await SubscriptionDelivery.create([{
+        subscription: sub._id, user: sub.user, deliveryDate, amount: toRupees(costPaise)
+      }], { session });
+      const debited = await User.findOneAndUpdate(
+        { _id: user._id, walletBalance: { $gte: toRupees(costPaise) } },
+        { $inc: { walletBalance: -toRupees(costPaise) } },
+        { session, returnDocument: 'after' }
+      );
+      if (!debited) {
+        await Subscription.updateOne({ _id: sub._id }, {
+          $set: { status: 'Paused', pausedReason: 'insufficient_balance' }
+        }, { session });
+        claim.status = 'failed';
+        claim.note = INSUFFICIENT_BALANCE_NOTE;
+        await claim.save({ session });
+        return null;
+      }
+
+      const orderItems = await buildOrderItems(sub, session);
+      const [order] = await Order.create([{
+        user: sub.user,
+        subscription: sub._id,
+        name: sub.name || user.name,
+        phone: sub.phone || user.phone,
+        orderItems,
+        shippingAddress: {
+          address: sub.deliveryAddress,
+          city: 'Navi Mumbai',
+          postalCode: '000000',
+          country: 'India'
+        },
+        paymentMethod: 'Wallet',
+        paymentStatus: 'PAID',
+        taxPrice: 0,
+        totalPrice: toRupees(costPaise),
+        // Paid from the wallet at generation time — the money has actually moved.
+        isPaid: true,
+        paidAt: new Date(),
+        isDelivered: false,
+        deliverySlot: sub.deliverySlot || 'Morning',
+        scheduledDeliveryDate: deliveryDate,
+        // The subscription's delivery person, so the order shows up in their app.
+        deliveryStaff: sub.assignedStaff || undefined,
+        orderSource: 'App'
+      }], { session });
+      await WalletTransaction.create([{
+        user: user._id,
+        amount: toRupees(costPaise),
+        type: 'debit',
+        description: `Milk delivery ${istDateKey(deliveryDate)} (subscription)`,
+        balanceAfter: debited.walletBalance
+      }], { session });
+      claim.status = 'charged';
+      claim.order = order._id;
+      await claim.save({ session });
+      return toPaise(debited.walletBalance);
     });
   } catch (error) {
-    if (error?.code === 11000) return 'already-processed';
-    throw error;
+    if (error.code !== 11000 || !error.keyPattern?.subscription || !error.keyPattern?.deliveryDate) throw error;
+    const prior = await SubscriptionDelivery.findOne({ subscription: sub._id, deliveryDate }).lean();
+    if (prior?.status === 'charged' || (prior?.status === 'failed' && prior.note === INSUFFICIENT_BALANCE_NOTE)) {
+      return 'already-processed';
+    }
+    throw new Error(`Delivery claim for subscription ${sub._id} on ${istDateKey(deliveryDate)} requires reconciliation`);
   }
 
-  // Debit atomically, and only while the balance still covers the crate. A
-  // customer's own order placed at the same moment cannot leave both debits
-  // standing on a balance that only covered one.
-  const debited = await User.findOneAndUpdate(
-    { _id: user._id, walletBalance: { $gte: toRupees(costPaise) } },
-    { $inc: { walletBalance: -toRupees(costPaise) } },
-    { returnDocument: 'after' }
-  );
-
-  // Auto-pause rather than deliver on credit. The claim row is left behind
-  // marked failed, so a re-run after a top-up does not double up on the day
-  // that was already refused.
-  if (!debited) {
+  if (remainingPaise === null) {
     const balancePaise = toPaise(user.walletBalance || 0);
-    sub.status = 'Paused';
-    sub.pausedReason = 'insufficient_balance';
-    await sub.save();
-    claim.status = 'failed';
-    claim.note = INSUFFICIENT_BALANCE_NOTE;
-    await claim.save();
     logger.info(
       `[engine] auto-paused subscription ${sub._id}: balance ${toRupees(balancePaise)} < cost ${toRupees(costPaise)}`
     );
@@ -176,62 +212,12 @@ const processSubscription = async (sub, deliveryDate, today) => {
     return 'auto-paused';
   }
 
-  let order;
-  try {
-    const orderItems = await buildOrderItems(sub);
-    order = await Order.create({
-      user: sub.user,
-      subscription: sub._id,
-      name: sub.name || user.name,
-      phone: sub.phone || user.phone,
-      orderItems,
-      shippingAddress: {
-        address: sub.deliveryAddress,
-        city: 'Navi Mumbai',
-        postalCode: '000000',
-        country: 'India'
-      },
-      paymentMethod: 'Wallet',
-      paymentStatus: 'PAID',
-      taxPrice: 0,
-      totalPrice: toRupees(costPaise),
-      // Paid from the wallet at generation time — the money has actually moved.
-      isPaid: true,
-      paidAt: new Date(),
-      isDelivered: false,
-      deliverySlot: sub.deliverySlot || 'Morning',
-      scheduledDeliveryDate: deliveryDate,
-      // The subscription's delivery person, so the order shows up in their app.
-      deliveryStaff: sub.assignedStaff || undefined,
-      orderSource: 'App'
-    });
-  } catch (error) {
-    // Put the money back so a failed order never leaves a silent charge.
-    await User.findByIdAndUpdate(user._id, { $inc: { walletBalance: toRupees(costPaise) } });
-    claim.status = 'failed';
-    claim.note = `Order creation failed: ${error.message}`;
-    await claim.save();
-    throw error;
-  }
-
-  await WalletTransaction.create({
-    user: user._id,
-    amount: toRupees(costPaise),
-    type: 'debit',
-    description: `Milk delivery ${istDateKey(deliveryDate)} (subscription)`,
-    balanceAfter: toRupees(toPaise(debited.walletBalance))
-  });
-
-  claim.status = 'charged';
-  claim.order = order._id;
-  await claim.save();
-
   // Low-balance warning. Email is the only channel wired up — SMS/WhatsApp
   // would need a paid provider this project doesn't have. Email is optional
   // at signup, so this is a best-effort nudge, not the primary safety net;
   // the in-app banner and the auto-pause above are what actually protect
   // against delivering on credit.
-  const remainingPaise = toPaise(debited.walletBalance);
+
   if (remainingPaise < costPaise * 3) {
     logger.info(
       `[low balance] ${user.phone} at ₹${toRupees(remainingPaise)} after tonight's charge`
@@ -272,6 +258,7 @@ export const runSubscriptionEngine = async ({ date, batchSize = 200 } = {}) => {
     errors: 0
   };
 
+  await SubscriptionDelivery.init();
   const cursor = Subscription.find({ status: { $in: ['Active', 'Paused'] } })
     .batchSize(batchSize)
     .cursor();
@@ -312,7 +299,7 @@ if (isDirectRun) {
     const summary = await runSubscriptionEngine();
     logger.info(`[engine] ${JSON.stringify(summary)}`);
     await mongoose.disconnect();
-    process.exit(0);
+    process.exitCode = summary.errors > 0 ? 1 : 0;
   } catch (error) {
     logger.error(`[engine] run failed: ${error.message}`);
     process.exit(1);

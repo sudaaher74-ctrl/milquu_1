@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { IndianRupee, Clock, CheckCircle2, XCircle, FileText, Search, RefreshCw } from 'lucide-react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useEffect, useState } from 'react';
+
+import { Clock, CheckCircle2, FileText, Search, RefreshCw } from 'lucide-react';
 import api from '../../utils/api.js';
 import toast from '../../utils/toast';
 
@@ -23,9 +24,7 @@ const AdminWithdrawals = () => {
     }
   };
 
-  useEffect(() => {
-    fetchRequests();
-  }, []);
+  useEffect(() => scheduleRequest(fetchRequests), []);
 
   const handleUpdateStatus = async (id, status) => {
     let remarks = '';

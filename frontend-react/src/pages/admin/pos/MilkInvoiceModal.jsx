@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, Printer, Download, Share2, FileText, CheckCircle2, Clock, MapPin, Phone, User, Calendar, IndianRupee, Copy, QrCode, Filter } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Printer, Download, Share2, FileText, MapPin, Phone, Calendar, Copy, QrCode, Filter } from 'lucide-react';
 import { useBusinessSettings } from '../../../utils/useBusinessSettings';
 import { DAIRY_KHATA_BANK_DETAILS, getDateKey, getOrderDateKey, formatKhataDate } from '../../../utils/khataPaymentConfig';
 import jsPDF from 'jspdf';
@@ -8,7 +8,6 @@ import api from '../../../utils/api';
 import toast from '../../../utils/toast';
 
 const MilkInvoiceModal = ({
-  showInvoiceModal,
   setShowInvoiceModal,
   customer,
   targetBill = null,
@@ -18,55 +17,23 @@ const MilkInvoiceModal = ({
   const invoiceRef = useRef(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [allOrders, setAllOrders] = useState([]);
-  const [loadingOrders, setLoadingOrders] = useState(false);
-  const [filterMode, setFilterMode] = useState('unpaid'); // 'bill' | 'period' | 'unpaid' | '10days' | '15days' | 'thisMonth' | 'all' | 'custom'
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
+  const hasPeriod = initialDateRange?.startDate && initialDateRange?.endDate;
+  const [filterMode, setFilterMode] = useState(targetBill ? 'bill' : hasPeriod ? 'period' : 'unpaid');
+  const [customStartDate, setCustomStartDate] = useState(targetBill ? getDateKey(targetBill.startDate) : initialDateRange?.startDate || '');
+  const [customEndDate, setCustomEndDate] = useState(targetBill ? getDateKey(targetBill.endDate) : initialDateRange?.endDate || '');
+  const customerId = customer.customerId || customer.userId || customer._id;
 
   useEffect(() => {
-    if (showInvoiceModal && customer) {
-      if (targetBill) {
-        setFilterMode('bill');
-        const bStart = getDateKey(targetBill.startDate);
-        const bEnd = getDateKey(targetBill.endDate);
-        setCustomStartDate(bStart);
-        setCustomEndDate(bEnd);
-      } else if (initialDateRange?.startDate && initialDateRange?.endDate) {
-        setFilterMode('period');
-        setCustomStartDate(initialDateRange.startDate);
-        setCustomEndDate(initialDateRange.endDate);
-      } else {
-        setFilterMode('unpaid');
-      }
+    if (!customerId) return;
+    const controller = new AbortController();
+    api.get(`/api/erp/credit-customers/${customerId}/orders`, { signal: controller.signal })
+      .then(({ data }) => { if (Array.isArray(data)) setAllOrders(data); })
+      .catch((err) => {
+        if (!controller.signal.aborted) console.warn('Could not fetch extra order history:', err);
+      });
+    return () => controller.abort();
+  }, [customerId]);
 
-      // If customer already has orders in state, initialize with them
-      if (Array.isArray(customer.orders) && customer.orders.length > 0) {
-        setAllOrders(customer.orders);
-      }
-      
-      // Also fetch full order history if available
-      const customerId = customer.customerId || customer.userId || customer._id;
-      if (customerId) {
-        setLoadingOrders(true);
-        api.get(`/api/erp/credit-customers/${customerId}/orders`)
-          .then((res) => {
-            if (Array.isArray(res.data) && res.data.length > 0) {
-              setAllOrders(res.data);
-            }
-          })
-          .catch((err) => {
-            console.warn('Could not fetch extra order history, using active orders:', err);
-          })
-          .finally(() => {
-            setLoadingOrders(false);
-          });
-      }
-    }
-  }, [showInvoiceModal, customer, targetBill, initialDateRange]);
-
-  if (!showInvoiceModal || !customer) return null;
-
-  // Calculate totals from orders with cycle/date filtering
   const rawOrders = allOrders.length > 0 ? allOrders : (customer.orders || []);
   
   const displayOrders = rawOrders.filter((ord) => {
@@ -843,4 +810,10 @@ const MilkInvoiceModal = ({
   );
 };
 
-export default MilkInvoiceModal;
+export default function Invoice(props) {
+  if (!props.showInvoiceModal || !props.customer) return null;
+  const { customer, targetBill, initialDateRange } = props;
+  const key = [customer.customerId || customer.userId || customer._id, targetBill?._id,
+    targetBill?.startDate, targetBill?.endDate, initialDateRange?.startDate, initialDateRange?.endDate].join('/');
+  return <MilkInvoiceModal key={key} {...props} />;
+}

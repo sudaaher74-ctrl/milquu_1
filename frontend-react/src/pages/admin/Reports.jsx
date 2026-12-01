@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import api from '../../utils/api.js';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import { 
-  FileText, Download, FileSpreadsheet, Calendar, 
-  TrendingUp, Package, Users, Truck, DollarSign, PieChart, ShieldCheck
+  FileText, FileSpreadsheet, Calendar,
+  TrendingUp, Package, DollarSign, PieChart
 } from 'lucide-react';
 import toast from '../../utils/toast';
 
@@ -52,7 +52,7 @@ const Reports = () => {
 
   const fetchReportData = async (reportId) => {
     switch (reportId) {
-      case 'financial':
+      case 'financial': {
         const e1 = await api.get('/api/erp/expenses');
         const o1 = await api.get('/api/erp/orders');
         // Sales are paid orders; unpaid (khata / cash-on-delivery) bills are listed separately.
@@ -64,7 +64,8 @@ const Reports = () => {
           { type: 'Cost', source: 'Cost of Goods Sold (COGS)', amount: paid.reduce((a,b)=>a+(b.totalCogs||0),0) },
           { type: 'Cost', source: 'Operating Expenses', amount: e1.data.reduce((a,b)=>a+(b.amount||0),0) }
         ];
-      case 'sales':
+      }
+      case 'sales': {
         const orders = await api.get('/api/erp/orders');
         return orders.data.map(o => ({
           OrderId: o._id,
@@ -76,7 +77,8 @@ const Reports = () => {
           Amount: o.totalPrice || 0,
           Date: new Date(o.createdAt).toLocaleDateString('en-IN')
         }));
-      case 'inventory':
+      }
+      case 'inventory': {
         const products = await api.get('/api/products');
         return products.data.map(p => ({
           Product: p.name,
@@ -84,7 +86,8 @@ const Reports = () => {
           Price: p.price,
           Stock: p.stock || 0
         }));
-      case 'procurement':
+      }
+      case 'procurement': {
         const procs = await api.get('/api/erp/procurements');
         return procs.data.map(p => ({
           Farmer: p.farmerName,
@@ -97,6 +100,7 @@ const Reports = () => {
           Payout: p.totalAmount,
           Date: new Date(p.date).toLocaleDateString('en-IN')
         }));
+      }
       default:
         return [];
     }

@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Heart, Leaf, Users } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';

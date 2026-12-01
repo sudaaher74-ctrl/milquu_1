@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -11,14 +11,12 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   PieChart,
   Pie,
   Cell
 } from 'recharts';
 import { 
-  TrendingUp, TrendingDown, IndianRupee, Store, Globe, 
-  Sparkles, Layers, Droplets, Calendar, CheckCircle2, ChevronRight
+   Calendar
 } from 'lucide-react';
 
 /**
@@ -73,7 +71,7 @@ export const ChartGradients = () => (
 /**
  * High-End Frosted Glass Custom Tooltip
  */
-export const GlassTooltip = ({ active, payload, label, unit = '₹', isVolume = false }) => {
+export const GlassTooltip = ({ active, payload, label, isVolume = false }) => {
   if (!active || !payload || !payload.length) return null;
 
   return (
@@ -146,8 +144,8 @@ export const PremiumTrajectoryChart = ({ data = [], height = 300, className = ''
   const totalRev = data.reduce((sum, d) => sum + (d.revenue || 0), 0);
   const totalProfit = data.reduce((sum, d) => sum + (d.profit || 0), 0);
   const totalVolume = data.reduce((sum, d) => sum + (d.salesVolume || 0), 0);
-  const totalShop = data.reduce((sum, d) => sum + (d.shopRevenue || 0), 0);
-  const totalWeb = data.reduce((sum, d) => sum + (d.webRevenue || 0), 0);
+
+
   const peakRev = Math.max(...data.map(d => d.revenue || 0), 0);
 
   return (
@@ -338,7 +336,7 @@ export const PremiumTrajectoryChart = ({ data = [], height = 300, className = ''
  * - Repayments (-)
  * - Outstanding running balance line
  */
-export const PremiumFinancierCashflowChart = ({ transactions = [], metrics = {}, profitAnalytics = {} }) => {
+export const PremiumFinancierCashflowChart = ({ transactions = [] }) => {
   // Aggregate transactions by date for a smooth trend
   const timelineMap = {};
   

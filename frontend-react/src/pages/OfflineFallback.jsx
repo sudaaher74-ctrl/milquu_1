@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { WifiOff, RefreshCw } from 'lucide-react';
 
 export default function OfflineFallback() {

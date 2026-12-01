@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { useNavigate } from 'react-router-dom';
 import { Home, AlertCircle } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';

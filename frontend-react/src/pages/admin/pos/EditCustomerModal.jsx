@@ -1,40 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X, User, Phone, MapPin, Clock, CreditCard, FileText, Trash2, Check, AlertTriangle } from 'lucide-react';
 
 const EditCustomerModal = ({
-  showEditModal,
   setShowEditModal,
   customer,
   handleSaveCustomerEdit,
   handleDeleteCustomer,
   isSaving
 }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    address: '',
-    billingCycle: '15 Days',
-    creditLimit: '',
-    creditNotes: ''
-  });
+  const [formData, setFormData] = useState(() => ({
+    name: customer.name || '',
+    phone: customer.phone || '',
+    address: customer.address || '',
+    billingCycle: customer.billingCycle || '15 Days',
+    creditLimit: customer.creditLimit !== undefined ? customer.creditLimit : '',
+    creditNotes: customer.creditNotes || ''
+  }));
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    if (customer) {
-      setFormData({
-        name: customer.name || '',
-        phone: customer.phone || '',
-        address: customer.address || '',
-        billingCycle: customer.billingCycle || '15 Days',
-        creditLimit: customer.creditLimit !== undefined ? customer.creditLimit : '',
-        creditNotes: customer.creditNotes || ''
-      });
-      setShowDeleteConfirm(false);
-    }
-  }, [customer]);
-
-  if (!showEditModal || !customer) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -274,4 +257,8 @@ const EditCustomerModal = ({
   );
 };
 
-export default EditCustomerModal;
+export default function EditCustomer(props) {
+  if (!props.showEditModal || !props.customer) return null;
+  const customer = props.customer;
+  return <EditCustomerModal key={customer.customerId || customer.userId || customer._id} {...props} />;
+}

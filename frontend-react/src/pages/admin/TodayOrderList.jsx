@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import { motion } from 'framer-motion';
-import { RefreshCw, Download, Users, Package, Clock, CheckCircle, Bike } from 'lucide-react';
+import { RefreshCw, Download, Users, Package, Clock, CheckCircle } from 'lucide-react';
 import { generateDeliveryReportPDF } from '../../utils/reportUtils.js';
 
 const TodayOrderList = () => {
@@ -22,7 +23,7 @@ const TodayOrderList = () => {
     }
   };
 
-  useEffect(() => { fetchTodayOrders(); }, []);
+  useEffect(() => scheduleRequest(fetchTodayOrders), []);
 
   const handleAssignStaff = async (subId, staffId) => {
     setAssigningId(subId);

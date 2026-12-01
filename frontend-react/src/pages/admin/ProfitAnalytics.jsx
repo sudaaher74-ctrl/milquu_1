@@ -1,13 +1,12 @@
 import React from 'react';
 import api from '../../utils/api.js';
-import { motion } from 'framer-motion';
+
 import { 
   TrendingUp, TrendingDown, DollarSign, PieChart as PieChartIcon, 
   BarChart2, ArrowUpRight, ArrowDownRight, Calculator, Download
 } from 'lucide-react';
 import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, PieChart, Pie, Cell, Legend
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
 import { ChartGradients, GlassTooltip, GlowingDot } from '../../components/admin/charts/PremiumChart.jsx';
 
@@ -46,7 +45,7 @@ const ProfitAnalytics = () => {
     inventoryValue: 0,
     orders: 0
   });
-  const [loading, setLoading] = React.useState(true);
+
 
   React.useEffect(() => {
     const fetchAnalytics = async () => {
@@ -55,8 +54,6 @@ const ProfitAnalytics = () => {
         setAnalytics(res.data);
       } catch (error) {
         console.error("Failed to fetch analytics", error);
-      } finally {
-        setLoading(false);
       }
     };
     fetchAnalytics();
@@ -244,7 +241,7 @@ const ProfitAnalytics = () => {
             <h2 className="text-base font-bold text-milquu-dark">Most Profitable Products</h2>
           </div>
           <div className="p-0">
-            {topProfitable.map((p, i) => (
+            {topProfitable.map((p) => (
               <div key={p.name} className="p-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
                 <div className="flex justify-between items-start mb-1">
                   <h4 className="text-sm font-bold text-gray-800 leading-tight">{p.name}</h4>
@@ -266,7 +263,7 @@ const ProfitAnalytics = () => {
             <h2 className="text-base font-bold text-milquu-dark">Least Profitable Products</h2>
           </div>
           <div className="p-0">
-            {leastProfitable.map((p, i) => (
+            {leastProfitable.map((p) => (
               <div key={p.name} className="p-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
                 <div className="flex justify-between items-start mb-1">
                   <h4 className="text-sm font-bold text-gray-800 leading-tight">{p.name}</h4>

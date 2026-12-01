@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, MapPin, MessageCircle, Snowflake } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
@@ -10,8 +10,7 @@ import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { trackViewItem, trackGenerateLead, trackContact, trackAddToCart } from '../../utils/analytics';
 import { useCart } from '../../context/CartContext';
 
-const ProductPage = () => {
-  const { slug } = useParams();
+const ProductPage = ({ slug }) => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const product = productSEOData[slug];
@@ -46,7 +45,6 @@ const ProductPage = () => {
       }
     };
     if (product) {
-      setLoadingStock(true);
       fetchStock();
     }
     return () => { cancelled = true; };
@@ -434,4 +432,7 @@ const ProductPage = () => {
   );
 };
 
-export default ProductPage;
+export default function ProductRoute() {
+  const { slug } = useParams();
+  return <ProductPage key={slug} slug={slug} />;
+}

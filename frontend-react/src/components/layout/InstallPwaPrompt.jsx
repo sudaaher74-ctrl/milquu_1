@@ -1,23 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, X, Share, PlusSquare } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 export default function InstallPwaPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [isIOS, setIsIOS] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
+  const [isIOS] = useState(() => {
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
+    const isSafari = /safari/.test(userAgent) && !/crios|fxios|chrome/.test(userAgent);
+    return isIosDevice && isSafari;
+  });
+  const [isStandalone] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+  );
   const [showPrompt, setShowPrompt] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
-    // Check if already in standalone mode (installed)
-    const checkStandalone = 
-      window.matchMedia('(display-mode: standalone)').matches || 
-      window.navigator.standalone === true;
-    
-    setIsStandalone(checkStandalone);
-    if (checkStandalone) return;
+    if (isStandalone) return;
 
     // Check if user previously dismissed prompt in last 7 days
     const dismissedAt = localStorage.getItem('milquu_pwa_dismissed');
@@ -26,11 +27,7 @@ export default function InstallPwaPrompt() {
     }
 
     // Detect iOS Safari
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
-    const isSafari = /safari/.test(userAgent) && !/crios|fxios|chrome/.test(userAgent);
-    if (isIosDevice && isSafari) {
-      setIsIOS(true);
+    if (isIOS) {
       const timer = setTimeout(() => setShowPrompt(true), 2500);
       return () => clearTimeout(timer);
     }
@@ -44,7 +41,7 @@ export default function InstallPwaPrompt() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
+  }, [isStandalone, isIOS]);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;

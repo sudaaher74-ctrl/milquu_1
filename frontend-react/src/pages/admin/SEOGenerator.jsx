@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Copy, Check, Wand2 } from 'lucide-react';
 
 const SEOGenerator = () => {

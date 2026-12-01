@@ -36,7 +36,7 @@ class ErrorBoundary extends React.Component {
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return { hasError: true };
   }
 
@@ -102,7 +102,7 @@ export default function AppLayout() {
 
     const unsubscribe = eventBus.on('UNAUTHORIZED', handleUnauthorized);
     return () => unsubscribe();
-  }, [location.pathname, navigate]);
+  }, [location.pathname, location.search, navigate]);
 
   useEffect(() => {
     trackPageView(location.pathname + location.search);

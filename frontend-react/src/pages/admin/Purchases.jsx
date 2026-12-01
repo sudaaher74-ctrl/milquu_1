@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect, useMemo } from 'react';
 import api from '../../utils/api.js';
 import { ShoppingCart, Plus, Download, IndianRupee, BookOpen } from 'lucide-react';
 import { exportToExcel } from '../../utils/exportUtils.js';
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import 'jspdf-autotable';
 import html2canvas from 'html2canvas-pro';
 import PurchaseOrdersTab from './purchases/PurchaseOrdersTab';
 import { useBusinessSettings } from '../../utils/useBusinessSettings';
@@ -34,7 +35,7 @@ const Purchases = () => {
     vendorsWithDues: 0
   });
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+
 
   // Modal 1: Add / Edit Purchase Order
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -93,7 +94,7 @@ const Purchases = () => {
   // Fetch all initial data
   const fetchData = async () => {
     try {
-      setLoading(true);
+
       const [purchaseRes, productRes, vendorRes, finRes] = await Promise.all([
         api.get('/api/erp/purchases'),
         api.get('/api/products'),
@@ -111,14 +112,10 @@ const Purchases = () => {
       setFinanciers(finRes.data?.financiers || []);
     } catch (error) {
       console.error('Error fetching purchase & vendor data', error);
-    } finally {
-      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => scheduleRequest(fetchData), []);
 
   // Fetch Vendor Ledger
   const fetchVendorLedger = async (vendorName) => {
@@ -299,7 +296,7 @@ const Purchases = () => {
     if (document.fonts && document.fonts.ready) {
       try {
         await document.fonts.ready;
-      } catch (e) {
+      } catch {
         // Ignore font readiness errors
       }
     }

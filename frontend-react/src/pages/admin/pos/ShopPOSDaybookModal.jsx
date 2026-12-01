@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../../utils/scheduleRequest';
+import { useEffectEvent, useState, useEffect } from 'react';
 import { 
-  X, Banknote, Smartphone, CreditCard, TrendingUp, TrendingDown, 
-  Plus, Calendar, RefreshCw, AlertTriangle, CheckCircle2, Droplet, 
-  Receipt, Wallet, Trash2, ArrowUpRight, ArrowDownRight, Clock, User
+  X, Banknote,
+  Plus, Calendar, RefreshCw, Droplet,
+  Receipt, Wallet, ArrowUpRight, ArrowDownRight, Clock
 } from 'lucide-react';
 import api from '../../../utils/api';
 import toast from '../../../utils/toast';
@@ -89,20 +90,23 @@ export default function ShopPOSDaybookModal({ isOpen, onClose, products = [], on
     }
   };
 
-  useEffect(() => {
+  const loadDaybookForView = useEffectEvent(() => {
     if (isOpen) {
       fetchDaybook(selectedDate);
-      if (products.length > 0 && !wastageForm.productId) {
-        const defaultProd = products.find(p => (p.name || '').toLowerCase().includes('cow milk')) || products[0];
-        setWastageForm(prev => ({
-          ...prev,
-          productId: defaultProd.id || defaultProd._id,
-          productName: defaultProd.name,
-          lossValue: defaultProd.price || 64
-        }));
-      }
     }
-  }, [isOpen, selectedDate]);
+  });
+  useEffect(() => scheduleRequest(loadDaybookForView), [isOpen, selectedDate]);
+
+  if (isOpen && !wastageForm.productId && products.some(p => p.id || p._id)) {
+    const defaultProd = products.find(p => (p.id || p._id) && (p.name || '').toLowerCase().includes('cow milk'))
+      || products.find(p => p.id || p._id);
+    setWastageForm(prev => ({
+      ...prev,
+      productId: defaultProd.id || defaultProd._id,
+      productName: defaultProd.name,
+      lossValue: defaultProd.price || 64
+    }));
+  }
 
   const handleProductSelectForWastage = (prodId) => {
     const found = products.find(p => (p.id || p._id) === prodId);

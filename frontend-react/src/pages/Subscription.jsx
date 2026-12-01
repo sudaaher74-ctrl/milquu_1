@@ -1,11 +1,11 @@
 import { Helmet } from 'react-helmet-async';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../utils/api.js';
 import { useAuth } from '../context/AuthContext';
 import { rechargeWallet, RechargeError } from '../utils/razorpay';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, CalendarDays, Milk, Clock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CalendarDays, Milk } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
 import { trackSubscribe } from '../utils/analytics';
 
@@ -45,7 +45,7 @@ const Subscription = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedFreq, setSelectedFreq] = useState('daily');
   const [stockMap, setStockMap] = useState({});
-  const [selectedTime, setSelectedTime] = useState('morning');
+
   const [paymentMethod, setPaymentMethod] = useState('PHONEPE');
   const [formData, setFormData] = useState({
     name: '', phone: '', address: '', city: '', pincode: ''

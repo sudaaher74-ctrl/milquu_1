@@ -1,7 +1,7 @@
-import React from 'react';
+import 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Truck, Sparkles, ArrowRight, CheckCircle2, ChevronRight, Recycle } from 'lucide-react';
+import { ShieldCheck, Truck, Sparkles, ArrowRight, ChevronRight, Recycle } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
 import { GLASS_BOTTLE } from '../../data/glass-bottle';
 import { productSEOData } from '../../data/products-seo';

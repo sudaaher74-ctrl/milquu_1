@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { PackageOpen, MapPin, CheckCircle, Clock, XCircle, Search, Map, Download, Eye, X, Phone, MessageCircle, Package, Navigation, FileText, Monitor, Calendar } from 'lucide-react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect } from 'react';
+import { PackageOpen, MapPin, Clock, Search, Map, Eye, X, Phone, MessageCircle, Package, Navigation, FileText, Monitor, Calendar } from 'lucide-react';
 import api from '../../utils/api';
 import toast from '../../utils/toast';
 
@@ -205,7 +206,6 @@ const FreeSamples = () => {
   const [searchTerm, setSearchTerm]   = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  useEffect(() => { fetchSamples(); }, []);
 
   const fetchSamples = async () => {
     try {
@@ -221,6 +221,8 @@ const FreeSamples = () => {
     }
   };
 
+  useEffect(() => scheduleRequest(fetchSamples), []);
+
   const updateStatus = async (id, newStatus) => {
     if (newStatus === 'Rejected' && !window.confirm('Reject this free-sample request?')) return;
     try {
@@ -230,7 +232,7 @@ const FreeSamples = () => {
       if (selectedSample?._id === id) {
         setSelectedSample(prev => ({ ...prev, status: newStatus }));
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to update status.');
     }
   };

@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
 import api from '../../utils/api.js';
 import { 
   LayoutDashboard, ShoppingBag, Users, LogOut, ArrowLeft, 
-  Package, CalendarDays, Truck, BarChart3, Boxes, 
-  Bell, Settings, Search, Plus, Menu, X, ChevronDown, Bike,
-  Store, ShoppingCart, Receipt, TrendingUp, Droplets, Trash2, 
-  FileBarChart, Sparkles, Banknote, Gift, Landmark,
-  PanelLeft, PanelLeftClose, CheckCircle2, RefreshCw,
-  Wallet, ArrowRight
+  Package, CalendarDays, Truck, BarChart3,
+  Bell, Settings, Search, Menu, Bike,
+  Store, ShoppingCart, Receipt, Droplets, Trash2,
+  FileBarChart, Sparkles, Landmark,
+  PanelLeft, PanelLeftClose, CheckCircle2, RefreshCw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { canAccess, getAdminSession, ROLE_LABELS } from '../../utils/adminAccess.js';
@@ -20,8 +19,9 @@ import { useInstallPrompt, useNetworkStatus, useSyncQueue } from '../../utils/us
 
 const AdminLayout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { canInstall, isInstalled, promptInstall } = useInstallPrompt();
-  const { isOnline, wasOffline } = useNetworkStatus();
+
+  useInstallPrompt();
+  const { isOnline } = useNetworkStatus();
   const { pendingCount, isSyncing, triggerSync } = useSyncQueue(api, isOnline);
   
   const [sidebarOpen, setSidebarOpen] = useState(() => {

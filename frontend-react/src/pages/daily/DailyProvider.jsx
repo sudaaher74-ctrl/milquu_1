@@ -1,19 +1,10 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RHYTHMS, DELIVERY_SLOTS, FALLBACK_AREAS, decorate, DEFAULT_POPULAR_PRODUCTS } from './catalogue';
 import { addDays, dayKey, startOfDay, fromKey } from './dates';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
 
-const DailyContext = createContext(null);
-
-export const useDaily = () => {
-  const ctx = useContext(DailyContext);
-  if (!ctx) throw new Error('useDaily must be used inside <DailyProvider>');
-  return ctx;
-};
-
-export const countItems = (items) =>
-  Object.keys(items).reduce((total, key) => total + items[key], 0);
+import { DailyContext, countItems, SAVINGS_PERCENT } from './DailyContext';
 
 const bumped = (items, key, delta, min = 0) => {
   const next = { ...items };
@@ -21,9 +12,6 @@ const bumped = (items, key, delta, min = 0) => {
   if (!next[key]) delete next[key];
   return next;
 };
-
-/** The percentage a plan saves against the one-off price. */
-export const SAVINGS_PERCENT = 12;
 
 /* ── the account is the store of record ────────────────────────────────────
    The plan — the crate, the rhythm, the slot and the skipped days — lives on
@@ -363,7 +351,7 @@ export function DailyProvider({ children }) {
   const toggleSkipTomorrow = () => toggleSkip(tomorrowKey);
 
   const pauseRange = async (from, to) => {
-    if (!plan) return;
+    if (!plan) throw new Error('No subscription is available to pause.');
     const { data } = await api.post(`/api/users/subscriptions/${plan._id}/pause`, {
       from: startOfDay(from).toISOString(),
       to: startOfDay(to).toISOString(),

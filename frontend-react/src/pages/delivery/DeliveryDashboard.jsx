@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect, useRef } from 'react';
 import api from '../../utils/api.js';
 import { io } from 'socket.io-client';
-import { MapPin, Phone, CheckCircle, Navigation, Package, Camera, FileText, ChevronDown, CheckCircle2, PackageCheck, Truck } from 'lucide-react';
+import { MapPin, Phone, CheckCircle, Navigation, Package, Camera, FileText, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const DeliveryDashboard = () => {
@@ -60,9 +61,9 @@ const DeliveryDashboard = () => {
     }
   };
 
-  useEffect(() => {
-    fetchTasks();
+  useEffect(() => scheduleRequest(fetchTasks), []);
 
+  useEffect(() => {
     // Initialize Socket Connection for Live Tracking
     const staffData = localStorage.getItem('deliveryStaff');
     const staff = staffData ? JSON.parse(staffData) : null;
@@ -160,7 +161,7 @@ const DeliveryDashboard = () => {
   };
 
   const [isTracking, setIsTracking] = useState(false);
-  const [location, setLocation] = useState(null);
+  const [, setLocation] = useState(null);
   
   useEffect(() => {
     let watchId;

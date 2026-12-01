@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapPin, Truck, ShieldCheck, Clock, CheckCircle2, ChevronRight } from 'lucide-react';

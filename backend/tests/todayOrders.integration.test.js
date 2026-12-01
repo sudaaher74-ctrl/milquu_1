@@ -31,7 +31,7 @@ app.use('/api/subscriptions', subscriptionRoutes);
 
 const tomorrowKey = () => istTomorrow().toISOString();
 
-beforeAll(async () => { await connectTestDb(); }, 120000);
+beforeAll(async () => { await connectTestDb({ transactions: true }); }, 120000);
 afterAll(async () => { await closeTestDb(); });
 beforeEach(async () => { await clearTestDb(); });
 

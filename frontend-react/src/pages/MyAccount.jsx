@@ -1,5 +1,6 @@
+import { scheduleRequest } from '../utils/scheduleRequest';
 import { Helmet } from 'react-helmet-async';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LogOut, User, Package, Calendar, Settings, Play, Pause, XCircle, X } from 'lucide-react';
@@ -9,18 +10,20 @@ import api from '../utils/api';
 const MyAccount = () => {
   const { user, login, logout } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || 'profile';
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const activeTab = ['orders', 'wallet', 'subscriptions'].includes(initialTab) ? initialTab : 'profile';
+  const setActiveTab = (tab) => setSearchParams({ ...Object.fromEntries(searchParams), tab });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({
+  const [draft, setProfileForm] = useState(null);
+  const profileForm = draft ?? {
     name: user?.name || '',
     phone: user?.phone || '',
     line1: user?.deliveryAddress?.line1 || user?.address || '',
     line2: user?.deliveryAddress?.line2 || '',
     area: user?.deliveryAddress?.area || '',
-  });
+  };
   const [subscriptions, setSubscriptions] = useState([]);
   const [loadingSubs, setLoadingSubs] = useState(false);
 
@@ -36,25 +39,6 @@ const MyAccount = () => {
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [withdrawData, setWithdrawData] = useState({ amount: '', method: 'UPI', upiId: '', accNo: '', ifsc: '', name: '' });
   const [loadingWithdraw, setLoadingWithdraw] = useState(false);
-
-  useEffect(() => {
-    const tabParam = searchParams.get('tab');
-    if (tabParam && ['profile', 'orders', 'wallet', 'subscriptions'].includes(tabParam)) {
-      setActiveTab(tabParam);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (user) {
-      setProfileForm({
-        name: user.name || '',
-        phone: user.phone || '',
-        line1: user.deliveryAddress?.line1 || user.address || '',
-        line2: user.deliveryAddress?.line2 || '',
-        area: user.deliveryAddress?.area || '',
-      });
-    }
-  }, [user]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -84,16 +68,6 @@ const MyAccount = () => {
       navigate('/login');
     }
   }, [user, navigate]);
-
-  useEffect(() => {
-    if (user && activeTab === 'subscriptions') {
-      fetchSubscriptions();
-    } else if (user && activeTab === 'orders') {
-      fetchOrders();
-    } else if (user && activeTab === 'wallet') {
-      fetchWallet();
-    }
-  }, [user, activeTab]);
 
   const fetchSubscriptions = async () => {
     setLoadingSubs(true);
@@ -132,6 +106,16 @@ const MyAccount = () => {
     }
   };
 
+  useEffect(() => scheduleRequest(() => {
+    if (user && activeTab === 'subscriptions') {
+      fetchSubscriptions();
+    } else if (user && activeTab === 'orders') {
+      fetchOrders();
+    } else if (user && activeTab === 'wallet') {
+      fetchWallet();
+    }
+  }), [user, activeTab]);
+
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
       const script = document.createElement('script');
@@ -161,7 +145,7 @@ const MyAccount = () => {
       try {
         const { data } = await api.post('/api/users/wallet/create-recharge-order', { amount: rechargeAmount });
         orderData = data;
-      } catch (parseErr) {
+      } catch {
         alert('Server is still deploying or returned an invalid response. Please try again in 2 minutes.');
         return;
       }
@@ -462,7 +446,7 @@ const MyAccount = () => {
                       <div className="mt-8 flex justify-end">
                         <button
                           type="button"
-                          onClick={() => setIsEditingProfile(true)}
+                          onClick={() => { setProfileForm(null); setIsEditingProfile(true); }}
                           className="bg-white border border-gray-200 text-gray-700 px-6 py-2.5 rounded-xl font-bold hover:bg-gray-50 shadow-sm flex items-center cursor-pointer"
                         >
                           <Settings size={16} className="mr-2" /> Edit Profile

@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { WHATSAPP_DISPLAY, getWhatsAppUrl } from '../../utils/whatsapp';

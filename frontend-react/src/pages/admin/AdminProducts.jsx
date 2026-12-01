@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import React, { useState } from 'react';
 import api from '../../utils/api.js';
 import { 
-  Plus, Edit2, Trash2, Search, Filter, Download, MoreVertical, 
-  ArrowUpDown, Package, DollarSign, TrendingUp, AlertCircle, X, Image as ImageIcon, CheckCircle
+  Plus, Edit2, Trash2, Search, Filter, MoreVertical, Package, DollarSign, TrendingUp, AlertCircle
 } from 'lucide-react';
 import ExportButton from '../../components/admin/ExportButton';
 import toast from '../../utils/toast';
@@ -10,7 +10,7 @@ import toast from '../../utils/toast';
 const AdminProducts = () => {
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(true);
+
   
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -50,14 +50,10 @@ const AdminProducts = () => {
       setProducts(mapped);
     } catch (error) {
       console.error("Failed to fetch products", error);
-    } finally {
-      setLoading(false);
     }
   };
 
-  React.useEffect(() => {
-    fetchProducts();
-  }, []);
+  React.useEffect(() => scheduleRequest(fetchProducts), []);
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

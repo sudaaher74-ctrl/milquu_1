@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Clock } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';

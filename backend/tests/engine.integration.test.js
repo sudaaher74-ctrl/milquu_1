@@ -4,7 +4,8 @@
 // wallet, the orders and the indexes are real — so this runs on
 // mongodb-memory-server rather than mocked models.
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { vi, describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
 import { makeUser, makeProduct, makeSubscription } from './helpers/factories.js';
 import { runSubscriptionEngine } from '../cron/subscriptionEngine.js';
@@ -16,7 +17,7 @@ import SubscriptionDelivery from '../models/SubscriptionDelivery.js';
 import mongoose from 'mongoose';
 import { istTomorrow } from '../utils/ist.js';
 
-beforeAll(async () => { await connectTestDb(); }, 120000);
+beforeAll(async () => { await connectTestDb({ transactions: true }); }, 120000);
 afterAll(async () => { await closeTestDb(); });
 beforeEach(async () => { await clearTestDb(); });
 
@@ -52,6 +53,25 @@ describe('criterion 7: the engine generates exactly one order and debits the wal
     expect(ledger[0].balanceAfter).toBe(1000 - DAILY_COST);
   });
 
+  it('rolls back a failed ledger write and completes exactly once on retry', async () => {
+    const user = await makeUser();
+    await makeSubscription(user, await makeProduct());
+    const failure = vi.spyOn(WalletTransaction, 'create').mockRejectedValueOnce(new Error('ledger unavailable'));
+    try {
+      expect((await runSubscriptionEngine()).errors).toBe(1);
+    } finally {
+      failure.mockRestore();
+    }
+    expect((await User.findById(user._id)).walletBalance).toBe(1000);
+    expect(await Order.countDocuments()).toBe(0);
+    expect(await SubscriptionDelivery.countDocuments()).toBe(0);
+    expect((await runSubscriptionEngine()).ordered).toBe(1);
+    expect((await runSubscriptionEngine()).alreadyProcessed).toBe(1);
+    expect(await WalletTransaction.countDocuments()).toBe(1);
+    expect(await Order.countDocuments()).toBe(1);
+    expect((await User.findById(user._id)).walletBalance).toBe(880);
+  });
+
   it('charges the plan rate from the database, not the one-off rate', async () => {
     const user = await makeUser({ walletBalance: 1000 });
     const product = await makeProduct({ price: 68, planPrice: 60 });
@@ -82,6 +102,26 @@ describe('criterion 8: running twice does not duplicate the order or the debit',
 
     const after = await User.findById(user._id);
     expect(after.walletBalance).toBe(1000 - DAILY_COST); // debited once, not twice
+  });
+
+  it('reports an unresolved legacy claim to the scheduler and continues other deliveries', async () => {
+    const product = await makeProduct();
+    const user = await makeUser();
+    const plan = await makeSubscription(user, product);
+    await SubscriptionDelivery.create({ subscription: plan._id, user: user._id, deliveryDate: istTomorrow() });
+    const other = await makeUser();
+    await makeSubscription(other, product);
+
+    const db = mongoose.connection;
+    const uri = `mongodb://${db.host}:${db.port}/${db.name}`;
+    const run = spawnSync(process.execPath, ['cron/subscriptionEngine.js'], {
+      env: { ...process.env, MONGO_URI: uri, SMTP_HOST: '' },
+      encoding: 'utf8', timeout: 15000
+    });
+    expect(run.error).toBeUndefined();
+    expect(run.status).toBe(1);
+    expect((await User.findById(user._id)).walletBalance).toBe(1000);
+    expect(await Order.countDocuments({ user: other._id })).toBe(1);
   });
 
   it('is idempotent even when both runs overlap', async () => {

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
-import { Minus, Plus, Trash2, ArrowLeft, CheckCircle, ArrowRight, ShoppingCart, Lock } from 'lucide-react';
+import { Minus, Plus, Trash2, ArrowLeft, CheckCircle, ArrowRight, ShoppingCart } from 'lucide-react';
 import DeliverySlotSelector from '../components/cart/DeliverySlotSelector';
 import api from '../utils/api';
 import SEOHead from '../components/seo/SEOHead';

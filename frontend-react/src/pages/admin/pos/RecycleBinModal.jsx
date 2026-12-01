@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../../utils/scheduleRequest';
+import { useEffectEvent, useState, useEffect } from 'react';
 import { 
-  Trash2, RotateCcw, AlertTriangle, X, Search, RefreshCw, 
-  Calendar, User, FileText, ShoppingCart, CheckCircle2, Clock
+  Trash2, RotateCcw, X, Search, RefreshCw,
+  Calendar, User, FileText, Clock
 } from 'lucide-react';
 import api from '../../../utils/api';
 import toast from '../../../utils/toast';
@@ -35,11 +36,12 @@ export default function RecycleBinModal({ isOpen, onClose, onRestored, customerI
     }
   };
 
-  useEffect(() => {
+  const loadItemsForView = useEffectEvent(() => {
     if (isOpen) {
       fetchItems();
     }
-  }, [isOpen, filterType, customerId]);
+  });
+  useEffect(() => scheduleRequest(loadItemsForView), [isOpen, filterType, customerId]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -237,7 +239,7 @@ export default function RecycleBinModal({ isOpen, onClose, onRestored, customerI
             items.map((item) => {
               const isOrder = item.itemType === 'Order';
               const isCust = item.itemType === 'Customer';
-              const isBill = item.itemType === 'KhataBill';
+
               const isRestoring = restoringId === item._id;
               const isDeleting = deletingId === item._id;
 

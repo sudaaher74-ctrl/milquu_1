@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-import { Send, Mic, Sparkles, AlertCircle, RefreshCw, Loader2, Download, Bot, User, ArrowLeft, Volume2, VolumeX, FileDown, CheckCircle2, X } from 'lucide-react';
+import { Send, Mic, Sparkles, Download, Bot, User, ArrowLeft, Volume2, VolumeX, FileDown, CheckCircle2, X } from 'lucide-react';
 import api from '../../utils/api';
 import { generateDeliveryReportPDF } from '../../utils/reportUtils';
 import { useInstallPrompt } from '../../utils/usePWA.js';

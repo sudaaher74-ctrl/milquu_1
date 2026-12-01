@@ -6,7 +6,7 @@ import { useDaily } from '../DailyContext';
 export default function Cart() {
   const navigate = useNavigate();
   const {
-    crate, cart, bumpCart, addToCart, tomorrowTotal, wallet, slotDef, upiDue,
+    crate, cart, bumpCart, addToCart, tomorrowTotal, wallet, upiDue,
     itemRows, priceOf, suggested, planActive,
   } = useDaily();
 

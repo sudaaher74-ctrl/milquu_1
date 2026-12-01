@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { Helmet } from 'react-helmet-async';
 import { getSeoEntry } from '../../data/seo-routes.js';
 import { SITE_URL, DEFAULT_OG_IMAGE } from '../../data/schemas.js';

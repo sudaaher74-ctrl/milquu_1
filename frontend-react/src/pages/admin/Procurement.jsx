@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import { 
   Users, Plus, Search, Filter, Download, Droplet, 
@@ -11,7 +11,7 @@ const topFarmers = [];
 const Procurement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [procurementData, setProcurementData] = useState([]);
-  const [loading, setLoading] = useState(true);
+
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -28,10 +28,10 @@ const Procurement = () => {
       try {
         const { data } = await api.get('/api/erp/procurements');
         setProcurementData(data);
-        setLoading(false);
+
       } catch (error) {
         console.error("Error fetching procurements", error);
-        setLoading(false);
+
       }
     };
     fetchProcurements();

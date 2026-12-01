@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, CheckCircle, ShieldCheck, Truck, Star, Sparkles, MapPinOff } from 'lucide-react';
+import { MapPin, CheckCircle, ShieldCheck, Truck, Star, Sparkles } from 'lucide-react';
 import api from '../utils/api';
 
 const FreeSampleCampaign = () => {
@@ -93,7 +93,7 @@ const FreeSampleCampaign = () => {
         }));
         setError('');
       },
-      (err) => {
+      () => {
         setError('Unable to retrieve your location. Please check browser permissions.');
       }
     );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Screen, TopBar, ActionBar } from '../ui';
+import { Screen, TopBar } from '../ui';
 import { useAuth } from '../../../context/AuthContext';
 import api from '../../../utils/api';
 import { GoogleLogin } from '@react-oauth/google';

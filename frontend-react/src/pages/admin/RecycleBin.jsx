@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useEffectEvent, useState, useEffect } from 'react';
 import { 
   Trash2, RotateCcw, Search, RefreshCw, Calendar, User, 
-  FileText, Clock, AlertTriangle, ArrowLeft 
+  FileText, Clock, ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../utils/api';
@@ -35,9 +36,10 @@ export default function RecycleBin() {
     }
   };
 
-  useEffect(() => {
+  const loadItemsForView = useEffectEvent(() => {
     fetchItems();
-  }, [filterType]);
+  });
+  useEffect(() => scheduleRequest(loadItemsForView), [filterType]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

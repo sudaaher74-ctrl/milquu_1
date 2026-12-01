@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import { 
-  Trash2, Plus, Search, Filter, Download, 
+  Trash2, Plus, Search, Download,
   TrendingDown, AlertOctagon, PackageX
 } from 'lucide-react';
 import { 
@@ -14,7 +14,7 @@ const wastageTrendData = [];
 const Wastage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [wastageData, setWastageData] = useState([]);
-  const [loading, setLoading] = useState(true);
+
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -37,10 +37,10 @@ const Wastage = () => {
         }));
         
         setWastageData(mappedData);
-        setLoading(false);
+
       } catch (error) {
         console.error("Error fetching wastages", error);
-        setLoading(false);
+
       }
     };
     fetchWastages();
@@ -79,7 +79,7 @@ const Wastage = () => {
     }
   };
 
-  const totalLoss = wastageData.reduce((acc, curr) => acc + (curr.lossValue || 0), 0);
+
   const wastagePercent = 0; // 1.2% of total production
 
   return (

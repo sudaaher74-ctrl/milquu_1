@@ -10,7 +10,10 @@ const spanDays = (from, to) => Math.round((startOfDay(to) - startOfDay(from)) / 
 
 export default function Pause() {
   const navigate = useNavigate();
-  const { today, pauseRange, planDaily, rhythmDef, flash } = useDaily();
+  const { today, pauseRange, planDaily, inRhythm, flash } = useDaily();
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const tomorrow = addDays(today, 1);
   const [month, setMonth] = useState(() => startOfDay(tomorrow));
@@ -43,13 +46,22 @@ export default function Pause() {
   const nights = spanDays(from, to);
   /* Only the mornings the rhythm would actually have delivered are held back. */
   const mornings = Array.from({ length: nights }, (_, i) => addDays(from, i))
-    .filter((d) => rhythmDef?.days ? rhythmDef.days.includes((d.getDay() + 6) % 7) : true).length;
+    .filter(inRhythm).length;
   const held = mornings * planDaily;
 
-  const confirm = () => {
-    pauseRange(from, to);
-    flash(`Paused ${fmtShort(from)}${nights > 1 ? ` – ${fmtShort(to)}` : ''}`);
-    navigate('/app/plan');
+  const confirm = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      await pauseRange(from, to);
+      flash(`Paused ${fmtShort(from)}${nights > 1 ? ` – ${fmtShort(to)}` : ''}`);
+      navigate('/app/plan');
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Could not pause deliveries. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const cells = monthGrid(month);
@@ -67,7 +79,7 @@ export default function Pause() {
         <div className="mq-row mq-row-wrap" style={{ gap: 9 }}>
           {presets.map(([label, r]) => (
             <button
-              key={label}
+              key={label} disabled={saving}
               type="button"
               className={`mq-chip${activePreset?.[0] === label ? ' mq-chip-on' : ''}`}
               style={{ padding: '10px 15px' }}
@@ -125,7 +137,7 @@ export default function Pause() {
                   key={key}
                   type="button"
                   className={cls}
-                  disabled={past}
+                  disabled={past || saving}
                   aria-pressed={isFrom || isTo || inside}
                   onClick={() => pick(date)}
                 >
@@ -138,9 +150,7 @@ export default function Pause() {
 
         <div className="mq-note mq-note-col">
           <span style={{ fontSize: 14, fontWeight: 700 }}>
-            {nights > 1
-              ? `Paused ${fmtShort(from)} – ${fmtShort(to)}, ${mornings} ${mornings === 1 ? 'morning' : 'mornings'}`
-              : `Paused ${fmtShort(from)}, one morning`}
+            {fmtShort(from)}{nights > 1 ? ` – ${fmtShort(to)}` : ''}, {mornings} {mornings === 1 ? 'delivery' : 'deliveries'} to pause
           </span>
           <span style={{ fontSize: 13, color: 'var(--mq-sage-800)' }}>
             ₹{rupees(held)} stays in your wallet. Deliveries resume {fmtShort(addDays(to, 1))}.
@@ -150,12 +160,13 @@ export default function Pause() {
 
       <div className="mq-fill" />
 
+      {error && <p role="alert" className="mq-note">{error}</p>}
       <ActionBar>
-        <button type="button" className="mq-btn-outline" style={{ flex: 1, padding: '14px 0' }} onClick={() => navigate('/app/plan')}>
+        <button type="button" className="mq-btn-outline" style={{ flex: 1, padding: '14px 0' }} disabled={saving} onClick={() => navigate('/app/plan')}>
           Cancel
         </button>
-        <button type="button" className="mq-btn mq-btn-md" style={{ flex: 1.4, padding: '14px 0' }} onClick={confirm}>
-          Pause these days
+        <button type="button" className="mq-btn mq-btn-md" style={{ flex: 1.4, padding: '14px 0' }} disabled={saving} onClick={confirm}>
+          {saving ? 'Saving…' : 'Pause these days'}
         </button>
       </ActionBar>
     </Screen>

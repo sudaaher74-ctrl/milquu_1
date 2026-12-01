@@ -1,31 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { Map, List, User, Bell, LogOut } from 'lucide-react';
 
 const DeliveryLayout = () => {
-  const [staff, setStaff] = useState(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const savedStaffStr = localStorage.getItem('deliveryStaff');
-    if (savedStaffStr && savedStaffStr !== 'undefined') {
-      try {
-        setStaff(JSON.parse(savedStaffStr));
-      } catch(e) {
-        console.error(e);
-        navigate('/delivery/login');
-      }
-    } else {
-      navigate('/delivery/login');
+  const [staff] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('deliveryStaff'));
+    } catch {
+      return null;
     }
-  }, [navigate]);
+  });
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.removeItem('deliveryStaff');
     navigate('/delivery/login');
   };
 
-  if (!staff) return null; // Wait for redirect or load
+  if (!staff) return <Navigate to="/delivery/login" replace />;
 
   return (
     <div className="flex flex-col h-screen bg-gradient-to-br from-[#FDFBF7] to-white font-sans relative overflow-hidden">

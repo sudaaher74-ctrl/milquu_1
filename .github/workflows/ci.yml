@@ -12,7 +12,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [20.x]
+        node-version: [24.x]
 
     steps:
     - uses: actions/checkout@v4
@@ -35,3 +35,12 @@ jobs:
       
     - name: Build Frontend
       run: cd frontend-react && npm run build
+
+    - name: Check frontend lint and generated pages
+      working-directory: frontend-react
+      run: |
+        npm run lint -- --max-warnings=0
+        npm run test:seo
+        node scripts/test-app-titles.js
+        npx playwright-core install --with-deps chromium
+        node --test scripts/test-pause.js

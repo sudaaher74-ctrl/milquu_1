@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { scheduleRequest } from '../../../utils/scheduleRequest';
+import { useEffectEvent, useState, useEffect, useMemo } from 'react';
 import { 
   ArrowLeft, Calendar as CalendarIcon, ChevronLeft, ChevronRight, 
-  CheckCircle2, Clock, AlertCircle, Banknote, Download, FileText, 
-  Plus, Phone, MapPin, User, IndianRupee, QrCode, Trash2, Printer, 
-  Share2, RefreshCw, Sparkles, MessageCircle, X, Edit3
+  CheckCircle2, Clock, Banknote, Download, FileText,
+  Plus, Phone, MapPin, QrCode, Trash2, Printer,
+  Share2, Sparkles, MessageCircle, X, Edit3
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../../utils/api';
@@ -59,8 +60,11 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
   const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'bills' | 'deliveries'
 
   // Bill Creation from Calendar Date Range
-  const [rangeStart, setRangeStart] = useState('');
-  const [rangeEnd, setRangeEnd] = useState('');
+  const monthPrefix = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+  const [rangeStart, setRangeStart] = useState(`${monthPrefix}-01`);
+  const [rangeEnd, setRangeEnd] = useState(() =>
+    `${monthPrefix}-${new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate()}`
+  );
   const [billNotes, setBillNotes] = useState('');
   const [isCreatingBill, setIsCreatingBill] = useState(false);
   const [showCreateBillModal, setShowCreateBillModal] = useState(false);
@@ -111,7 +115,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
     setShowInvoiceModal(true);
   };
 
-  const handleOpenSingleDayInvoice = (dateStr, delivery = null) => {
+  const handleOpenSingleDayInvoice = (dateStr) => {
     setSelectedBillForInvoice(null);
     setInvoiceDateRange({ startDate: dateStr, endDate: dateStr });
     setShowInvoiceModal(true);
@@ -137,9 +141,10 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
     }
   };
 
-  useEffect(() => {
+  const loadCustomerDetailsForView = useEffectEvent(() => {
     fetchCustomerDetails();
-  }, [customerId]);
+  });
+  useEffect(() => scheduleRequest(loadCustomerDetailsForView), [customerId]);
 
   // Live milk products + prices, same source as the Shop POS
   useEffect(() => {
@@ -195,10 +200,8 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
 
       const ordAmt = Number(ord.totalPrice) || 0;
       let litres = 0;
-      let pName = 'Milk';
       if (Array.isArray(ord.orderItems) && ord.orderItems.length > 0) {
         for (const item of ord.orderItems) {
-          pName = item.name || 'Milk';
           const qty = Number(item.qty) || 1;
           const u = (item.unit || '').toLowerCase();
           if (u.includes('500') || (item.name || '').includes('500')) {
@@ -224,14 +227,6 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
     }
     return map;
   }, [orders]);
-
-  // Synchronize range to current viewed month so no other month data is included
-  useEffect(() => {
-    const yStr = String(year);
-    const mStr = String(month + 1).padStart(2, '0');
-    setRangeStart(`${yStr}-${mStr}-01`);
-    setRangeEnd(`${yStr}-${mStr}-${String(daysInMonth).padStart(2, '0')}`);
-  }, [year, month, daysInMonth]);
 
   // Match which bills cover which dates using getDatesInRange
   const billByDate = useMemo(() => {

@@ -5,9 +5,8 @@ import mongoose from 'mongoose';
  *
  * This is what makes the engine idempotent. The unique index is the guard: a
  * second run on the same day fails to insert, so it cannot create a second
- * order or take a second debit. The row is written *before* the order and the
- * wallet debit, so a crash mid-run leaves a claimed row rather than a silent
- * double charge — `status` records how far the run actually got.
+ * order or take a second debit. The claim, debit, order, and ledger entry
+ * now commit together. A visible 'claimed' row predates that guarantee.
  *
  * The guard lives here rather than as a unique index on Order because the ERP
  * and the storefront also create orders, and they must stay free to create

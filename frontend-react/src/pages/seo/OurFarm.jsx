@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import SEOHead from '../../components/seo/SEOHead';
 import StickyMobileCTA from '../../components/seo/StickyMobileCTA';
 import { LocalBusinessSchema, buildBreadcrumbSchema } from '../../data/schemas';

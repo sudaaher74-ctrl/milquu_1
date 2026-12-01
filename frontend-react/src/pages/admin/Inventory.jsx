@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import { 
-  Boxes, AlertTriangle, TrendingUp, DollarSign, Package, 
-  PackageX, Database, Search, Download
+  Boxes, AlertTriangle, DollarSign, Package,
+  PackageX, Database, Search
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import ExportButton from '../../components/admin/ExportButton';
@@ -80,7 +81,7 @@ const InventoryCard = ({ item }) => {
 const Inventory = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [inventoryData, setInventoryData] = useState([]);
-  const [loading, setLoading] = useState(true);
+
 
   // Modal State
   const [isAddStockModalOpen, setIsAddStockModalOpen] = useState(false);
@@ -105,16 +106,14 @@ const Inventory = () => {
           };
         });
         setInventoryData(mappedData);
-        setLoading(false);
+
       } catch (error) {
         console.error("Error fetching inventory", error);
-        setLoading(false);
+
       }
     };
     
-  useEffect(() => {
-    fetchInventory();
-  }, []);
+  useEffect(() => scheduleRequest(fetchInventory), []);
 
   const handleAddStockSubmit = async (e) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Screen, TopBar, TabBar, Icon } from '../ui';
 import { useDaily } from '../DailyContext';
@@ -51,7 +51,7 @@ export default function HelpRefunds() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const activeTabParam = params.get('tab');
-  const [activeTab, setActiveTab] = useState(
+  const activeTab = (
     activeTabParam === 'faqs' ? 'faqs' : activeTabParam === 'refunds' ? 'refunds' : 'support'
   );
 
@@ -67,14 +67,8 @@ export default function HelpRefunds() {
   const [category, setCategory] = useState(ISSUE_CATEGORIES[0]);
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    if (activeTabParam && ['support', 'faqs', 'refunds'].includes(activeTabParam)) {
-      setActiveTab(activeTabParam);
-    }
-  }, [activeTabParam]);
 
   const switchTab = (tab) => {
-    setActiveTab(tab);
     setParams({ tab });
   };
 

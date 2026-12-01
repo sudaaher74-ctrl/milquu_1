@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useEffectEvent, useState, useEffect, useMemo } from 'react';
 import api from '../../utils/api.js';
 import toast from '../../utils/toast.js';
 import { useBusinessSettings } from '../../utils/useBusinessSettings.js';
@@ -8,9 +9,9 @@ import autoTable from 'jspdf-autotable';
 import {
   Landmark, Plus, Search, RefreshCw, Download, Share2, 
   CheckCircle2, Clock, IndianRupee, ArrowDownLeft, ArrowUpRight,
-  TrendingUp, Users, Phone, Calendar, FileText, Trash2, Edit2,
-  X, AlertCircle, Printer, Filter, Building2, CreditCard,
-  Droplets, Sparkles, ShoppingBag, ShieldCheck
+  TrendingUp, Users, Phone, FileText, Trash2, Edit2,
+  X, Printer, Building2, CreditCard,
+  Droplets, Sparkles, ShieldCheck
 } from 'lucide-react';
 import { PremiumFinancierCashflowChart } from '../../components/admin/charts/PremiumChart.jsx';
 
@@ -42,7 +43,7 @@ const Financiers = () => {
   const [selectedFinancierId, setSelectedFinancierId] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all'); // 'all', 'FINANCED', 'REPAYMENT'
   const [searchTerm, setSearchTerm] = useState('');
-  const [dateRange, setDateRange] = useState({ startDate: '', endDate: '' });
+  const [dateRange] = useState({ startDate: '', endDate: '' });
 
   // Vendor names for autocomplete
   const [vendorNames, setVendorNames] = useState([]);
@@ -140,13 +141,15 @@ const Financiers = () => {
     }
   };
 
-  useEffect(() => {
+  const loadDataForView = useEffectEvent(() => {
     fetchData();
-  }, []);
+  });
+  useEffect(() => scheduleRequest(loadDataForView), []);
 
-  useEffect(() => {
+  const loadLedgerForView = useEffectEvent(() => {
     fetchLedger(selectedFinancierId);
-  }, [selectedFinancierId, typeFilter, dateRange]);
+  });
+  useEffect(() => scheduleRequest(loadLedgerForView), [selectedFinancierId, typeFilter, dateRange]);
 
   // Selected Financier Object
   const currentFinancier = useMemo(() => {

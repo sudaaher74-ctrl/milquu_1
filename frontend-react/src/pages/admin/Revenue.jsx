@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import React, { useEffectEvent, useState } from 'react';
 import api from '../../utils/api.js';
 import { 
-  Download, TrendingUp, TrendingDown, IndianRupee, Globe, Store, 
+   TrendingUp, TrendingDown, IndianRupee,
   CalendarDays, Calendar, PieChart as PieChartIcon
 } from 'lucide-react';
 import { 
@@ -13,9 +14,9 @@ import ExportButton from '../../components/admin/ExportButton';
 import { ChartGradients, GlassTooltip, GlowingDot } from '../../components/admin/charts/PremiumChart.jsx';
 
 // Mock Data
-const monthlyRevenueData = [];
 
-const sourceData = [];
+
+
 
 const StatCard = ({ title, value, icon, trend, colorClass, subtitle }) => (
   <motion.div 
@@ -71,9 +72,10 @@ const Revenue = () => {
     }
   };
 
-  React.useEffect(() => {
+  const loadRevenueDataForView = useEffectEvent(() => {
     fetchRevenueData();
-  }, [selectedYear]);
+  });
+  React.useEffect(() => scheduleRequest(loadRevenueDataForView), [selectedYear]);
 
   const exportData = monthlyRevenueData.map(d => ({
     'Month': d.month,

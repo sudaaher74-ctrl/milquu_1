@@ -7,12 +7,10 @@ import { SERVED_AREAS, LOCATION_PAGES } from '../src/data/locations.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-let totalTests = 0;
 let passedTests = 0;
 let failedTests = 0;
 
 function assert(condition, message) {
-  totalTests++;
   if (condition) {
     passedTests++;
     console.log(`  ✓ ${message}`);

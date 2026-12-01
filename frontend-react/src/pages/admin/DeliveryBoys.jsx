@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Search, Filter, MoreVertical, Edit, Trash2, MapPin, Phone, Mail, X, Bike, CheckCircle2 } from 'lucide-react';
+import { Plus, Search, Filter, Edit, Trash2, MapPin, Phone, Mail, X, Bike, CheckCircle2 } from 'lucide-react';
 import toast from '../../utils/toast';
 
 const DeliveryBoys = () => {
@@ -25,9 +26,7 @@ const DeliveryBoys = () => {
     }
   };
 
-  useEffect(() => {
-    fetchBoys();
-  }, []);
+  useEffect(() => scheduleRequest(fetchBoys), []);
 
   // The delivery areas Milquu actually serves (backend config/serviceAreas.js)
   const [serviceAreas, setServiceAreas] = useState([]);

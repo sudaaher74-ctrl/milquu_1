@@ -1,20 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import { scheduleRequest } from '../../utils/scheduleRequest';
+import { useEffectEvent, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../utils/api.js';
 import { 
-  IndianRupee, TrendingUp, TrendingDown, Package, Users, 
+  IndianRupee, TrendingUp, Users,
   CalendarDays, ShoppingBag, Truck, Store, Globe, 
-  Landmark, Droplets, ArrowUpRight, ArrowRight, Clock,
-  CheckCircle2, Wallet, AlertCircle, RefreshCw, Sparkles,
-  Receipt, Boxes, Bike, ArrowDownLeft, ShieldCheck, Layers, PieChart as PieChartIcon
+  Landmark, Droplets, Wallet, RefreshCw, Sparkles, Bike, Layers
 } from 'lucide-react';
 import ExportButton from '../../components/admin/ExportButton';
 import TodayPanel from '../../components/admin/TodayPanel';
 import { getAdminSession, isManagerRole } from '../../utils/adminAccess';
 import { 
   PremiumTrajectoryChart, 
-  PremiumDonutChart,
-  GlassTooltip 
+  PremiumDonutChart
 } from '../../components/admin/charts/PremiumChart.jsx';
 
 const DATE_RANGES = ['Today', 'Last 7 Days', 'Last 30 Days', 'This Month', 'This Year', 'All Time'];
@@ -92,9 +90,10 @@ const Overview = () => {
     }
   };
 
-  useEffect(() => {
+  const loadAnalyticsForView = useEffectEvent(() => {
     fetchAnalytics();
-  }, [dateRange, showBusiness]);
+  });
+  useEffect(() => scheduleRequest(loadAnalyticsForView), [dateRange, showBusiness]);
 
   const shopStats = metrics.shopStats || EMPTY_METRICS.shopStats;
   const webStats = metrics.webStats || EMPTY_METRICS.webStats;

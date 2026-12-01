@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Package, Calendar, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const MobileNav = () => {
   const location = useLocation();
-  const [hasUpdates, setHasUpdates] = useState({
+  const [hasUpdates] = useState({
     subscription: true, // Demo update badge
     profile: false
   });

@@ -1,19 +1,12 @@
-import React from 'react';
+import 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowRight } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
 import StickyMobileCTA from '../../components/seo/StickyMobileCTA';
-import { LocalBusinessSchema, buildFAQSchema, buildBreadcrumbSchema, commonFAQs } from '../../data/schemas';
+
 
 const MilkDeliveryNaviMumbai = () => {
-  const schema = [
-    LocalBusinessSchema,
-    buildFAQSchema(commonFAQs),
-    buildBreadcrumbSchema([
-      { name: 'Home', url: '/' },
-      { name: 'Milk Delivery Navi Mumbai', url: '/milk-delivery-navi-mumbai' }
-    ])
-  ];
+
 
   const locations = [
     { name: 'Panvel', link: '/milk-delivery-panvel', desc: 'A2 Cow & Buffalo Milk' },

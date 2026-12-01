@@ -33,7 +33,7 @@ export const startScheduler = () => {
     async () => {
       try {
         const summary = await runSubscriptionEngine();
-        logger.info(`[scheduler] nightly run complete: ${JSON.stringify(summary)}`);
+        logger.log(summary.errors ? 'error' : 'info', `[scheduler] nightly run complete: ${JSON.stringify(summary)}`);
       } catch (error) {
         logger.error(`[scheduler] nightly run failed: ${error.message}`);
       }

@@ -1,19 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import { 
-  Receipt, Plus, Filter, Download, Search, 
-  IndianRupee, TrendingDown, TrendingUp, PieChart as PieChartIcon
+   Plus, Filter, Download, Search, TrendingDown, TrendingUp, PieChart as PieChartIcon
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend
+  PieChart, Pie, Cell
 } from 'recharts';
 import toast from '../../utils/toast';
+
+const categoryColors = {
+    'Packaging': '#3B82F6',
+    'Marketing': '#EC4899',
+    'Salaries': '#10B981',
+    'Fuel & Logistics': '#F59E0B',
+    'Fuel': '#F59E0B',
+    'Utilities': '#8B5CF6'
+  };
 
 const Expenses = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [expenseData, setExpenseData] = useState([]);
-  const [loading, setLoading] = useState(true);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Modal State
@@ -65,23 +73,16 @@ const Expenses = () => {
       try {
         const { data } = await api.get('/api/erp/expenses');
         setExpenseData(data);
-        setLoading(false);
+
       } catch (error) {
         console.error("Error fetching expenses", error);
-        setLoading(false);
+
       }
     };
     fetchExpenses();
   }, []);
 
-  const categoryColors = {
-    'Packaging': '#3B82F6',
-    'Marketing': '#EC4899',
-    'Salaries': '#10B981',
-    'Fuel & Logistics': '#F59E0B',
-    'Fuel': '#F59E0B',
-    'Utilities': '#8B5CF6'
-  };
+
 
   const categoryData = React.useMemo(() => {
     const totals = expenseData.reduce((acc, exp) => {
