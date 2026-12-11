@@ -201,9 +201,9 @@ const staticEntries = () => [
   base({
     path: '/milk-delivery-navi-mumbai',
     type: 'areas-hub',
-    title: 'Milk Delivery in Navi Mumbai | MilQuuFresh',
+    title: 'Fresh Cow Milk & A2 Ghee Delivery in Navi Mumbai | MilQuuFresh',
     description:
-      'MilQuuFresh delivers A2 cow milk, buffalo milk, paneer and ghee across Panvel, Kharghar, Nerul and more of Navi Mumbai. See delivery areas and order online.',
+      'Get farm-fresh cow milk, A2 Gir cow milk, and bilona ghee delivered to your doorstep in Navi Mumbai. Check delivery availability and order online today.',
     h1: 'Milk Delivery in Navi Mumbai',
     summary: `MilQuuFresh currently delivers in ${SERVED_AREAS.map((a) => a.name).join(', ')}.`,
     lastmod: '2026-10-12',
@@ -253,6 +253,9 @@ const staticEntries = () => [
   base({
     path: '/refund-policy',
     type: 'page',
+    indexable: false,
+    inSitemap: false,
+    robots: 'noindex, follow',
     title: 'Refund & Cancellation Policy | MilQuuFresh',
     description:
       'Read the MilQuuFresh refund and cancellation policy for milk subscriptions and one-time dairy orders.',
