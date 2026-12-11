@@ -23,15 +23,18 @@ console.log(`Starting SEO prerender for ${entries.length} pages...`);
 for (const entry of entries) {
   let html = baseTemplate;
 
-  // 1. Title replacement
-  const titleTag = `<title>${escapeHtml(entry.title)}</title>`;
-  html = html.replace(/<title>.*?<\/title>/i, titleTag);
+  // 1. Title replacement (matches <title> with or without data-rh="true")
+  const titleTag = `<title data-rh="true">${escapeHtml(entry.title)}</title>`;
+  html = html.replace(/<title[^>]*>.*?<\/title>/i, titleTag);
+
+  // Remove any fallback meta description before injecting the page-specific one
+  html = html.replace(/<meta[^>]*name=["']description["'][^>]*>\s*/gi, '');
 
   // 2. Head tags construction
   const metaTags = [
-    `<meta name="description" content="${escapeHtml(entry.description)}" />`,
-    `<meta name="robots" content="${escapeHtml(entry.robots || 'index, follow')}" />`,
-    `<link rel="canonical" href="${escapeHtml(entry.canonical)}" />`,
+    `<meta data-rh="true" name="description" content="${escapeHtml(entry.description)}" />`,
+    `<meta data-rh="true" name="robots" content="${escapeHtml(entry.robots || 'index, follow')}" />`,
+    `<link data-rh="true" rel="canonical" href="${escapeHtml(entry.canonical)}" />`,
     `<meta property="og:title" content="${escapeHtml(entry.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(entry.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(entry.canonical)}" />`,
@@ -48,7 +51,7 @@ for (const entry of entries) {
 
   // Schema tags
   const schemaTags = (entry.schema || [])
-    .map((s) => `<script type="application/ld+json">${safeJsonLd(s)}</script>`)
+    .map((s) => `<script data-rh="true" type="application/ld+json">${safeJsonLd(s)}</script>`)
     .join('\n    ');
 
   const headInject = `\n    ${metaTags.join('\n    ')}\n    ${schemaTags}\n  </head>`;
@@ -81,7 +84,7 @@ console.log(`✅ SEO Prerender complete: ${entries.length} pages generated in di
 // App routes need distinct titles in the initial response as well as after
 // hydration. They stay outside the public SEO registry and sitemap.
 for (const [appPath, title] of Object.entries(appPageTitles)) {
-  const html = baseTemplate.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  const html = baseTemplate.replace(/<title[^>]*>.*?<\/title>/i, `<title data-rh="true">${escapeHtml(title)}</title>`);
   const targetDir = path.join(DIST_DIR, appPath.slice(1));
   fs.mkdirSync(targetDir, { recursive: true });
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
