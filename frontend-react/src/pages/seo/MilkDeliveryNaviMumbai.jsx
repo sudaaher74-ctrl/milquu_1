@@ -92,6 +92,24 @@ const MilkDeliveryNaviMumbai = () => {
           <p>
             Alongside <strong>A2 Cow Milk</strong> and <strong>Buffalo Milk</strong>, we also deliver fresh Paneer, Ghee, and Curd. With our <strong>daily milk subscription in Navi Mumbai</strong>, you can count on a fresh delivery right at your door.
           </p>
+
+          <h3>Frequently Asked Questions</h3>
+          <div className="not-prose space-y-4 mt-4">
+            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5">
+              <h4 className="font-bold text-milquu-dark text-base mb-1.5">Does MilQuuFresh deliver fresh A2 Gir Cow Milk in Navi Mumbai?</h4>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Yes, MilQuuFresh provides fresh A2 Gir Cow Milk, Bilona A2 Cow Ghee, and fresh paneer across Navi Mumbai, including Panvel, New Panvel, Kharghar, Nerul, CBD Belapur, and Karanjade.
+              </p>
+            </div>
+            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5">
+              <h4 className="font-bold text-milquu-dark text-base mb-1.5">How can I order milk online from MilQuuFresh?</h4>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                You can order our fresh dairy products, including buffalo milk and dahi, directly through our website at{' '}
+                <Link to="/products" className="text-milquu-blue font-semibold hover:underline">milquufresh.in/products</Link>{' '}
+                or start a <Link to="/subscribe" className="text-milquu-blue font-semibold hover:underline">daily milk subscription</Link>.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
