@@ -177,7 +177,7 @@ const staticEntries = () => [
   base({
     path: '/our-process',
     type: 'page',
-    title: 'Our Process | MilQuuFresh',
+    title: 'Our Farm-to-Door Milk Process | MilQuuFresh',
     description:
       'See how MilQuuFresh takes an order from trusted suppliers to your doorstep — choose, order, prepare, deliver.',
     h1: 'Our Process',
@@ -189,7 +189,7 @@ const staticEntries = () => [
   base({
     path: '/quality-assurance',
     type: 'page',
-    title: 'Quality | MilQuuFresh',
+    title: 'Dairy Quality & Purity Standards | MilQuuFresh',
     description:
       'How MilQuuFresh approaches quality — working with trusted processing partners and checking orders before they go out for delivery.',
     h1: 'Quality',
@@ -220,7 +220,7 @@ const staticEntries = () => [
   base({
     path: '/blog',
     type: 'blog-index',
-    title: 'Dairy Blog | MilQuuFresh',
+    title: 'Fresh Dairy & Milk Delivery Blog | MilQuuFresh',
     description:
       'Guides from MilQuuFresh on cow and buffalo milk, choosing a milk delivery service in Navi Mumbai, and everyday dairy use.',
     h1: 'The Dairy Knowledge Hub',

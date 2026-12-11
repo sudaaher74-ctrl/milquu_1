@@ -55,7 +55,7 @@ const ALL_POSTS = [
   {
     id: 2,
     slug: 'a2-milk-vs-regular-milk',
-    title: 'A2 Milk vs Regular Milk: Differences & Digestion Guide',
+    title: 'A2 Milk vs Regular Milk: Key Differences',
     excerpt: 'Learn the scientific differences between A1 and A2 beta-casein proteins, why Gir cow milk is gentler on digestion, and how to choose the right milk.',
     date: '2026-05-15',
     modified: '2026-10-14',
@@ -184,7 +184,7 @@ const ALL_POSTS = [
   {
     id: 5,
     slug: 'health-benefits-desi-cow-ghee',
-    title: 'Desi Cow Ghee: Traditional Bilona Method & Nutrition',
+    title: 'Desi Cow Ghee: Bilona Method & Benefits',
     excerpt: 'Learn why authentic Vedic Bilona Desi Ghee made from cultured A2 curd offers unmatched culinary aroma, a high smoke point, and natural fat-soluble vitamins.',
     date: '2026-05-25',
     modified: '2026-10-14',

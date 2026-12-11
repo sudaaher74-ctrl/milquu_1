@@ -58,14 +58,14 @@ const ProductPage = ({ slug }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, loadingStock]);
 
-  // Structured data: the registry's markup plus a real Offer once the live
-  // price/stock are known (prices are never asserted from static data).
+  // Structured data: the registry's markup plus Offer matching the visible price/stock.
   const schema = useMemo(() => {
     if (!product) return [];
+    const visiblePrice = currentPrice || basePrice || product.price;
     return [
       ...product.buildSchema(
-        dbProduct && livePrice
-          ? { price: livePrice, availability: isOutOfStock ? 'OutOfStock' : 'InStock' }
+        visiblePrice
+          ? { price: visiblePrice, availability: isOutOfStock ? 'OutOfStock' : 'InStock' }
           : undefined
       ),
       buildBreadcrumbSchema([
@@ -74,7 +74,7 @@ const ProductPage = ({ slug }) => {
         { name: product.displayName, url: `/product/${slug}` }
       ])
     ];
-  }, [product, slug, dbProduct, livePrice, isOutOfStock]);
+  }, [product, slug, currentPrice, basePrice, isOutOfStock]);
 
   if (!product) {
     return <Navigate to="/products" replace />;
