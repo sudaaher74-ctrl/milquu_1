@@ -370,6 +370,37 @@ const ProductPage = ({ slug }) => {
             <p className="text-gray-600 leading-relaxed">{product.storage}</p>
           </section>
 
+          {/* Why Choose MilQuuFresh */}
+          <section className={`${pageClass} max-w-2xl`} aria-labelledby="why-choose-us">
+            <h2 id="why-choose-us" className="text-2xl font-serif font-bold mb-4">Why Choose MilQuuFresh for {product.displayName}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <h3 className="font-bold text-milquu-dark text-sm mb-1">Hyper-Local Navi Mumbai Delivery</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Delivered fresh every morning across Panvel, New Panvel, Kharghar, Nerul, CBD Belapur, and Karanjade with dedicated local routes.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <h3 className="font-bold text-milquu-dark text-sm mb-1">Trusted Processing &amp; Hygiene</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Sourced from vetted dairy partners and packed under strict hygiene standards with zero preservatives or synthetic additives.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <h3 className="font-bold text-milquu-dark text-sm mb-1">Flexible Daily Subscriptions</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Pause, resume, or adjust your daily quantity anytime from your account — no rigid lock-ins or hidden delivery fees.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <h3 className="font-bold text-milquu-dark text-sm mb-1">Transparent Pricing &amp; Khata</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Clear per-unit pricing with instant online checkout or convenient monthly billing for regular subscribers.
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* Delivery availability */}
           <section className={`${pageClass} max-w-2xl`} aria-labelledby="delivery-areas">
             <h2 id="delivery-areas" className="text-2xl font-serif font-bold mb-3 flex items-center gap-2">

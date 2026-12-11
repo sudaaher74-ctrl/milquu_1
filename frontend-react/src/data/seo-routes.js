@@ -214,6 +214,18 @@ const staticEntries = () => [
         { name: 'Home', url: '/' },
         { name: 'Delivery Areas', url: '/milk-delivery-navi-mumbai' },
       ]),
+      buildFAQSchema([
+        {
+          question: 'Do you deliver fresh milk in Navi Mumbai?',
+          answer:
+            'Yes, MilQuuFresh provides farm-fresh cow milk, A2 Gir cow milk, buffalo milk, paneer, and ghee delivery across Navi Mumbai, including Panvel, New Panvel, Kharghar, Nerul, CBD Belapur, and Karanjade.',
+        },
+        {
+          question: 'Is your A2 Gir Cow Milk pure?',
+          answer:
+            'Yes, we prioritize farm-fresh quality, hygienic handling, and zero-preservative sourcing in our A2 Gir Cow Milk and dairy products.',
+        },
+      ]),
     ],
     links: [link('/', 'Home'), ...areaLinks, ...productLinks, link('/subscribe', 'Daily milk subscription')],
   }),
