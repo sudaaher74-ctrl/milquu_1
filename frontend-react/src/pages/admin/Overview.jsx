@@ -33,16 +33,7 @@ const EMPTY_METRICS = {
     customerCreditDue: 0,
     financierDue: 0,
     netWorkingBuffer: 0,
-    milkMargin: {
-      buyRate: 52,
-      sellRate: 64,
-      marginPerLitre: 12,
-      marginPercent: 19,
-      totalLitres: 936.5,
-      totalProcurementCost: 48259,
-      projectedSalesRevenue: 59936,
-      totalEarnedProfit: 11677
-    }
+    milkMargin: { buyRate: 0, sellRate: 0, marginPerLitre: 0, marginPercent: 0, totalLitres: 0, totalProcurementCost: 0, projectedSalesRevenue: 0, totalEarnedProfit: 0 }
   },
   webStats: {
     revenue: 0,
@@ -127,7 +118,7 @@ const Overview = () => {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Unified control for Physical Shop Counter (POS/Khata/Finance) and Online Delivery Business (COD/Subs).
+              Today’s work, money to collect, delivery progress, and stock risks.
             </p>
           </div>
 
@@ -169,7 +160,7 @@ const Overview = () => {
             }`}
           >
             <Layers size={14} />
-            <span>⚡ Combined Business (पूरा हिसाब)</span>
+            <span>Overview</span>
           </button>
 
           <button
@@ -181,7 +172,7 @@ const Overview = () => {
             }`}
           >
             <Store size={14} />
-            <span>🏪 Shop POS & Khata (काउंटर व उधारी)</span>
+            <span>Shop & customer credit</span>
           </button>
 
           <button
@@ -193,7 +184,7 @@ const Overview = () => {
             }`}
           >
             <Globe size={14} />
-            <span>🌐 Website & Deliveries (ऑनलाइन व COD)</span>
+            <span>Online & delivery</span>
           </button>
         </div>
       </div>
@@ -334,21 +325,21 @@ const Overview = () => {
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-xs font-bold text-emerald-950">
-                        Milk Spread: Buy ₹{shopStats.milkMargin?.buyRate || 52} &rarr; Sell ₹{shopStats.milkMargin?.sellRate || 64}
+                        Milk Spread: Buy ₹{shopStats.milkMargin?.buyRate ?? 0} &rarr; Sell ₹{shopStats.milkMargin?.sellRate ?? 0}
                       </span>
                       <span className="px-1.5 py-0.5 rounded-md bg-emerald-200 text-emerald-900 text-[10px] font-black">
-                        +₹{shopStats.milkMargin?.marginPerLitre || 12}/L (+{shopStats.milkMargin?.marginPercent || 19}%)
+                        +₹{shopStats.milkMargin?.marginPerLitre ?? 0}/L (+{shopStats.milkMargin?.marginPercent ?? 0}%)
                       </span>
                     </div>
                     <span className="text-[10px] text-emerald-700">
-                      {(shopStats.milkMargin?.totalLitres || 936.5).toLocaleString('en-IN')} L financed by Digamber Aher
+                      {(shopStats.milkMargin?.totalLitres ?? 0).toLocaleString('en-IN')} L financed
                     </span>
                   </div>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
                   <span className="text-[9px] font-bold text-emerald-800 uppercase tracking-wider block">Spread Profit</span>
                   <span className="text-sm font-black text-emerald-900">
-                    +₹{(shopStats.milkMargin?.totalEarnedProfit || 11677).toLocaleString('en-IN')}
+                    +₹{(shopStats.milkMargin?.totalEarnedProfit ?? 0).toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -522,17 +513,17 @@ const Overview = () => {
                     Milk Procurement & Spread Profit <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">दूध नफा व मार्जिन</span>
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Procured/Financed at ₹{shopStats.milkMargin?.buyRate || 52}/L &bull; Sold at ₹{shopStats.milkMargin?.sellRate || 64}/L counter & delivery price
+                Procured/Financed at ₹{shopStats.milkMargin?.buyRate ?? 0}/L &bull; Sold at ₹{shopStats.milkMargin?.sellRate ?? 0}/L counter & delivery price
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200 text-xs font-bold w-fit">
-                <span className="text-slate-600 px-2 py-1">Buy: ₹{shopStats.milkMargin?.buyRate || 52}/L</span>
+                <span className="text-slate-600 px-2 py-1">Buy: ₹{shopStats.milkMargin?.buyRate ?? 0}/L</span>
                 <span className="text-slate-400">&rarr;</span>
-                <span className="text-slate-900 px-2 py-1">Sell: ₹{shopStats.milkMargin?.sellRate || 64}/L</span>
+                <span className="text-slate-900 px-2 py-1">Sell: ₹{shopStats.milkMargin?.sellRate ?? 0}/L</span>
                 <span className="px-2 py-1 bg-emerald-600 text-white rounded-lg font-black">
-                  Profit: +₹{shopStats.milkMargin?.marginPerLitre || 12}/L (+{shopStats.milkMargin?.marginPercent || 19}%)
+                  Profit: +₹{shopStats.milkMargin?.marginPerLitre ?? 0}/L (+{shopStats.milkMargin?.marginPercent ?? 0}%)
                 </span>
               </div>
             </div>
@@ -541,7 +532,7 @@ const Overview = () => {
               <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Litres</span>
                 <p className="text-xl font-black text-slate-900 mt-0.5">
-                  {(shopStats.milkMargin?.totalLitres || 936.5).toLocaleString('en-IN')} L
+                  {(shopStats.milkMargin?.totalLitres ?? 0).toLocaleString('en-IN')} L
                 </p>
                 <span className="text-[10px] text-slate-400">Total volume funded</span>
               </div>
@@ -549,7 +540,7 @@ const Overview = () => {
               <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Financier Cost</span>
                 <p className="text-xl font-black text-slate-900 mt-0.5">
-                  ₹{(shopStats.milkMargin?.totalProcurementCost || 48259).toLocaleString('en-IN')}
+                  ₹{(shopStats.milkMargin?.totalProcurementCost ?? 0).toLocaleString('en-IN')}
                 </p>
                 <span className="text-[10px] text-slate-400">Paid to milk vendor</span>
               </div>
@@ -557,7 +548,7 @@ const Overview = () => {
               <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Retail Revenue</span>
                 <p className="text-xl font-black text-slate-900 mt-0.5">
-                  ₹{(shopStats.milkMargin?.projectedSalesRevenue || 59936).toLocaleString('en-IN')}
+                  ₹{(shopStats.milkMargin?.projectedSalesRevenue ?? 0).toLocaleString('en-IN')}
                 </p>
                 <span className="text-[10px] text-slate-400">At ₹64/L retail price</span>
               </div>
@@ -565,7 +556,7 @@ const Overview = () => {
               <div className="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
                 <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Spread Profit</span>
                 <p className="text-xl font-black text-emerald-700 mt-0.5">
-                  +₹{(shopStats.milkMargin?.totalEarnedProfit || 11677).toLocaleString('en-IN')}
+                  +₹{(shopStats.milkMargin?.totalEarnedProfit ?? 0).toLocaleString('en-IN')}
                 </p>
                 <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
                   <Sparkles size={10} className="text-amber-500" /> ₹12/L pure earning

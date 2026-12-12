@@ -103,7 +103,7 @@ const Notifications = () => {
                 </div>
                 <p className="text-sm text-gray-600">{alert.message}</p>
                 <div className="flex items-center gap-4 mt-3">
-                  <Link to={alert.link} className="text-sm font-medium text-milquu-blue hover:underline flex items-center">Resolve <ChevronRight size={14} /></Link>
+                  <Link to={alert.link} className="text-sm font-medium text-milquu-blue hover:underline flex items-center">Open related records <ChevronRight size={14} /></Link>
                   {!isRead && (
                     <button onClick={() => markRead([alert.id])} className="text-sm text-gray-500 hover:text-milquu-dark">Mark read</button>
                   )}
