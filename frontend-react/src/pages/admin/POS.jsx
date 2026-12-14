@@ -899,19 +899,19 @@ const POS = () => {
         {/* Tab Navigation & Action Buttons */}
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Main POS / Credit Tab Switcher */}
-          <div className="bg-gray-100/90 p-1 rounded-2xl flex items-center border border-gray-200 shadow-xs">
+          <div className="bg-slate-100 p-1 rounded-full flex items-center border border-slate-200/80">
             <button
               onClick={() => {
                 setActiveTab('terminal');
                 setSelectedKhataCustomerForDetail(null);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'terminal' && !selectedKhataCustomerForDetail
-                  ? 'bg-white text-milquu-dark shadow-sm'
-                  : 'text-gray-500 hover:text-milquu-dark'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Store size={15} className={activeTab === 'terminal' && !selectedKhataCustomerForDetail ? 'text-milquu-blue' : ''} />
+              <Store size={14} />
               <span>POS Billing</span>
             </button>
 
@@ -921,17 +921,17 @@ const POS = () => {
                 setSelectedKhataCustomerForDetail(null);
                 fetchCreditCustomers();
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'credit' && !selectedKhataCustomerForDetail
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-gray-600 hover:text-amber-800'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <BookOpen size={15} />
+              <BookOpen size={14} />
               <span>Credit Customers (Khata)</span>
               {creditSummary.customersWithDuesCount > 0 && (
-                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
-                  activeTab === 'credit' ? 'bg-white text-amber-700' : 'bg-amber-500 text-white'
+                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  activeTab === 'credit' ? 'bg-white text-slate-900' : 'bg-slate-200 text-slate-700'
                 }`}>
                   {creditSummary.customersWithDuesCount}
                 </span>
@@ -942,9 +942,9 @@ const POS = () => {
           {/* Quick Add Regular Customer Button */}
           <button
             onClick={() => setShowAddCustomerModal(true)}
-            className="px-3.5 py-2 bg-milquu-blue text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm hover:bg-blue-800 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <UserPlus size={15} /> Add Regular Customer
+            <UserPlus size={14} /> Add Customer
           </button>
 
           {/* Daily Milk Register Button */}

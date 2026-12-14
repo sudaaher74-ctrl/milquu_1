@@ -714,7 +714,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
       
       {/* ── TOP NAVIGATION & PROFILE BAR ── */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-xs px-4 sm:px-6 py-4">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4">
           
           {/* Back & Customer Identity */}
           <div className="flex items-center gap-3">
@@ -824,7 +824,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <div className="w-full px-4 sm:px-6 pt-6 space-y-6">
 
         {/* ── KPI METRICS CARDS ── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

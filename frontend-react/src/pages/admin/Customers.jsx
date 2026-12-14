@@ -107,7 +107,7 @@ const Customers = () => {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto pb-10 font-sans">
+    <div className="w-full pb-10 font-sans">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Customers</h1>
