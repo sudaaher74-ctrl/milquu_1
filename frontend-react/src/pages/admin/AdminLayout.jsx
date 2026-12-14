@@ -38,9 +38,9 @@ const AdminLayout = () => {
 
   const [workspace, setWorkspace] = useState(() => {
     try {
-      return localStorage.getItem('milquu_admin_workspace') || 'all';
+      return localStorage.getItem('milquu_admin_workspace') || 'web';
     } catch {
-      return 'all';
+      return 'web';
     }
   });
   const handleWorkspaceChange = (next) => {

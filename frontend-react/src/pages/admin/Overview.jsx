@@ -62,7 +62,7 @@ const Overview = () => {
 
   // Channel Switcher: 'all' (Combined) | 'shop' (Shop POS & Khata) | 'web' (Website & COD)
   const outletContext = useOutletContext() || {};
-  const [localChannel, setLocalChannel] = useState('all');
+  const [localChannel, setLocalChannel] = useState('web');
   const activeChannel = outletContext.workspace || localChannel;
   const setActiveChannel = (next) => {
     setLocalChannel(next);
