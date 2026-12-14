@@ -69,40 +69,40 @@ const AdminLayout = () => {
   const navSections = [
     {
       title: 'Command Center',
-      hindi: 'मुख्य डैशबोर्ड',
+      hindi: '',
       wing: 'all',
       items: [
-        { name: 'Unified Dashboard', path: '/admin', icon: <LayoutDashboard size={18} />, badge: 'All' },
-        { name: 'MilQuu AI Assistant', path: '/chatbot', icon: <Sparkles size={18} className="text-violet-500" />, badge: 'AI' }
+        { name: 'Overview', path: '/admin', icon: <LayoutDashboard size={17} />, badge: null },
+        { name: 'AI Assistant', path: '/chatbot', icon: <Sparkles size={17} />, badge: null }
       ]
     },
     {
-      title: '🏪 Shop POS & Khata',
-      hindi: 'काउंटर, उधारी व फाइनेंस',
+      title: 'Shop Business',
+      hindi: '',
       wing: 'shop',
       items: [
-        { name: 'Shop POS Counter', path: '/admin/pos', icon: <Store size={18} className="text-emerald-600" />, badge: 'Counter' },
-        { name: 'Customer Credit (Khata)', path: '/admin/customers', icon: <Users size={18} className="text-amber-600" />, badge: 'उधारी' },
-        { name: 'Financier Khata', path: '/admin/financiers', icon: <Landmark size={18} className="text-indigo-600" />, badge: 'Finance' },
-        { name: 'Milk Procurement', path: '/admin/procurement', icon: <Droplets size={18} className="text-blue-500" />, badge: 'Milk' },
-        { name: 'Purchases & Vendors', path: '/admin/purchases', icon: <ShoppingCart size={18} />, badge: null }
+        { name: 'Shop POS Counter', path: '/admin/pos', icon: <Store size={17} />, badge: null },
+        { name: 'Customer Credit (Khata)', path: '/admin/customers', icon: <Users size={17} />, badge: null },
+        { name: 'Financier Khata', path: '/admin/financiers', icon: <Landmark size={17} />, badge: null },
+        { name: 'Milk Procurement', path: '/admin/procurement', icon: <Droplets size={17} />, badge: null },
+        { name: 'Purchases & Vendors', path: '/admin/purchases', icon: <ShoppingCart size={17} />, badge: null }
       ]
     },
     {
-      title: '🌐 Website & Deliveries',
-      hindi: 'ऑनलाइन स्टोर व डिलीवरी',
+      title: 'Website & Delivery',
+      hindi: '',
       wing: 'web',
       items: [
-        { name: 'Online Orders & COD', path: '/admin/orders', icon: <ShoppingBag size={18} className="text-blue-600" />, badge: 'COD' },
-        { name: 'Daily Subscriptions', path: '/admin/subscriptions', icon: <CalendarDays size={18} className="text-amber-600" />, badge: null },
-        { name: 'Delivery Boys & Fleet', path: '/admin/delivery-boys', icon: <Bike size={18} />, badge: 'Riders' },
-        { name: 'Live Route Tracking', path: '/admin/deliveries', icon: <Truck size={18} />, badge: 'Live' },
-        { name: "Today's Dispatch", path: '/admin/today-orders', icon: <CheckCircle2 size={18} className="text-emerald-600" />, badge: null }
+        { name: 'Online Orders & COD', path: '/admin/orders', icon: <ShoppingBag size={17} />, badge: null },
+        { name: 'Subscriptions', path: '/admin/subscriptions', icon: <CalendarDays size={17} />, badge: null },
+        { name: 'Delivery Fleet', path: '/admin/delivery-boys', icon: <Bike size={17} />, badge: null },
+        { name: 'Live Route Tracking', path: '/admin/deliveries', icon: <Truck size={17} />, badge: null },
+        { name: "Today's Dispatch", path: '/admin/today-orders', icon: <CheckCircle2 size={17} />, badge: null }
       ]
     },
     {
-      title: '📦 Stock & Accounts',
-      hindi: 'स्टॉक व हिसाब-किताब',
+      title: 'Inventory & Finance',
+      hindi: '',
       wing: 'all',
       items: [
         { name: 'Products & Inventory', path: '/admin/products', icon: <Package size={18} />, badge: null },
@@ -208,8 +208,8 @@ const AdminLayout = () => {
           <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
             {[
               { id: 'all', label: 'All' },
-              { id: 'shop', label: '🏪 Shop' },
-              { id: 'web', label: '🌐 Web' }
+              { id: 'shop', label: 'Shop' },
+              { id: 'web', label: 'Website' }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -341,31 +341,10 @@ const AdminLayout = () => {
             </button>
 
             {/* Quick Channel Jumpers */}
-            <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200">
-              <Link
-                to="/admin/pos"
-                className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                title="Shop POS Counter"
-              >
-                <Store size={14} className="text-emerald-700" />
-                <span>🏪 Shop Counter</span>
-              </Link>
-              <Link
-                to="/admin/orders"
-                className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                title="Website Orders & COD"
-              >
-                <ShoppingBag size={14} className="text-blue-600" />
-                <span>🌐 Web & COD</span>
-              </Link>
-              <Link
-                to="/admin/financiers"
-                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                title="Financier Khata"
-              >
-                <Landmark size={14} className="text-indigo-600" />
-                <span>🏛️ Financier</span>
-              </Link>
+            <div className="hidden lg:flex items-center gap-2 pl-3 border-l border-slate-200">
+              <span className="text-xs font-semibold text-slate-500">
+                {workspace === 'shop' ? 'Shop Business' : workspace === 'web' ? 'Website & Delivery' : 'All Operations'}
+              </span>
             </div>
           </div>
 

@@ -159,8 +159,8 @@ const AdminSubscriptions = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Subscriptions</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage recurring orders and monthly subscribers.</p>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Subscriptions</h1>
+          <p className="text-slate-500 text-sm mt-0.5">Manage recurring orders and monthly subscribers.</p>
         </div>
         <div className="flex space-x-3">
           <ExportButton data={subscriptionsData.map(({ id, name, phone, product, qty, freq, status, staffName }) => ({ ID: id, Name: name, Phone: phone, Plan: product, Qty: qty, Frequency: freq, Status: status, "Delivery person": staffName || "Unassigned" }))} filename="Subscriptions_Export" title="Subscriptions (this page)" label="Export page" />
@@ -173,13 +173,26 @@ const AdminSubscriptions = () => {
         </div>
       </div>
 
-      {/* Top Stats — counted by the server across all plans */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
-        <StatCard title="Active plans" value={summary.counts.Active || 0} subtitle="Delivering now" icon={<CalendarCheck size={20} className="text-green-600" />} color="bg-green-500" />
-        <StatCard title="Waiting for approval" value={summary.counts.Pending || 0} subtitle="From the website" icon={<Clock size={20} className="text-blue-600" />} color="bg-blue-500" />
-        <StatCard title="Paused" value={summary.counts.Paused || 0} subtitle="Holiday or low wallet" icon={<AlertCircle size={20} className="text-orange-600" />} color="bg-orange-500" />
-        <StatCard title="All plans" value={Object.values(summary.counts).reduce((a, b) => a + b, 0)} subtitle="Every status" icon={<Users size={20} className="text-purple-600" />} color="bg-purple-500" />
-        <StatCard title="Plan revenue" value={`₹${summary.activeMonthly.toLocaleString('en-IN')}`} subtitle="Active plans, typical month" icon={<IndianRupee size={20} className="text-milquu-blue" />} color="bg-milquu-blue" />
+      {/* Top Stats — clean flat SaaS KPI cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+        {[
+          { label: 'Active Plans', value: summary.counts.Active || 0, sub: 'Delivering now', icon: <CalendarCheck size={16} className="text-emerald-600" /> },
+          { label: 'Pending Approval', value: summary.counts.Pending || 0, sub: 'From website', icon: <Clock size={16} className="text-blue-600" /> },
+          { label: 'Paused', value: summary.counts.Paused || 0, sub: 'Holiday or low wallet', icon: <AlertCircle size={16} className="text-amber-600" /> },
+          { label: 'All Plans', value: Object.values(summary.counts).reduce((a, b) => a + b, 0), sub: 'Every status', icon: <Users size={16} className="text-slate-500" /> },
+          { label: 'Monthly Revenue', value: `₹${summary.activeMonthly.toLocaleString('en-IN')}`, sub: 'Active plans', icon: <IndianRupee size={16} className="text-slate-700" /> }
+        ].map((kpi) => (
+          <div key={kpi.label} className="bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-medium text-slate-500 truncate">{kpi.label}</span>
+              <span className="p-1.5 rounded-lg bg-slate-50 border border-slate-100">{kpi.icon}</span>
+            </div>
+            <div>
+              <div className="text-2xl font-semibold text-slate-900 tabular-nums tracking-tight">{kpi.value}</div>
+              <p className="text-[11px] text-slate-400 mt-0.5">{kpi.sub}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Main Table Area */}
