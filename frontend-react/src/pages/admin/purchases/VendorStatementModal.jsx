@@ -111,7 +111,7 @@ const VendorStatementModal = ({ handleDownloadLedgerExcel, handleDownloadLedgerP
                 >
                   <div>
                     <h1
-                      className="text-2xl font-serif font-black text-milquu-dark tracking-tight"
+                      className="text-2xl font-sans font-black text-milquu-dark tracking-tight"
                       style={{
                         fontFamily: "'Playfair Display', serif",
                         fontSize: '24px',
@@ -172,7 +172,7 @@ const VendorStatementModal = ({ handleDownloadLedgerExcel, handleDownloadLedgerP
                   <div>
                     <div className="flex items-center gap-2" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <h2
-                        className="text-xl font-serif font-bold text-milquu-dark"
+                        className="text-xl font-sans font-bold text-milquu-dark"
                         style={{ fontFamily: "'Playfair Display', serif", fontSize: '20px', fontWeight: 700, color: '#111827', margin: 0 }}
                       >
                         {vendorLedgerData.vendor?.name}

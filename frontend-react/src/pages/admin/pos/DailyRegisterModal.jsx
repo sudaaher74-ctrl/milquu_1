@@ -16,7 +16,7 @@ const DailyRegisterModal = ({ customerList, dailyRegisterData, handleDailyRegist
             <div className="flex items-center gap-2.5">
               <span className="text-2xl p-2 bg-amber-50 rounded-2xl border border-amber-200">🥛</span>
               <div>
-                <h2 className="text-lg font-serif font-bold text-milquu-dark flex items-center gap-2">
+                <h2 className="text-lg font-sans font-bold text-milquu-dark flex items-center gap-2">
                   Daily Milk Register
                   <span className="text-[10px] font-sans font-bold px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full">
                     Credit / Khata

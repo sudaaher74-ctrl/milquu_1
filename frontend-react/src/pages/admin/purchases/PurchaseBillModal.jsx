@@ -85,7 +85,7 @@ const PurchaseBillModal = ({ handleDownloadBillPDF, handlePrint, handleShareBill
             >
               <div>
                 <h1
-                  className="text-2xl font-serif font-black text-milquu-dark tracking-tight"
+                  className="text-2xl font-sans font-black text-milquu-dark tracking-tight"
                   style={{
                     fontFamily: "'Playfair Display', serif",
                     fontSize: '26px',

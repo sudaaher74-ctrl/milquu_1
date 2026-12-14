@@ -726,12 +726,12 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
             >
               <ArrowLeft size={20} />
             </button>
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-serif font-bold text-xl shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-sans font-bold text-xl shadow-2xs">
               {customer?.name?.charAt(0)?.toUpperCase() || 'C'}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-bold text-gray-900 font-serif">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 font-sans">
                   {customer?.name || 'Customer Profile'}
                 </h1>
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
@@ -980,7 +980,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
                     >
                       <ChevronLeft size={18} />
                     </button>
-                    <h2 className="text-lg font-bold text-gray-900 font-serif min-w-[160px] text-center">
+                    <h2 className="text-lg font-bold text-gray-900 font-sans min-w-[160px] text-center">
                       {MONTH_NAMES[month]} {year}
                     </h2>
                     <button
@@ -1516,7 +1516,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
                 <Sparkles size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900 font-serif">Create Milk Bill</h3>
+                <h3 className="text-lg font-bold text-gray-900 font-sans">Create Milk Bill</h3>
                 <p className="text-xs text-gray-500">{customer?.name} ({customer?.phone || 'Customer'})</p>
               </div>
             </div>
@@ -1637,7 +1637,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
                 <Banknote size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900 font-serif">
+                <h3 className="text-lg font-bold text-gray-900 font-sans">
                   {settleTargetBill ? `Settle Bill #${settleTargetBill.billNumber}` : 'Record Khata Payment'}
                 </h3>
                 <p className="text-xs text-gray-500">{customer?.name} ({customer?.phone || 'Customer'})</p>
@@ -1774,7 +1774,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
               </span>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-gray-900 font-serif">
+                  <h3 className="text-lg font-bold text-gray-900 font-sans">
                     {entryMode === 'edit' ? 'Edit Milk Entry' : 'Add Daily Milk Entry'}
                   </h3>
                   {entryIsPaid && (

@@ -88,7 +88,7 @@ const Wastage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Wastage Management</h1>
+          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Wastage Management</h1>
           <p className="text-gray-500 text-sm mt-1">Track product spoilage, damages, and total loss value.</p>
         </div>
         <div className="flex space-x-3">
@@ -217,7 +217,7 @@ const Wastage = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="text-xl font-bold font-serif text-milquu-dark">Log Spoilage</h3>
+              <h3 className="text-xl font-bold font-sans text-milquu-dark">Log Spoilage</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
               </button>

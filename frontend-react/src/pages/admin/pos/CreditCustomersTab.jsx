@@ -161,7 +161,7 @@ const CreditCustomersTab = ({
                     <div>
                       <div className="flex justify-between items-start mb-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-10 h-10 rounded-xl bg-milquu-blue/10 text-milquu-blue group-hover:bg-amber-100 group-hover:text-amber-800 flex items-center justify-center font-bold font-serif text-base shrink-0 transition-colors">
+                          <div className="w-10 h-10 rounded-xl bg-milquu-blue/10 text-milquu-blue group-hover:bg-amber-100 group-hover:text-amber-800 flex items-center justify-center font-bold font-sans text-base shrink-0 transition-colors">
                             {customer.name?.charAt(0)?.toUpperCase() || 'C'}
                           </div>
                           <div>

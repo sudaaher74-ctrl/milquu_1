@@ -122,7 +122,7 @@ const Orders = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Orders</h1>
+          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Orders</h1>
           <p className="text-gray-500 text-sm mt-1">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} order${total === 1 ? '' : 's'}${search ? ` matching “${search}”` : ''}`}</p>
         </div>
         <ExportButton data={exportData} filename="Orders_Export" title="Orders Report (this page)" label="Export page" />

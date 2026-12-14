@@ -111,7 +111,7 @@ const Deliveries = () => {
     <div className="w-full pb-10 font-sans">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Live Tracking</h1>
+          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Live Tracking</h1>
           <p className="text-gray-500 text-sm mt-1">Today&apos;s round by delivery person, and where they were last seen.</p>
         </div>
         <div className="flex flex-wrap gap-3">

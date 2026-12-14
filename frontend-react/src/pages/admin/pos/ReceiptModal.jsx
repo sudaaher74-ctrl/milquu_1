@@ -31,7 +31,7 @@ const ReceiptModal = ({ completedOrder, handlePrint, setShowReceiptModal, showRe
           <div id="pos-receipt-voucher" className="p-6 bg-white overflow-y-auto text-gray-800 text-xs font-mono">
             {/* Receipt Header */}
             <div className="text-center pb-3 border-b border-dashed border-gray-400 mb-3">
-              <h2 className="text-base font-bold text-black uppercase tracking-wider font-serif">{business.businessName}</h2>
+              <h2 className="text-base font-bold text-black uppercase tracking-wider font-sans">{business.businessName}</h2>
               {business.tagline && <p className="text-[11px] text-gray-600">{business.tagline}</p>}
               {business.address && <p className="text-[10px] text-gray-500">{business.address}</p>}
               {business.supportPhone && <p className="text-[10px] text-gray-500">Tel: {business.supportPhone}</p>}

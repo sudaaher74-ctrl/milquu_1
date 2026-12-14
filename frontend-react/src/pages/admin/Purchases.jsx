@@ -760,7 +760,7 @@ const Purchases = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 pt-2">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Purchase Management</h1>
+            <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Purchase Management</h1>
             <span className="bg-blue-100 text-milquu-blue text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
               ERP & Khata
             </span>

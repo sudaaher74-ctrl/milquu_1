@@ -44,7 +44,7 @@ const Notifications = () => {
             <div className="p-2 bg-red-50 border border-red-100 text-red-600 rounded-lg shadow-sm">
               <Bell size={24} />
             </div>
-            <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Alerts</h1>
+            <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Alerts</h1>
           </div>
           <p className="text-gray-500 text-sm mt-1">
             {today

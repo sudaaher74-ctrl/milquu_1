@@ -524,7 +524,7 @@ const MilkInvoiceModal = ({
             <div className="flex flex-col sm:flex-row justify-between items-start pb-6 border-b border-gray-200 gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xl font-black text-milquu-blue tracking-tight font-serif">MilQuu Fresh</span>
+                  <span className="text-xl font-black text-milquu-blue tracking-tight font-sans">MilQuu Fresh</span>
                   <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-blue-50 text-blue-800 rounded-md border border-blue-200">
                     Premium Dairy
                   </span>

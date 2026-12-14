@@ -30,7 +30,7 @@ const PurchaseFormModal = ({
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-sm overflow-y-auto">
           <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl p-6 my-auto z-10 max-h-[92vh] flex flex-col">
             <div className="flex justify-between items-center mb-4 pb-2 border-b border-gray-100 shrink-0">
-              <h2 className="text-xl font-serif font-bold text-milquu-dark">
+              <h2 className="text-xl font-sans font-bold text-milquu-dark">
                 {editingId ? 'Edit Purchase Order' : 'Create New Purchase Order'}
               </h2>
               <button

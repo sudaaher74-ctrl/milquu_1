@@ -62,7 +62,7 @@ const AdminWithdrawals = () => {
     <div className="p-6">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800 font-serif">Refund Management</h1>
+          <h1 className="text-3xl font-bold text-gray-800 font-sans">Refund Management</h1>
           <p className="text-gray-500 mt-1">Review and process customer withdrawal requests</p>
         </div>
         <button 

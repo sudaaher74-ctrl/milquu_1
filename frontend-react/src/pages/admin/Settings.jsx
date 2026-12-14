@@ -454,7 +454,7 @@ const Settings = () => {
   return (
     <div className="w-full pb-10 font-sans">
       <div className="mb-8">
-        <h1 className="text-3xl font-serif font-bold text-milquu-dark tracking-tight">Settings</h1>
+        <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Settings</h1>
         <p className="text-gray-500 text-sm mt-1">Business details, team access and the record of changes.</p>
       </div>
 

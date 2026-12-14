@@ -890,7 +890,7 @@ const POS = () => {
       {/* Top Header & Tab Switcher */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3 shrink-0">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-milquu-dark tracking-tight flex items-center">
+          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-milquu-dark tracking-tight flex items-center">
             <Store className="mr-3 text-milquu-blue" size={28} /> Shop POS
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">Quick over-the-counter billing, customer management & Khata ledger</p>
@@ -970,20 +970,19 @@ const POS = () => {
               }
               setShowDailyRegisterModal(true);
             }}
-            className="px-3.5 py-2 bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm hover:from-amber-700 hover:to-amber-800 transition-all cursor-pointer"
+            className="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Open Daily Milk Register for Credit Customers"
           >
-            <span>🥛</span>
             <span>Daily Milk Register</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowRecycleBinModal(true)}
-            className="px-3.5 py-2 bg-white border border-gray-200 hover:border-amber-400 text-gray-700 hover:text-amber-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs hover:bg-amber-50/50 transition-all cursor-pointer"
+            className="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Open Recycle Bin (Trash)"
           >
-            <Trash2 size={14} className="text-amber-600" />
+            <Trash2 size={13} className="text-slate-500" />
             <span>Recycle Bin</span>
           </button>
 
