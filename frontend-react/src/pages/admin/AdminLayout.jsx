@@ -6,7 +6,7 @@ import {
   Package, CalendarDays, Truck, BarChart3,
   Bell, Settings, Search, Menu, Bike,
   Store, ShoppingCart, Receipt, Droplets, Trash2,
-  FileBarChart, Sparkles, Landmark,
+  FileBarChart, Sparkles, Landmark, Wallet,
   PanelLeft, PanelLeftClose, CheckCircle2, RefreshCw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -94,6 +94,7 @@ const AdminLayout = () => {
       wing: 'web',
       items: [
         { name: 'Online Orders & COD', path: '/admin/orders', icon: <ShoppingBag size={17} />, badge: null },
+        { name: 'Payments & Wallets', path: '/admin/payments', icon: <Wallet size={17} />, badge: null },
         { name: 'Subscriptions', path: '/admin/subscriptions', icon: <CalendarDays size={17} />, badge: null },
         { name: 'Delivery Fleet', path: '/admin/delivery-boys', icon: <Bike size={17} />, badge: null },
         { name: 'Live Route Tracking', path: '/admin/deliveries', icon: <Truck size={17} />, badge: null },

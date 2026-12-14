@@ -23,6 +23,12 @@ import {
   getAuditLogs
 } from '../controllers/adminPanelControllers.js';
 import { getWithdrawalRequests, updateWithdrawalStatus } from '../controllers/adminWithdrawalControllers.js';
+import {
+  getWalletSummary,
+  getWalletTransactions,
+  getCustomerWalletStatement,
+  getPaymentActivity
+} from '../controllers/walletAdminControllers.js';
 import { protect, admin, managerUp, staffUp } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
@@ -65,7 +71,11 @@ router.put('/employees/:id', protect, admin, validateRequest(updateEmployeeSchem
 
 router.get('/audit-logs', protect, admin, getAuditLogs);
 
-// Money out
+// Money out & Wallet/Payment visibility
+router.get('/wallets/summary', protect, managerUp, getWalletSummary);
+router.get('/wallets/transactions', protect, managerUp, getWalletTransactions);
+router.get('/wallets/:userId/statement', protect, managerUp, getCustomerWalletStatement);
+router.get('/payments/activity', protect, managerUp, getPaymentActivity);
 router.post('/wallets/transaction', protect, admin, createWalletTransaction);
 router.get('/withdrawals', protect, admin, getWithdrawalRequests);
 router.put('/withdrawals/:id/status', protect, admin, updateWithdrawalStatus);

@@ -24,6 +24,7 @@ const Orders = lazy(() => import('./pages/admin/Orders'));
 const Customers = lazy(() => import('./pages/admin/Customers'));
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminSubscriptions = lazy(() => import('./pages/admin/AdminSubscriptions'));
+const PaymentsAndWallets = lazy(() => import('./pages/admin/PaymentsAndWallets'));
 const Deliveries = lazy(() => import('./pages/admin/Deliveries'));
 const Revenue = lazy(() => import('./pages/admin/Revenue'));
 const Inventory = lazy(() => import('./pages/admin/Inventory'));
@@ -188,6 +189,7 @@ export const router = createBrowserRouter([
           { path: "customers", element: <Customers /> },
           { path: "products", element: <AdminProducts /> },
           { path: "subscriptions", element: <AdminSubscriptions /> },
+          { path: "payments", element: <PaymentsAndWallets /> },
           { path: "deliveries", element: <Deliveries /> },
           { path: "delivery-boys", element: <DeliveryBoys /> },
           { path: "refunds", element: <AdminWithdrawals /> },
