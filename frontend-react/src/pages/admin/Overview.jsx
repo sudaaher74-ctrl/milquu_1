@@ -112,19 +112,20 @@ const Overview = () => {
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & CHANNEL SWITCHER (The Core Innovation)                    */}
       {/* ========================================================================= */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Dairy Operations Dashboard
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
+                Operations Dashboard
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                MilQuu 2.0
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Live
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Today’s work, money to collect, delivery progress, and stock risks.
+              Sales, collections, delivery progress, and stock risks.
             </p>
           </div>
 
@@ -155,25 +156,25 @@ const Overview = () => {
           )}
         </div>
 
-        {/* The 3-Way Channel Segmented Toggle */}
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-full sm:w-fit border border-slate-200/60 overflow-x-auto">
+        {/* The 3-Way Channel Segmented Toggle (Reigel-style pill bar) */}
+        <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-full w-full sm:w-fit border border-slate-200/70 overflow-x-auto">
           <button
             onClick={() => setActiveChannel('all')}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeChannel === 'all'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Layers size={14} />
+            <Layers size={13} />
             <span>Overview</span>
           </button>
 
           <button
             onClick={() => setActiveChannel('shop')}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeChannel === 'shop'
-                ? 'bg-emerald-700 text-white shadow-xs'
+                ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
             }`}
           >

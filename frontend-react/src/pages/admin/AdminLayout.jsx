@@ -350,7 +350,7 @@ const AdminLayout = () => {
           </div>
 
           {/* Right Header: Search, Connectivity, Profile */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
             {canAccess('/admin/orders', role) && (
               <form onSubmit={handleSearch} className="relative hidden md:block">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -359,7 +359,7 @@ const AdminLayout = () => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search orders, phone, ID..."
-                  className="pl-8 pr-3 py-1.5 text-xs bg-slate-100/80 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-600 w-44 lg:w-56 transition-all"
+                  className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-full focus:outline-none focus:border-slate-400 w-48 lg:w-60 transition-all"
                 />
               </form>
             )}
