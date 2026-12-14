@@ -36,6 +36,22 @@ const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const [workspace, setWorkspace] = useState(() => {
+    try {
+      return localStorage.getItem('milquu_admin_workspace') || 'all';
+    } catch {
+      return 'all';
+    }
+  });
+  const handleWorkspaceChange = (next) => {
+    setWorkspace(next);
+    try {
+      localStorage.setItem('milquu_admin_workspace', next);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const session = getAdminSession();
   const role = session?.role || 'staff';
   const adminInfo = { name: session?.name || 'Admin', role: ROLE_LABELS[role] || role };
@@ -54,6 +70,7 @@ const AdminLayout = () => {
     {
       title: 'Command Center',
       hindi: 'मुख्य डैशबोर्ड',
+      wing: 'all',
       items: [
         { name: 'Unified Dashboard', path: '/admin', icon: <LayoutDashboard size={18} />, badge: 'All' },
         { name: 'MilQuu AI Assistant', path: '/chatbot', icon: <Sparkles size={18} className="text-violet-500" />, badge: 'AI' }
@@ -62,6 +79,7 @@ const AdminLayout = () => {
     {
       title: '🏪 Shop POS & Khata',
       hindi: 'काउंटर, उधारी व फाइनेंस',
+      wing: 'shop',
       items: [
         { name: 'Shop POS Counter', path: '/admin/pos', icon: <Store size={18} className="text-emerald-600" />, badge: 'Counter' },
         { name: 'Customer Credit (Khata)', path: '/admin/customers', icon: <Users size={18} className="text-amber-600" />, badge: 'उधारी' },
@@ -73,6 +91,7 @@ const AdminLayout = () => {
     {
       title: '🌐 Website & Deliveries',
       hindi: 'ऑनलाइन स्टोर व डिलीवरी',
+      wing: 'web',
       items: [
         { name: 'Online Orders & COD', path: '/admin/orders', icon: <ShoppingBag size={18} className="text-blue-600" />, badge: 'COD' },
         { name: 'Daily Subscriptions', path: '/admin/subscriptions', icon: <CalendarDays size={18} className="text-amber-600" />, badge: null },
@@ -84,6 +103,7 @@ const AdminLayout = () => {
     {
       title: '📦 Stock & Accounts',
       hindi: 'स्टॉक व हिसाब-किताब',
+      wing: 'all',
       items: [
         { name: 'Products & Inventory', path: '/admin/products', icon: <Package size={18} />, badge: null },
         { name: 'Revenue & Profit (P&L)', path: '/admin/revenue', icon: <BarChart3 size={18} />, badge: null },
@@ -92,6 +112,7 @@ const AdminLayout = () => {
       ]
     }
   ]
+    .filter((section) => workspace === 'all' || section.wing === 'all' || section.wing === workspace)
     .map((section) => ({ ...section, items: section.items.filter((item) => canAccess(item.path, role)) }))
     .filter((section) => section.items.length > 0);
 
@@ -180,6 +201,34 @@ const AdminLayout = () => {
           >
             <PanelLeftClose size={18} />
           </button>
+        </div>
+
+        {/* 2-Business Workspace Switcher */}
+        <div className="px-3.5 pt-3 pb-1">
+          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'shop', label: '🏪 Shop' },
+              { id: 'web', label: '🌐 Web' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleWorkspaceChange(tab.id)}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  workspace === tab.id
+                    ? tab.id === 'shop'
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : tab.id === 'web'
+                      ? 'bg-blue-700 text-white shadow-xs'
+                      : 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Scrollable Nav Sections */}
@@ -376,7 +425,7 @@ const AdminLayout = () => {
 
         {/* Page Content Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-50/50 pb-20 lg:pb-8">
-          <Outlet />
+          <Outlet context={{ workspace, setWorkspace: handleWorkspaceChange }} />
         </div>
 
         {/* Mobile Sticky Bottom Bar (Simple & Intuitive) */}

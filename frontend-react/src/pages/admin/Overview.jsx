@@ -1,6 +1,6 @@
 import { scheduleRequest } from '../../utils/scheduleRequest';
 import { useEffectEvent, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import api from '../../utils/api.js';
 import { 
   IndianRupee, TrendingUp, Users,
@@ -61,7 +61,13 @@ const Overview = () => {
   const showBusiness = isManagerRole(role);
 
   // Channel Switcher: 'all' (Combined) | 'shop' (Shop POS & Khata) | 'web' (Website & COD)
-  const [activeChannel, setActiveChannel] = useState('all');
+  const outletContext = useOutletContext() || {};
+  const [localChannel, setLocalChannel] = useState('all');
+  const activeChannel = outletContext.workspace || localChannel;
+  const setActiveChannel = (next) => {
+    setLocalChannel(next);
+    if (outletContext.setWorkspace) outletContext.setWorkspace(next);
+  };
   const [rightWidgetTab, setRightWidgetTab] = useState('products');
   const [dateRange, setDateRange] = useState('This Month');
   const [loading, setLoading] = useState(true);
