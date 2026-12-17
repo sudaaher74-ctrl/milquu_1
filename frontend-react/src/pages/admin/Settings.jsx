@@ -18,6 +18,11 @@ const BUSINESS_FIELDS = [
   { key: 'supportPhone', label: 'Support phone', type: 'text' },
   { key: 'gstin', label: 'GSTIN', type: 'text', placeholder: '15 characters, e.g. 27ABCDE1234F1Z5' },
   { key: 'fssaiLicense', label: 'FSSAI licence number', type: 'text', placeholder: '14 digits' },
+  { key: 'bankName', label: 'Bank name', type: 'text', placeholder: 'e.g. HDFC Bank' },
+  { key: 'accountHolderName', label: 'Account holder name', type: 'text', placeholder: 'e.g. MilQuu Fresh Dairy' },
+  { key: 'accountNumber', label: 'Bank account number', type: 'text', placeholder: 'Account number' },
+  { key: 'ifscCode', label: 'IFSC code', type: 'text', placeholder: 'e.g. HDFC0001234' },
+  { key: 'upiId', label: 'Business UPI ID', type: 'text', placeholder: 'e.g. milquufresh@okhdfcbank' },
   { key: 'address', label: 'Address', type: 'textarea', wide: true }
 ];
 

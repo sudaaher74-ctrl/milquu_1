@@ -34,7 +34,12 @@ export const businessSettingsSchema = z.object({
       z.literal(''),
       z.string().trim().toUpperCase().regex(/^[0-9]{2}[A-Z0-9]{13}$/, 'A GSTIN is 15 characters, starting with the 2-digit state code')
     ]).optional(),
-    fssaiLicense: z.union([z.literal(''), z.string().trim().regex(/^\d{14}$/, 'An FSSAI licence number is 14 digits')]).optional()
+    fssaiLicense: z.union([z.literal(''), z.string().trim().regex(/^\d{14}$/, 'An FSSAI licence number is 14 digits')]).optional(),
+    bankName: optionalText(100),
+    accountHolderName: optionalText(100),
+    accountNumber: optionalText(30),
+    ifscCode: optionalText(15),
+    upiId: optionalText(80)
   })
 });
 

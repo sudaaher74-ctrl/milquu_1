@@ -14,6 +14,11 @@ const businessSettingsSchema = new mongoose.Schema({
   address: { type: String, default: 'Panvel, Navi Mumbai, Maharashtra', trim: true, maxlength: 300 },
   gstin: { type: String, default: '', trim: true, uppercase: true, maxlength: 15 },
   fssaiLicense: { type: String, default: '', trim: true, maxlength: 20 },
+  bankName: { type: String, default: '', trim: true, maxlength: 100 },
+  accountHolderName: { type: String, default: '', trim: true, maxlength: 100 },
+  accountNumber: { type: String, default: '', trim: true, maxlength: 30 },
+  ifscCode: { type: String, default: '', trim: true, uppercase: true, maxlength: 15 },
+  upiId: { type: String, default: '', trim: true, maxlength: 80 },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, {
   timestamps: true
