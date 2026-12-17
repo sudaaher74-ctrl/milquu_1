@@ -9,6 +9,16 @@ export const DAIRY_KHATA_BANK_DETAILS = {
   qrCodeUrl: paymentQrImg || '/payment-qr.png'
 };
 
+/** Merge live BusinessSettings bank/UPI fields over the default bank details. */
+export const getBankDetails = (settings = {}) => ({
+  accountHolder: settings?.accountHolderName?.trim() || DAIRY_KHATA_BANK_DETAILS.accountHolder,
+  accountNumber: settings?.accountNumber?.trim() || DAIRY_KHATA_BANK_DETAILS.accountNumber,
+  ifscCode: settings?.ifscCode?.trim() || DAIRY_KHATA_BANK_DETAILS.ifscCode,
+  bankName: settings?.bankName?.trim() || DAIRY_KHATA_BANK_DETAILS.bankName,
+  upiId: settings?.upiId?.trim() || DAIRY_KHATA_BANK_DETAILS.upiId,
+  qrCodeUrl: DAIRY_KHATA_BANK_DETAILS.qrCodeUrl
+});
+
 export const getDateKey = (val) => {
   if (!val) return '';
   if (typeof val === 'string') {

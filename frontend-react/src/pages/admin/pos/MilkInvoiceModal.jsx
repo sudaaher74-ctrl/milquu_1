@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Printer, Download, Share2, FileText, MapPin, Phone, Calendar, Copy, QrCode, Filter } from 'lucide-react';
 import { useBusinessSettings } from '../../../utils/useBusinessSettings';
-import { DAIRY_KHATA_BANK_DETAILS, getDateKey, getOrderDateKey, formatKhataDate } from '../../../utils/khataPaymentConfig';
+import { DAIRY_KHATA_BANK_DETAILS, getBankDetails, getDateKey, getOrderDateKey, formatKhataDate } from '../../../utils/khataPaymentConfig';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas-pro';
 import api from '../../../utils/api';
@@ -14,6 +14,7 @@ const MilkInvoiceModal = ({
   initialDateRange = null
 }) => {
   const business = useBusinessSettings();
+  const bankDetails = getBankDetails(business);
   const invoiceRef = useRef(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [allOrders, setAllOrders] = useState([]);
@@ -321,13 +322,13 @@ const MilkInvoiceModal = ({
       (customer.nextDueDate ? `⏰ *Due Date:* ${new Date(customer.nextDueDate).toLocaleDateString('en-IN')}\n\n` : `\n`) +
       `━━━━━━━━━━━━━━━━━━━━\n` +
       `💳 *BANK & UPI PAYMENT DETAILS*\n` +
-      `📲 *UPI ID:* ${DAIRY_KHATA_BANK_DETAILS.upiId}\n` +
-      `🏦 *Bank:* ${DAIRY_KHATA_BANK_DETAILS.bankName}\n` +
-      `👤 *Account Holder:* ${DAIRY_KHATA_BANK_DETAILS.accountHolder}\n` +
-      `🔢 *Account Number:* ${DAIRY_KHATA_BANK_DETAILS.accountNumber}\n` +
-      `🏛️ *Branch IFSC:* ${DAIRY_KHATA_BANK_DETAILS.ifscCode}\n` +
+      `📲 *UPI ID:* ${bankDetails.upiId}\n` +
+      `🏦 *Bank:* ${bankDetails.bankName}\n` +
+      `👤 *Account Holder:* ${bankDetails.accountHolder}\n` +
+      `🔢 *Account Number:* ${bankDetails.accountNumber}\n` +
+      `🏛️ *Branch IFSC:* ${bankDetails.ifscCode}\n` +
       `━━━━━━━━━━━━━━━━━━━━\n\n` +
-      (balanceDue > 0 ? `📲 *1-Click UPI Payment Link:* upi://pay?pa=${DAIRY_KHATA_BANK_DETAILS.upiId}&pn=${encodeURIComponent(DAIRY_KHATA_BANK_DETAILS.accountHolder)}&am=${balanceDue.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`MilQuu ${invoiceNumber}`)}\n\n` : '') +
+      (balanceDue > 0 ? `📲 *1-Click UPI Payment Link:* upi://pay?pa=${bankDetails.upiId}&pn=${encodeURIComponent(bankDetails.accountHolder)}&am=${balanceDue.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`MilQuu ${invoiceNumber}`)}\n\n` : '') +
       `Please scan the QR code on the invoice or pay via the UPI/Bank details above. Kindly share payment screenshot once completed.\n` +
       `Thank you for being our valued dairy customer! 🙏`;
 
@@ -670,7 +671,7 @@ const MilkInvoiceModal = ({
                 <div className="sm:col-span-5 flex flex-col items-center justify-center p-3 bg-gradient-to-b from-gray-50 to-white rounded-2xl border border-gray-200 text-center shadow-2xs">
                   <div className="bg-white p-1.5 rounded-xl border border-gray-200 shadow-2xs">
                     <img 
-                      src={DAIRY_KHATA_BANK_DETAILS.qrCodeUrl} 
+                      src={bankDetails.qrCodeUrl} 
                       alt="Kotak Mahindra Bank & PhonePe UPI QR Code" 
                       className="w-32 h-32 sm:w-36 sm:h-36 object-contain rounded-lg"
                       crossOrigin="anonymous"
@@ -681,12 +682,12 @@ const MilkInvoiceModal = ({
                     <p className="text-[9px] text-gray-500 font-medium">PhonePe • Google Pay • Paytm • BHIM</p>
                     <div className="mt-1.5 flex items-center justify-center gap-1">
                       <span className="font-mono text-[10px] font-bold text-milquu-blue bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                        {DAIRY_KHATA_BANK_DETAILS.upiId}
+                        {bankDetails.upiId}
                       </span>
                       <button
                         type="button"
                         onClick={() => {
-                          navigator.clipboard?.writeText(DAIRY_KHATA_BANK_DETAILS.upiId);
+                          navigator.clipboard?.writeText(bankDetails.upiId);
                           toast.success('UPI ID copied!');
                         }}
                         className="p-1 text-gray-400 hover:text-milquu-blue cursor-pointer print:hidden transition-colors"
@@ -714,11 +715,11 @@ const MilkInvoiceModal = ({
                       <div className="flex justify-between items-center">
                         <span className="text-gray-500 text-[10px] uppercase font-bold">Account Holder:</span>
                         <div className="flex items-center gap-1">
-                          <span className="font-bold text-gray-900 text-right">{DAIRY_KHATA_BANK_DETAILS.accountHolder}</span>
+                          <span className="font-bold text-gray-900 text-right">{bankDetails.accountHolder}</span>
                           <button
                             type="button"
                             onClick={() => {
-                              navigator.clipboard?.writeText(DAIRY_KHATA_BANK_DETAILS.accountHolder);
+                              navigator.clipboard?.writeText(bankDetails.accountHolder);
                               toast.success('Account Holder copied!');
                             }}
                             className="p-0.5 text-gray-400 hover:text-milquu-blue cursor-pointer print:hidden"
@@ -730,16 +731,16 @@ const MilkInvoiceModal = ({
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-gray-500 text-[10px] uppercase font-bold">Bank Name:</span>
-                        <span className="font-semibold text-gray-800">{DAIRY_KHATA_BANK_DETAILS.bankName}</span>
+                        <span className="font-semibold text-gray-800">{bankDetails.bankName}</span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-gray-500 text-[10px] uppercase font-bold">Account Number:</span>
                         <div className="flex items-center gap-1">
-                          <span className="font-mono font-black text-gray-950 tracking-wider text-xs">{DAIRY_KHATA_BANK_DETAILS.accountNumber}</span>
+                          <span className="font-mono font-black text-gray-950 tracking-wider text-xs">{bankDetails.accountNumber}</span>
                           <button
                             type="button"
                             onClick={() => {
-                              navigator.clipboard?.writeText(DAIRY_KHATA_BANK_DETAILS.accountNumber);
+                              navigator.clipboard?.writeText(bankDetails.accountNumber);
                               toast.success('Account Number copied!');
                             }}
                             className="p-0.5 text-gray-400 hover:text-milquu-blue cursor-pointer print:hidden"
@@ -752,11 +753,11 @@ const MilkInvoiceModal = ({
                       <div className="flex justify-between items-center">
                         <span className="text-gray-500 text-[10px] uppercase font-bold">Branch IFSC:</span>
                         <div className="flex items-center gap-1">
-                          <span className="font-mono font-black text-milquu-blue tracking-wide text-xs">{DAIRY_KHATA_BANK_DETAILS.ifscCode}</span>
+                          <span className="font-mono font-black text-milquu-blue tracking-wide text-xs">{bankDetails.ifscCode}</span>
                           <button
                             type="button"
                             onClick={() => {
-                              navigator.clipboard?.writeText(DAIRY_KHATA_BANK_DETAILS.ifscCode);
+                              navigator.clipboard?.writeText(bankDetails.ifscCode);
                               toast.success('IFSC Code copied!');
                             }}
                             className="p-0.5 text-gray-400 hover:text-milquu-blue cursor-pointer print:hidden"
