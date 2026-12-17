@@ -19,8 +19,8 @@ import { DAIRY_KHATA_BANK_DETAILS } from '../../utils/khataPaymentConfig';
 import toast from '../../utils/toast';
 
 const POS = () => {
-  // Navigation Tab State
-  const [activeTab, setActiveTab] = useState('terminal'); // 'terminal' | 'credit'
+  // Navigation Tab State — default to 'credit' (All Shop Customers directory first)
+  const [activeTab, setActiveTab] = useState('credit'); // 'credit' | 'terminal'
   const [selectedKhataCustomerForDetail, setSelectedKhataCustomerForDetail] = useState(null);
 
   // Products & Cart State
@@ -885,64 +885,66 @@ const POS = () => {
   });
 
   return (
-    <div className="max-w-[1600px] mx-auto pb-4 font-sans h-[calc(100vh-100px)] flex flex-col">
+    <div className="w-full pb-8 font-sans flex flex-col space-y-6">
       
-      {/* Top Header & Tab Switcher */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3 shrink-0">
+      {/* Top Header & Tab Switcher (Planex Style) */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shrink-0 pt-1">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-milquu-dark tracking-tight flex items-center">
-            <Store className="mr-3 text-milquu-blue" size={28} /> Shop POS
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">
+            Shop Customers &amp; POS
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">Quick over-the-counter billing, customer management & Khata ledger</p>
+          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+            Select a customer to manage daily milk entries, calendar &amp; bills, or switch to quick POS billing.
+          </p>
         </div>
 
         {/* Tab Navigation & Action Buttons */}
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          {/* Main POS / Credit Tab Switcher */}
-          <div className="bg-slate-100 p-1 rounded-full flex items-center border border-slate-200/80">
-            <button
-              onClick={() => {
-                setActiveTab('terminal');
-                setSelectedKhataCustomerForDetail(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'terminal' && !selectedKhataCustomerForDetail
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Store size={14} />
-              <span>POS Billing</span>
-            </button>
-
+          {/* Main Customers / POS Tab Switcher */}
+          <div className="bg-white/80 p-1 rounded-full flex items-center border border-black/5">
             <button
               onClick={() => {
                 setActiveTab('credit');
                 setSelectedKhataCustomerForDetail(null);
                 fetchCreditCustomers();
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'credit' && !selectedKhataCustomerForDetail
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#111111] text-white shadow-2xs'
+                  : 'text-stone-500 hover:text-slate-900'
               }`}
             >
               <BookOpen size={14} />
-              <span>Credit Customers (Khata)</span>
+              <span>All Customers</span>
               {creditSummary.customersWithDuesCount > 0 && (
-                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                  activeTab === 'credit' ? 'bg-white text-slate-900' : 'bg-slate-200 text-slate-700'
+                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
+                  activeTab === 'credit' ? 'bg-white text-slate-950' : 'bg-stone-200 text-slate-700'
                 }`}>
                   {creditSummary.customersWithDuesCount}
                 </span>
               )}
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('terminal');
+                setSelectedKhataCustomerForDetail(null);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'terminal' && !selectedKhataCustomerForDetail
+                  ? 'bg-[#111111] text-white shadow-2xs'
+                  : 'text-stone-500 hover:text-slate-900'
+              }`}
+            >
+              <Store size={14} />
+              <span>Quick POS</span>
             </button>
           </div>
 
           {/* Quick Add Regular Customer Button */}
           <button
             onClick={() => setShowAddCustomerModal(true)}
-            className="px-3.5 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-800 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-[#111111] text-white rounded-full text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-800 transition-colors cursor-pointer shadow-xs"
           >
             <UserPlus size={14} /> Add Customer
           </button>
@@ -1650,8 +1652,9 @@ const POS = () => {
         </div>
       )}
 
-      <CreditCustomersTab
-        activeTab={activeTab}
+      {activeTab === 'credit' && (
+        <CreditCustomersTab
+          activeTab={activeTab}
         creditCycleFilter={creditCycleFilter}
         creditSearch={creditSearch}
         creditSort={creditSort}
@@ -1670,8 +1673,9 @@ const POS = () => {
         setSelectedCreditCustomerForLedger={setSelectedCreditCustomerForLedger}
         setShowAddCustomerModal={setShowAddCustomerModal}
         setShowLedgerModal={setShowLedgerModal}
-        handleOpenCustomerDetail={(customer) => setSelectedKhataCustomerForDetail(customer)}
-      />
+          handleOpenCustomerDetail={(customer) => setSelectedKhataCustomerForDetail(customer)}
+        />
+      )}
       </>
     )}
 
