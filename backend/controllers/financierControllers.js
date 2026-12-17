@@ -33,19 +33,34 @@ export const getFinanciersSummary = async (req, res) => {
     ]);
     const totalCustomerCredit = customerCreditAgg[0]?.totalDue || 0;
 
-    // Milk Procurement Volume & Profit Analytics (Buy at ₹52/L, Sell at ₹64/L -> Profit ₹12/L)
-    const purchaseLitresAgg = await Purchase.aggregate([
-      { $group: { 
-          _id: null, 
-          totalLitres: { $sum: '$quantity' },
-          totalPaid: { $sum: '$paidAmount' }
-      }}
+    // Milk Procurement Volume & Profit Analytics (computed dynamically from actual purchases & orders)
+    const [purchaseLitresAgg, posSalesAgg] = await Promise.all([
+      Purchase.aggregate([
+        { $group: {
+            _id: null,
+            totalLitres: { $sum: '$quantity' },
+            totalCost: { $sum: '$totalCost' },
+            totalPaid: { $sum: '$paidAmount' }
+        }}
+      ]),
+      Order.aggregate([
+        { $match: { orderSource: 'POS' } },
+        { $unwind: '$orderItems' },
+        { $group: {
+            _id: null,
+            totalQty: { $sum: '$orderItems.qty' },
+            totalSales: { $sum: { $multiply: ['$orderItems.price', '$orderItems.qty'] } }
+        }}
+      ])
     ]);
-    const totalLitres = purchaseLitresAgg[0]?.totalLitres || 936.5;
-    const procurementCost = totals.totalFinanced || 48259;
-    const buyRate = 52;
-    const sellRate = 64;
-    const marginPerLitre = sellRate - buyRate; // ₹12
+    const totalLitres = purchaseLitresAgg[0]?.totalLitres || 0;
+    const totalPurchaseCost = purchaseLitresAgg[0]?.totalCost || 0;
+    const procurementCost = totals.totalFinanced || totalPurchaseCost;
+    const buyRate = totalLitres > 0 ? Math.round((totalPurchaseCost / totalLitres) * 100) / 100 : 56;
+    const soldQty = posSalesAgg[0]?.totalQty || 0;
+    const soldValue = posSalesAgg[0]?.totalSales || 0;
+    const sellRate = soldQty > 0 ? Math.round((soldValue / soldQty) * 100) / 100 : 66;
+    const marginPerLitre = Math.round((sellRate - buyRate) * 100) / 100;
     const projectedSalesRevenue = Math.round(totalLitres * sellRate);
     const totalEarnedProfit = Math.round(projectedSalesRevenue - procurementCost);
 

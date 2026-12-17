@@ -140,17 +140,21 @@ export const createPurchase = async (req, res) => {
         }
       }
       
-      product.stock += quantity;
-      product.currentStockQty += quantity;
-      
-      product.stockBatches.push({
-        qty: quantity,
-        costPerUnit: rate,
-        date: purchaseData.date || Date.now(),
-        purchaseId: createdPurchase._id
-      });
+      const isSameDayMilk = (purchaseData.category || '').toLowerCase().includes('milk') ||
+        (purchaseData.productName || '').toLowerCase().includes('milk');
+      if (!isSameDayMilk) {
+        product.stock += quantity;
+        product.currentStockQty += quantity;
+        
+        product.stockBatches.push({
+          qty: quantity,
+          costPerUnit: rate,
+          date: purchaseData.date || Date.now(),
+          purchaseId: createdPurchase._id
+        });
 
-      recalcStockTotals(product);
+        recalcStockTotals(product);
+      }
       await product.save();
     }
 
