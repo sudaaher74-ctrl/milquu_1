@@ -153,7 +153,7 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50/70 overflow-hidden font-sans relative text-slate-800">
+    <div className="flex h-screen bg-[#F5F4F2] overflow-hidden font-sans relative text-slate-900">
       <ToastHost />
 
       {/* Mobile Backdrop */}
@@ -172,7 +172,7 @@ const AdminLayout = () => {
       {/* ========================================================================= */}
       {/* SIDEBAR NAVIGATION                                                       */}
       {/* ========================================================================= */}
-      <aside className={`fixed inset-y-0 left-0 z-50 bg-white border-r border-slate-200/80 shadow-xs flex flex-col transition-all duration-300 ease-in-out lg:relative ${
+      <aside className={`fixed inset-y-0 left-0 z-50 bg-[#FAF9F7] border-r border-stone-200/80 flex flex-col transition-all duration-300 ease-in-out lg:relative ${
         mobileMenuOpen ? 'translate-x-0 w-72' : '-translate-x-full lg:translate-x-0'
       } ${
         sidebarOpen 

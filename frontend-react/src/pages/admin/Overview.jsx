@@ -112,20 +112,20 @@ const Overview = () => {
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & CHANNEL SWITCHER (The Core Innovation)                    */}
       {/* ========================================================================= */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+      <div className="bg-white/90 p-5 rounded-2xl border border-stone-200/80 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
-                Operations Dashboard
+                Welcome back, {adminSession?.name?.split(' ')[0] || 'Sudarshan'}
               </h1>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 Live
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Sales, collections, delivery progress, and stock risks.
+            <p className="text-xs text-stone-500 mt-0.5">
+              Here&apos;s a quick overview of your workspace today.
             </p>
           </div>
 
