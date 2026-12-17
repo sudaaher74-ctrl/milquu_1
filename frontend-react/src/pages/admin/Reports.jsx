@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import api from '../../utils/api.js';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import { 
   FileText, FileSpreadsheet, Calendar,
   TrendingUp, Package, DollarSign, PieChart
 } from 'lucide-react';
 import toast from '../../utils/toast';
+import ReconciliationPanel from './ReconciliationPanel';
 
 const reportsList = [
   { 
@@ -49,56 +50,83 @@ const reportsList = [
 
 const Reports = () => {
   const [loadingReport, setLoadingReport] = useState(null);
+  const [startDate, setStartDate] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-01-01`;
+  });
+  const [endDate, setEndDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [branch, setBranch] = useState('All Branches (Consolidated)');
+
+  const validateDates = () => {
+    if (startDate && endDate && startDate > endDate) {
+      toast.error('Start date must be on or before end date.');
+      return false;
+    }
+    return true;
+  };
 
   const fetchReportData = async (reportId) => {
+    const dateParams = {};
+    if (startDate) dateParams.startDate = startDate;
+    if (endDate) dateParams.endDate = endDate;
+
     switch (reportId) {
       case 'financial': {
-        const e1 = await api.get('/api/erp/expenses');
-        const o1 = await api.get('/api/erp/orders');
-        // Sales are paid orders; unpaid (khata / cash-on-delivery) bills are listed separately.
-        const paid = o1.data.filter((o) => o.isPaid);
-        const unpaid = o1.data.filter((o) => !o.isPaid);
+        const res = await api.get('/api/erp/financial-summary', { params: dateParams });
+        const s = res.data;
         return [
-          { type: 'Revenue', source: 'Sales received (paid orders)', amount: paid.reduce((a,b)=>a+(b.totalPrice||0),0) },
-          { type: 'Receivable', source: 'Unpaid bills (khata / COD)', amount: unpaid.reduce((a,b)=>a+((b.totalPrice||0)-(b.creditPaidAmount||0)),0) },
-          { type: 'Cost', source: 'Cost of Goods Sold (COGS)', amount: paid.reduce((a,b)=>a+(b.totalCogs||0),0) },
-          { type: 'Cost', source: 'Operating Expenses', amount: e1.data.reduce((a,b)=>a+(b.amount||0),0) }
+          { Category: 'Sales', LineItem: 'Shop POS Sales (Credit + Counter)', Amount: `Rs ${s.sales.shopRevenue.toLocaleString('en-IN')}` },
+          { Category: 'Sales', LineItem: 'Website & COD Sales', Amount: `Rs ${s.sales.webRevenue.toLocaleString('en-IN')}` },
+          { Category: 'Sales', LineItem: 'Subscription Sales', Amount: `Rs ${s.sales.subscriptionRevenue.toLocaleString('en-IN')}` },
+          { Category: 'Sales', LineItem: 'Total Net Sales (Excl. Cancelled)', Amount: `Rs ${s.sales.netSales.toLocaleString('en-IN')}` },
+          { Category: 'COGS', LineItem: 'Vendor Procurement Purchases', Amount: `Rs ${s.costs.totalPurchases.toLocaleString('en-IN')}` },
+          { Category: 'Profit', LineItem: 'Gross Profit', Amount: `Rs ${s.profitability.grossProfit.toLocaleString('en-IN')}` },
+          { Category: 'Expenses', LineItem: 'Operating Expenses', Amount: `Rs ${s.costs.operatingExpenses.toLocaleString('en-IN')}` },
+          { Category: 'Profit', LineItem: 'Net Profit', Amount: `Rs ${s.profitability.netProfit.toLocaleString('en-IN')}` },
+          { Category: 'Margin', LineItem: 'Net Profit Margin (%)', Amount: s.profitability.netMarginPct !== null ? `${s.profitability.netMarginPct}%` : 'N/A' },
+          { Category: 'Cashflow', LineItem: 'Cash Collected (Period)', Amount: `Rs ${s.collections.cashCollected.toLocaleString('en-IN')}` },
+          { Category: 'Receivables', LineItem: 'Unpaid Credit Receivables (Period)', Amount: `Rs ${s.collections.creditReceivablesInPeriod.toLocaleString('en-IN')}` }
         ];
       }
       case 'sales': {
-        const orders = await api.get('/api/erp/orders');
-        return orders.data.map(o => ({
-          OrderId: o._id,
-          Customer: o.name || 'Walk-in',
-          Phone: o.phone || '',
-          Source: o.orderSource || 'Website',
-          Payment: `${o.paymentMethod || 'COD'} (${o.paymentStatus || 'PENDING'})`,
+        const res = await api.get('/api/erp/orders', { params: { page: 1, limit: 500, ...dateParams } });
+        const list = Array.isArray(res.data) ? res.data : (res.data?.orders || []);
+        return list.map(o => ({
+          OrderId: String(o._id || '').slice(-8),
+          Customer: o.name || o.customerName || o.user?.name || 'Walk-in',
+          Channel: o.orderSource || 'Website',
+          Payment: `${o.paymentMethod || 'COD'} (${o.isPaid ? 'PAID' : 'UNPAID'})`,
           Delivery: o.isDelivered ? 'Delivered' : (o.deliveryStatus || 'Pending'),
           Amount: o.totalPrice || 0,
-          Date: new Date(o.createdAt).toLocaleDateString('en-IN')
+          Date: new Date(o.scheduledDeliveryDate || o.createdAt).toLocaleDateString('en-IN')
         }));
       }
       case 'inventory': {
-        const products = await api.get('/api/products');
-        return products.data.map(p => ({
+        const res = await api.get('/api/products');
+        const list = Array.isArray(res.data) ? res.data : (res.data?.products || []);
+        return list.map(p => ({
           Product: p.name,
-          Category: p.category,
-          Price: p.price,
-          Stock: p.stock || 0
+          SKU: p.sku || `MIL-${String(p._id || '').slice(-6).toUpperCase()}`,
+          Category: p.category || 'General',
+          SellingPrice: p.price || 0,
+          PurchasePrice: p.purchasePrice || 0,
+          Stock: p.stock || 0,
+          Valuation: Math.round(((p.stock || 0) * (p.purchasePrice || 0)) * 100) / 100
         }));
       }
       case 'procurement': {
-        const procs = await api.get('/api/erp/procurements');
-        return procs.data.map(p => ({
-          Farmer: p.farmerName,
-          Shift: p.shift,
-          MilkType: p.milkType,
-          Litres: p.quantityLiters,
-          'FAT %': p.fatPercentage,
-          'SNF %': p.snfPercentage,
-          'Rate/L': p.ratePerLiter,
-          Payout: p.totalAmount,
-          Date: new Date(p.date).toLocaleDateString('en-IN')
+        const res = await api.get('/api/erp/purchases', { params: dateParams });
+        const list = Array.isArray(res.data) ? res.data : (res.data?.purchases || []);
+        return list.map(p => ({
+          Date: new Date(p.date || p.createdAt).toLocaleDateString('en-IN'),
+          PO: p.poNumber || String(p._id || '').slice(-8),
+          Supplier: p.supplierName || 'Vendor',
+          Product: p.productName || 'Milk',
+          Quantity: `${p.quantity || 0} ${p.unit || 'Litre'}`,
+          Rate: p.pricePerUnit || 0,
+          TotalCost: p.totalCost || 0,
+          Paid: p.paidAmount || 0,
+          Source: p.financierName || p.paymentMode || 'Direct'
         }));
       }
       default:
@@ -107,68 +135,74 @@ const Reports = () => {
   };
 
   const handleExportCSV = async (reportId, title) => {
+    if (!validateDates()) return;
     try {
       setLoadingReport(`${reportId}-csv`);
       const data = await fetchReportData(reportId);
       if (!data || data.length === 0) {
-        toast.info("No data available for this report.");
+        toast.info('No records found for the selected date range.');
         return;
       }
 
-      // Convert to CSV
       const headers = Object.keys(data[0]);
       const csvContent = [
         headers.join(','),
-        ...data.map(row => headers.map(h => `"${row[h]}"`).join(','))
+        ...data.map(row => headers.map(h => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(','))
       ].join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `${title.replace(/ /g, '_')}_${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `${title.replace(/[^a-zA-Z0-9]+/g, '_')}_${startDate}_to_${endDate}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('CSV exported successfully.');
     } catch (error) {
-      console.error("Export Error:", error);
-      toast.error("Failed to export report.");
+      console.error('Export Error:', error);
+      toast.error('Failed to export report.');
     } finally {
       setLoadingReport(null);
     }
   };
 
   const handleExportPDF = async (reportId, title) => {
+    if (!validateDates()) return;
     try {
       setLoadingReport(`${reportId}-pdf`);
       const data = await fetchReportData(reportId);
       if (!data || data.length === 0) {
-        toast.info("No data available for this report.");
+        toast.info('No records found for the selected date range.');
         return;
       }
 
       const doc = new jsPDF();
-      doc.setFontSize(18);
-      doc.text(`Milquu Fresh - ${title}`, 14, 22);
-      doc.setFontSize(11);
+      doc.setFontSize(16);
+      doc.text(`MilQuuFresh - ${title}`, 14, 18);
+      doc.setFontSize(9);
       doc.setTextColor(100);
-      doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 30);
+      doc.text(`Period: ${startDate} to ${endDate}  |  Branch: ${branch}`, 14, 25);
+      doc.text(`Generated: ${new Date().toLocaleString('en-IN')} (Asia/Kolkata)`, 14, 30);
 
       const headers = Object.keys(data[0]);
-      const rows = data.map(row => headers.map(h => row[h]));
+      const rows = data.map(row => headers.map(h => String(row[h] ?? '')));
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: 36,
         head: [headers],
         body: rows,
         theme: 'grid',
-        headStyles: { fillColor: [44, 62, 80] }
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [17, 17, 17] }
       });
 
-      doc.save(`${title.replace(/ /g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`${title.replace(/[^a-zA-Z0-9]+/g, '_')}_${startDate}_to_${endDate}.pdf`);
+      toast.success('PDF exported successfully.');
     } catch (error) {
-      console.error("Export Error:", error);
-      toast.error("Failed to export report.");
+      console.error('Export Error:', error);
+      toast.error('Failed to export report.');
     } finally {
       setLoadingReport(null);
     }
@@ -192,18 +226,32 @@ const Reports = () => {
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative flex-1 w-full">
               <Calendar size={15} className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-stone-400" />
-              <input type="date" className="w-full pl-10 pr-4 py-2 text-xs bg-[#F6F5F3] border border-transparent rounded-full focus:outline-none focus:border-black/15 text-slate-700" />
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 text-xs bg-[#F6F5F3] border border-transparent rounded-full focus:outline-none focus:border-black/15 text-slate-700"
+              />
             </div>
             <span className="text-stone-400 text-xs font-medium">to</span>
             <div className="relative flex-1 w-full">
               <Calendar size={15} className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-stone-400" />
-              <input type="date" className="w-full pl-10 pr-4 py-2 text-xs bg-[#F6F5F3] border border-transparent rounded-full focus:outline-none focus:border-black/15 text-slate-700" />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 text-xs bg-[#F6F5F3] border border-transparent rounded-full focus:outline-none focus:border-black/15 text-slate-700"
+              />
             </div>
           </div>
         </div>
         <div className="w-full md:w-64">
           <label className="block text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-2">Branch / Location</label>
-          <select className="w-full px-4 py-2 text-xs bg-[#F6F5F3] border border-transparent rounded-full focus:outline-none focus:border-black/15 text-slate-700 cursor-pointer">
+          <select
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+            className="w-full px-4 py-2 text-xs bg-[#F6F5F3] border border-transparent rounded-full focus:outline-none focus:border-black/15 text-slate-700 cursor-pointer"
+          >
             <option>All Branches (Consolidated)</option>
             <option>Panvel HQ</option>
             <option>Kharghar Store</option>
@@ -258,6 +306,7 @@ const Reports = () => {
         })}
       </div>
 
+      <ReconciliationPanel />
     </div>
   );
 };

@@ -3,6 +3,7 @@ import {
   Banknote,
   BookOpen,
   Calendar,
+  CheckCircle2,
   Clock,
   Download,
   Edit3,
@@ -76,7 +77,7 @@ const CreditCustomersTab = ({
           <div className="flex items-center gap-2.5">
             <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
             <span className="text-2xl sm:text-3xl font-semibold text-emerald-700 tabular-nums tracking-tight">
-              ₹{Math.round(creditCustomers.reduce((sum, c) => sum + Number(c.totalPaidAmount || 0), 0)).toLocaleString('en-IN')}
+              ₹{Math.round((filteredCreditCustomers || []).reduce((sum, c) => sum + Number(c?.totalPaidAmount || 0), 0)).toLocaleString('en-IN')}
             </span>
           </div>
           <div className="text-xs font-medium text-stone-500 mt-1">Total Paid</div>

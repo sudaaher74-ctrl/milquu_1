@@ -116,8 +116,8 @@ const Revenue = () => {
   }));
 
   const trendToday = stats.revenueYesterday > 0 
-    ? Math.round(((stats.revenueToday - stats.revenueYesterday) / stats.revenueYesterday) * 100) 
-    : 100;
+    ? Math.round(((stats.revenueToday - stats.revenueYesterday) / stats.revenueYesterday) * 10000) / 100
+    : null;
 
   return (
     <div className="w-full pb-10 font-sans">
@@ -154,8 +154,10 @@ const Revenue = () => {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{stats.revenueToday.toLocaleString('en-IN')}</span>
-            {trendToday > 0 && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">+{trendToday}%</span>
+            {trendToday !== null && (
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${trendToday >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                {trendToday >= 0 ? `+${trendToday}%` : `${trendToday}%`}
+              </span>
             )}
           </div>
           <span className="text-[11px] text-stone-400">vs ₹{stats.revenueYesterday.toLocaleString('en-IN')} yesterday</span>

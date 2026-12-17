@@ -85,7 +85,13 @@ const PurchaseOrdersTab = ({
               <div>
                 <h2 className="text-base font-bold text-milquu-dark">Purchase Trends (Last 6 Months Breakdown)</h2>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Monthly procurement spend: Sep ₹10,557 + Oct ₹34,582 + Nov ₹7,280 = Total ₹52,419
+                  {(() => {
+                    const activeMonths = (trendData || []).filter((m) => (m.cost || 0) > 0);
+                    if (activeMonths.length === 0) return 'No procurement spend recorded in the last 6 months.';
+                    const breakdown = activeMonths.map((m) => `${m.name} ₹${Math.round(m.cost).toLocaleString('en-IN')}`).join(' + ');
+                    const sum6m = activeMonths.reduce((s, m) => s + (m.cost || 0), 0);
+                    return `Last 6 months spend: ${breakdown} = Total ₹${Math.round(sum6m).toLocaleString('en-IN')}`;
+                  })()}
                 </p>
               </div>
               <span className="text-xs font-bold text-milquu-blue bg-blue-50 px-3 py-1 rounded-full border border-blue-100 self-start sm:self-auto">

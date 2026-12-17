@@ -34,7 +34,7 @@ const AdminProducts = () => {
       const mapped = res.data.map(p => ({
         id: p._id,
         name: p.name,
-        sku: p.sku || `MIL-${p._id.substring(0,4).toUpperCase()}`,
+        sku: p.sku || `MIL-${String(p._id || '').slice(-6).toUpperCase()}`,
         category: p.category,
         purchasePrice: p.purchasePrice || 0, 
         sellingPrice: p.price,

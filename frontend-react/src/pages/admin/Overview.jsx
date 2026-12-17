@@ -160,7 +160,7 @@ const Overview = () => {
   const deliveredOrders = orders.filter((o) => o.isDelivered || o.deliveryStatus === 'Delivered').slice(0, 3);
 
   const totalSales = (metrics.webRevenue || 0) + (metrics.shopRevenue || 0);
-  const marginPct = totalSales > 0 ? Math.max(0, Math.min(100, Math.round(((metrics.netProfit || 0) / totalSales) * 100))) : 0;
+  const marginPct = totalSales > 0 ? Math.round(((metrics.netProfit || 0) / totalSales) * 10000) / 100 : 0;
 
   const statusBadge = (o) => {
     if (o.isDelivered || o.deliveryStatus === 'Delivered') {
@@ -297,7 +297,11 @@ const Overview = () => {
             <div className="flex items-center justify-between gap-4 mb-5">
               <div>
                 <h2 className="text-lg font-semibold text-slate-950 tracking-tight">
-                  {workspace === 'shop' ? 'Recent Shop POS Bills' : 'Recent Website & COD Orders'}
+                  {workspace === 'shop'
+                    ? 'Recent Shop POS Bills'
+                    : workspace === 'web'
+                    ? 'Recent Website & COD Orders'
+                    : 'Recent Orders (All Channels)'}
                 </h2>
                 <p className="text-xs text-stone-400 mt-0.5">
                   Live feed filtered to your selected workspace
@@ -361,7 +365,7 @@ const Overview = () => {
                           </td>
                           <td className="py-3.5 text-right">
                             <Link
-                              to="/admin/orders"
+                              to={o.orderSource === 'POS' ? '/admin/pos' : '/admin/orders'}
                               className="text-xs font-medium text-stone-500 hover:text-slate-950"
                             >
                               View &rsaquo;

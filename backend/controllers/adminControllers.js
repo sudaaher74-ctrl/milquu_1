@@ -417,8 +417,10 @@ export const getRevenueAnalytics = async (req, res) => {
     const endOfYear = new Date(istStartOfYear(selectedYear + 1).getTime() - 1);
 
     // Revenue includes both paid orders and delivered Shop POS credit orders
-    // so /admin/revenue matches /api/erp/analytics.
+    // (excluding Cancelled orders) so /admin/revenue matches /api/erp/analytics.
     const orders = await Order.find({
+      orderStatus: { $ne: 'Cancelled' },
+      deliveryStatus: { $ne: 'Cancelled' },
       $or: [{ isPaid: true }, { isDelivered: true }],
       $and: [{
         $or: [
@@ -465,6 +467,8 @@ export const getRevenueAnalytics = async (req, res) => {
       const agg = await Order.aggregate([
         {
           $match: {
+            orderStatus: { $ne: 'Cancelled' },
+            deliveryStatus: { $ne: 'Cancelled' },
             $or: [{ isPaid: true }, { isDelivered: true }],
             $and: [{
               $or: [

@@ -694,11 +694,10 @@ const Purchases = () => {
   // Trend data for chart
   const trendData = useMemo(() => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const currentMonthIndex = new Date().getMonth();
+    const now = new Date();
     const last6Months = [];
     for (let i = 5; i >= 0; i--) {
-      let d = new Date();
-      d.setMonth(currentMonthIndex - i);
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       last6Months.push({
         name: months[d.getMonth()],
         month: d.getMonth(),

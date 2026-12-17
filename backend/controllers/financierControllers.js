@@ -54,15 +54,17 @@ export const getFinanciersSummary = async (req, res) => {
       ])
     ]);
     const totalLitres = purchaseLitresAgg[0]?.totalLitres || 0;
-    const totalPurchaseCost = purchaseLitresAgg[0]?.totalCost || 0;
-    const procurementCost = totals.totalFinanced || totalPurchaseCost;
+    const totalPurchaseCost = Math.round((purchaseLitresAgg[0]?.totalCost || 0) * 100) / 100;
+    const procurementCost = totalPurchaseCost;
     const buyRate = totalLitres > 0 ? Math.round((totalPurchaseCost / totalLitres) * 100) / 100 : 56;
     const soldQty = posSalesAgg[0]?.totalQty || 0;
-    const soldValue = posSalesAgg[0]?.totalSales || 0;
+    const soldValue = Math.round((posSalesAgg[0]?.totalSales || 0) * 100) / 100;
     const sellRate = soldQty > 0 ? Math.round((soldValue / soldQty) * 100) / 100 : 66;
     const marginPerLitre = Math.round((sellRate - buyRate) * 100) / 100;
-    const projectedSalesRevenue = Math.round(totalLitres * sellRate);
-    const totalEarnedProfit = Math.round(projectedSalesRevenue - procurementCost);
+    const projectedSalesRevenue = Math.round(totalLitres * sellRate * 100) / 100;
+    const estimatedGrossProfit = Math.round((projectedSalesRevenue - totalPurchaseCost) * 100) / 100;
+    const realizedGrossProfit = Math.round((soldValue - soldQty * buyRate) * 100) / 100;
+    const marginPercentage = sellRate > 0 ? Math.round(((marginPerLitre / sellRate) * 100) * 100) / 100 : 0;
 
     // Recent 5 transactions for quick dashboard overview
     const recentTransactions = await FinancierTransaction.find()
@@ -78,17 +80,21 @@ export const getFinanciersSummary = async (req, res) => {
         totalOutstandingAll: totals.totalOutstanding,
         financiersCount: financiers.length,
         totalCustomerCredit,
-        workingCapitalGap: totalCustomerCredit - totals.totalOutstanding
+        workingCapitalGap: Math.round((totalCustomerCredit - totals.totalOutstanding) * 100) / 100
       },
       profitAnalytics: {
         buyRate,
         sellRate,
         marginPerLitre,
-        marginPercentage: Math.round((marginPerLitre / sellRate) * 100),
+        marginPercentage,
         totalLitresFinanced: totalLitres,
+        totalLitresSold: soldQty,
         totalProcurementCost: procurementCost,
+        totalFinancedAmount: totals.totalFinanced,
+        actualSalesRevenue: soldValue,
         projectedSalesRevenue,
-        totalEarnedProfit
+        realizedGrossProfit,
+        totalEarnedProfit: estimatedGrossProfit
       },
       recentTransactions
     });
@@ -267,11 +273,22 @@ export const getFinancierLedger = async (req, res) => {
       ];
     }
 
-    const transactions = await FinancierTransaction.find(query)
-      .sort({ date: -1, createdAt: -1 })
+    const transactionsAsc = await FinancierTransaction.find(query)
+      .sort({ date: 1, createdAt: 1, _id: 1 })
       .lean();
 
-    res.json(transactions);
+    // Compute deterministic chronological running balance without mutating stored DB records
+    let running = 0;
+    const withChronologicalBalance = transactionsAsc.map((tx) => {
+      const amt = Number(tx.amount) || 0;
+      running = Math.round((running + (tx.type === 'FINANCED' ? amt : -amt)) * 100) / 100;
+      return {
+        ...tx,
+        chronologicalBalance: running
+      };
+    });
+
+    res.json(withChronologicalBalance.reverse());
   } catch (error) {
     res.status(500).json({ message: 'Error fetching financier ledger', error: error.message });
   }

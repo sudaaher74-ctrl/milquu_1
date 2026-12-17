@@ -1475,10 +1475,12 @@ export const getDashboardAnalytics = async (req, res) => {
       ]
     } : {};
 
-    // For revenue, we want orders that are Paid OR Delivered
+    // For revenue, we want orders that are Paid OR Delivered (excluding Cancelled)
     const revenueFilter = {
       $and: [
         orderDateFilter,
+        { orderStatus: { $ne: 'Cancelled' } },
+        { deliveryStatus: { $ne: 'Cancelled' } },
         { $or: [{ isPaid: true }, { isDelivered: true }] }
       ]
     };
@@ -1491,6 +1493,15 @@ export const getDashboardAnalytics = async (req, res) => {
           totalCogs: { $sum: "$totalCogs" },
           grossProfit: { $sum: "$grossProfit" },
           orderCount: { $sum: 1 },
+          cashCollected: {
+            $sum: {
+              $cond: [
+                { $eq: ["$isPaid", true] },
+                "$totalPrice",
+                { $ifNull: ["$creditPaidAmount", 0] }
+              ]
+            }
+          },
           shopRevenue: { 
             $sum: { $cond: [ { $eq: ["$orderSource", "POS"] }, "$totalPrice", 0 ] } 
           },

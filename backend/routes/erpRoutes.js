@@ -86,6 +86,30 @@ router.route('/delivery-staff/:id').delete(protect, managerUp, deleteDeliverySta
 router.route('/delivery-staff/:id/location').put(protect, managerUp, updateStaffLocation);
 router.post('/delivery-staff/:id/assign-area', protect, managerUp, validateRequest(assignAreaSchema), assignStaffToArea);
 
+import { getCanonicalFinancialSummary, getReconciliationSnapshot } from '../services/financialService.js';
+
 router.get('/analytics', protect, managerUp, getDashboardAnalytics);
+
+router.get('/financial-summary', protect, managerUp, async (req, res) => {
+  try {
+    const summary = await getCanonicalFinancialSummary({
+      dateRange: req.query.dateRange,
+      startDate: req.query.startDate,
+      endDate: req.query.endDate
+    });
+    res.json(summary);
+  } catch (error) {
+    res.status(500).json({ message: 'Error computing financial summary', error: error.message });
+  }
+});
+
+router.get('/reconciliation', protect, managerUp, async (req, res) => {
+  try {
+    const snapshot = await getReconciliationSnapshot();
+    res.json(snapshot);
+  } catch (error) {
+    res.status(500).json({ message: 'Error computing reconciliation snapshot', error: error.message });
+  }
+});
 
 export default router;
