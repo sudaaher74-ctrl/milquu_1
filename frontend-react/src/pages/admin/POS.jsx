@@ -891,55 +891,37 @@ const POS = () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shrink-0 pt-1">
         <div>
           <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">
-            Shop Customers &amp; POS
+            Shop Customers
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
-            Select a customer to manage daily milk entries, calendar &amp; bills, or switch to quick POS billing.
+            Select a customer to manage daily milk entries, calendar &amp; bills.
           </p>
         </div>
 
         {/* Tab Navigation & Action Buttons */}
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          {/* Main Customers / POS Tab Switcher */}
-          <div className="bg-white/80 p-1 rounded-full flex items-center border border-black/5">
-            <button
-              onClick={() => {
-                setActiveTab('credit');
-                setSelectedKhataCustomerForDetail(null);
-                fetchCreditCustomers();
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'credit' && !selectedKhataCustomerForDetail
-                  ? 'bg-[#111111] text-white shadow-2xs'
-                  : 'text-stone-500 hover:text-slate-900'
-              }`}
-            >
-              <BookOpen size={14} />
-              <span>All Customers</span>
-              {creditSummary.customersWithDuesCount > 0 && (
-                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
-                  activeTab === 'credit' ? 'bg-white text-slate-950' : 'bg-stone-200 text-slate-700'
-                }`}>
-                  {creditSummary.customersWithDuesCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('terminal');
-                setSelectedKhataCustomerForDetail(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'terminal' && !selectedKhataCustomerForDetail
-                  ? 'bg-[#111111] text-white shadow-2xs'
-                  : 'text-stone-500 hover:text-slate-900'
-              }`}
-            >
-              <Store size={14} />
-              <span>Quick POS</span>
-            </button>
-          </div>
+          <button
+            onClick={() => {
+              setActiveTab('credit');
+              setSelectedKhataCustomerForDetail(null);
+              fetchCreditCustomers();
+            }}
+            className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'credit' && !selectedKhataCustomerForDetail
+                ? 'bg-[#111111] text-white shadow-2xs'
+                : 'bg-white border border-black/5 text-stone-600 hover:bg-stone-100'
+            }`}
+          >
+            <BookOpen size={14} />
+            <span>All Customers</span>
+            {creditSummary.customersWithDuesCount > 0 && (
+              <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
+                activeTab === 'credit' ? 'bg-white text-slate-950' : 'bg-stone-200 text-slate-700'
+              }`}>
+                {creditSummary.customersWithDuesCount}
+              </span>
+            )}
+          </button>
 
           {/* Quick Add Regular Customer Button */}
           <button
