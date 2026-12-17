@@ -94,6 +94,8 @@ const staticEntries = () => [
       link('/subscribe', 'Daily milk subscription'),
       link('/glass-bottle-milk-delivery', 'Glass bottle milk delivery'),
       link('/blog', 'Dairy blog'),
+      link('/about-us', 'About MilQuuFresh'),
+      link('/refund-policy', 'Refund & Cancellation Policy'),
     ],
   }),
   base({
