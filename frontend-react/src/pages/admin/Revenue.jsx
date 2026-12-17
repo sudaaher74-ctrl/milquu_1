@@ -98,6 +98,15 @@ const Revenue = () => {
   });
   React.useEffect(() => scheduleRequest(loadRevenueDataForView), [selectedYear]);
 
+  const [chartRange, setChartRange] = React.useState('active');
+
+  const chartData = React.useMemo(() => {
+    if (chartRange === 'all') return monthlyRevenueData;
+    const firstNonZero = monthlyRevenueData.findIndex(d => (d.web + d.shop + d.sub) > 0);
+    if (firstNonZero <= 0) return monthlyRevenueData;
+    return monthlyRevenueData.slice(firstNonZero);
+  }, [monthlyRevenueData, chartRange]);
+
   const exportData = monthlyRevenueData.map(d => ({
     'Month': d.month,
     'Web Sales': d.web,
@@ -204,15 +213,29 @@ const Revenue = () => {
         
         {/* Revenue Trend Area Chart */}
         <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-black/5 flex flex-col">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
             <div>
-              <h2 className="text-base font-semibold text-slate-950 tracking-tight">Revenue Trajectory (Annual)</h2>
-              <p className="text-xs text-stone-400 mt-0.5">Overall gross sales volume across all channels</p>
+              <h2 className="text-base font-semibold text-slate-950 tracking-tight">Revenue Trajectory</h2>
+              <p className="text-xs text-stone-400 mt-0.5">Gross sales volume across all channels</p>
+            </div>
+            <div className="bg-[#F6F5F3] p-1 rounded-full flex items-center text-[11px] font-medium">
+              <button
+                onClick={() => setChartRange('active')}
+                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${chartRange === 'active' ? 'bg-[#111111] text-white' : 'text-stone-500 hover:text-slate-900'}`}
+              >
+                Active Months
+              </button>
+              <button
+                onClick={() => setChartRange('all')}
+                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${chartRange === 'all' ? 'bg-[#111111] text-white' : 'text-stone-500 hover:text-slate-900'}`}
+              >
+                Full Year
+              </button>
             </div>
           </div>
           <div className="flex-1 min-h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthlyRevenueData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="planexCharcoalGlow" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#111111" stopOpacity={0.14} />
@@ -315,7 +338,7 @@ const Revenue = () => {
         </div>
         <div className="h-[340px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={monthlyRevenueData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+            <BarChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEAE6" />
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} dy={10} />
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} tickFormatter={(val) => `₹${val/1000}k`} />
