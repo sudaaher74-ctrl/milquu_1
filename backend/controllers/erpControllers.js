@@ -1467,11 +1467,20 @@ export const getDashboardAnalytics = async (req, res) => {
     }
 
     const dateFilter = startDate.getTime() > 0 ? { createdAt: { $gte: startDate, $lte: endDate } } : {};
+    const orderDateFilter = startDate.getTime() > 0 ? {
+      $or: [
+        { scheduledDeliveryDate: { $gte: startDate, $lte: endDate } },
+        { scheduledDeliveryDate: { $exists: false }, createdAt: { $gte: startDate, $lte: endDate } },
+        { scheduledDeliveryDate: null, createdAt: { $gte: startDate, $lte: endDate } }
+      ]
+    } : {};
 
     // For revenue, we want orders that are Paid OR Delivered
     const revenueFilter = {
-      ...dateFilter,
-      $or: [{ isPaid: true }, { isDelivered: true }]
+      $and: [
+        orderDateFilter,
+        { $or: [{ isPaid: true }, { isDelivered: true }] }
+      ]
     };
 
     const ordersPipeline = await Order.aggregate([
