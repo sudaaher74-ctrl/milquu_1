@@ -1551,11 +1551,13 @@ export const getDashboardAnalytics = async (req, res) => {
     const activeFinanciers = await Financier.find({ isActive: true }).select('currentOutstanding').lean();
     const financierDue = activeFinanciers.reduce((sum, f) => sum + (f.currentOutstanding || 0), 0);
 
-    // Milk Procurement Litres & Margin (Buy at ₹52/L, Sell at ₹64/L -> ₹12/L profit)
-    const purchaseLitresAgg = await Purchase.aggregate([
-      { $group: { _id: null, totalLitres: { $sum: '$quantity' } } }
+    // Milk Procurement Litres & Margin (computed from actual purchases & POS orders)
+    const purchasePeriodAgg = await Purchase.aggregate([
+      { $match: startDate.getTime() > 0 ? { date: { $gte: startDate, $lte: endDate } } : {} },
+      { $group: { _id: null, totalLitres: { $sum: '$quantity' }, totalCost: { $sum: '$totalCost' } } }
     ]);
-    const totalPurchaseLitres = purchaseLitresAgg[0]?.totalLitres || 936.5;
+    const totalPurchaseLitres = purchasePeriodAgg[0]?.totalLitres || 0;
+    const totalPurchaseCost = purchasePeriodAgg[0]?.totalCost || 0;
 
     const totalExpensePipeline = await Expense.aggregate([
       { $match: dateFilter },
@@ -1717,12 +1719,15 @@ export const getDashboardAnalytics = async (req, res) => {
     const completedDeliveries = await Order.countDocuments({ deliveryStatus: 'Delivered' });
     const recentExpenses = await Expense.find(dateFilter).sort({ createdAt: -1 }).limit(2).select('category amount');
     
+    const effectiveCogs = totalPurchaseCost > 0 ? totalPurchaseCost : orderStats.totalCogs;
+    const computedNetProfit = orderStats.totalRevenue - effectiveCogs - totalExpenses;
+
     res.json({
       revenue: orderStats.totalRevenue,
-      cogs: orderStats.totalCogs,
-      grossProfit: orderStats.grossProfit,
+      cogs: effectiveCogs,
+      grossProfit: orderStats.totalRevenue - effectiveCogs,
       expenses: totalExpenses,
-      netProfit,
+      netProfit: computedNetProfit,
       inventoryValue,
       orders: orderStats.orderCount,
       shopRevenue: orderStats.shopRevenue,
