@@ -33,7 +33,7 @@ const Orders = () => {
 
   // Filters live in the URL, so the header search and a refresh land on the same view.
   const search = searchParams.get('search') || '';
-  const source = searchParams.get('source') || '';
+  const source = searchParams.get('source') ?? 'Website';
   const payment = searchParams.get('payment') || '';
   const delivery = searchParams.get('delivery') || '';
   const currentPage = Math.max(1, parseInt(searchParams.get('page'), 10) || 1);
