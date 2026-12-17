@@ -416,15 +416,18 @@ export const getRevenueAnalytics = async (req, res) => {
     const startOfYear = istStartOfYear(selectedYear);
     const endOfYear = new Date(istStartOfYear(selectedYear + 1).getTime() - 1);
 
-    // Revenue is money actually received: paid orders. Subscription revenue
-    // is the orders the nightly engine generated and charged to the wallet.
-    // It used to add each plan's price again on the day it was created, and
-    // count the engine's orders as website sales, so every rupee from a plan
-    // was counted twice under the wrong heading.
+    // Revenue includes both paid orders and delivered Shop POS credit orders
+    // so /admin/revenue matches /api/erp/analytics.
     const orders = await Order.find({
-      isPaid: true,
-      paidAt: { $gte: startOfYear, $lte: endOfYear }
-    }).select('paidAt totalPrice orderSource subscription').lean();
+      $or: [{ isPaid: true }, { isDelivered: true }],
+      $and: [{
+        $or: [
+          { scheduledDeliveryDate: { $gte: startOfYear, $lte: endOfYear } },
+          { paidAt: { $gte: startOfYear, $lte: endOfYear } },
+          { createdAt: { $gte: startOfYear, $lte: endOfYear } }
+        ]
+      }]
+    }).select('paidAt scheduledDeliveryDate createdAt totalPrice orderSource subscription').lean();
 
     const bucketOf = (order) => (order.orderSource === 'POS' ? 'shop' : order.subscription ? 'sub' : 'web');
 
@@ -438,8 +441,11 @@ export const getRevenueAnalytics = async (req, res) => {
     }));
 
     orders.forEach(order => {
-      const { month } = istMonthYear(new Date(order.paidAt));
-      monthlyRevenueData[month][bucketOf(order)] += order.totalPrice || 0;
+      const dt = new Date(order.scheduledDeliveryDate || order.paidAt || order.createdAt);
+      if (dt >= startOfYear && dt <= endOfYear) {
+        const { month } = istMonthYear(dt);
+        monthlyRevenueData[month][bucketOf(order)] += order.totalPrice || 0;
+      }
     });
 
     const currentMonthIndex = istMonthYear().month;
@@ -457,7 +463,18 @@ export const getRevenueAnalytics = async (req, res) => {
 
     const sumPaid = async (from, to) => {
       const agg = await Order.aggregate([
-        { $match: { isPaid: true, paidAt: { $gte: from, $lt: to } } },
+        {
+          $match: {
+            $or: [{ isPaid: true }, { isDelivered: true }],
+            $and: [{
+              $or: [
+                { scheduledDeliveryDate: { $gte: from, $lt: to } },
+                { scheduledDeliveryDate: { $exists: false }, createdAt: { $gte: from, $lt: to } },
+                { scheduledDeliveryDate: null, createdAt: { $gte: from, $lt: to } }
+              ]
+            }]
+          }
+        },
         { $group: { _id: null, total: { $sum: '$totalPrice' } } }
       ]);
       return agg[0]?.total || 0;
