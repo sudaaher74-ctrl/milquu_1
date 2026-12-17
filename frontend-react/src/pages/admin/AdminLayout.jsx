@@ -82,9 +82,7 @@ const AdminLayout = () => {
       wing: 'shop',
       items: [
         { name: 'Shop POS Counter', path: '/admin/pos', icon: <Store size={17} />, badge: null },
-        { name: 'Customer Credit (Khata)', path: '/admin/customers', icon: <Users size={17} />, badge: null },
         { name: 'Financier Khata', path: '/admin/financiers', icon: <Landmark size={17} />, badge: null },
-        { name: 'Milk Procurement', path: '/admin/procurement', icon: <Droplets size={17} />, badge: null },
         { name: 'Purchases & Vendors', path: '/admin/purchases', icon: <ShoppingCart size={17} />, badge: null }
       ]
     },
