@@ -54,6 +54,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
   });
   const [orders, setOrders] = useState([]);
   const [bills, setBills] = useState([]);
+  const [billOverlapWarning, setBillOverlapWarning] = useState(null);
 
   // Calendar State
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -132,6 +133,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
         setStats(res.data.stats || {});
         setOrders(res.data.orders || []);
         setBills(res.data.bills || []);
+        setBillOverlapWarning(res.data.billOverlapWarning || null);
       }
     } catch (err) {
       console.error('Failed to load customer details:', err);
@@ -1296,6 +1298,35 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
                 </button>
               </div>
 
+              {billOverlapWarning?.hasOverlaps && (
+                <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-950 space-y-2">
+                  <div className="font-semibold flex items-center justify-between flex-wrap gap-2">
+                    <span>Overlapping Saved Invoices Detected ({billOverlapWarning.overlappingPairs?.length || 0} conflict pairs)</span>
+                    <span className="font-mono text-[11px] bg-white px-2.5 py-0.5 rounded-full border border-amber-200">
+                      Unpaid Bills Sum: ₹{Math.round(billOverlapWarning.sumActiveUnpaidBills || 0).toLocaleString('en-IN')} · Actual Outstanding: ₹{Math.round(stats.totalDue || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-amber-900 leading-relaxed">
+                    Customer Outstanding (₹{Math.round(stats.totalDue || 0).toLocaleString('en-IN')}) is calculated from actual daily delivery records (including ₹{Math.round(stats.unbilledDeliveredValue || 0).toLocaleString('en-IN')} unbilled deliveries), so overlapping saved bills do <strong>not</strong> double-count customer debt. Review overlapping bills below before deleting duplicates.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {(billOverlapWarning.overlappingPairs || []).slice(0, 6).map((pair, idx) => (
+                      <span key={idx} className="text-[10px] font-medium bg-white/90 border border-amber-200 px-2 py-0.5 rounded-full">
+                        {pair.billA} ↔ {pair.billB} ({pair.classification})
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {stats.unbilledDeliveredValue > 0 && !billOverlapWarning?.hasOverlaps && (
+                <div className="mb-4 rounded-2xl border border-black/5 bg-[#F6F5F3] px-4 py-3 text-xs text-slate-700 flex items-center justify-between flex-wrap gap-2">
+                  <span>
+                    <strong>Unbilled Delivered Value:</strong> ₹{Math.round(stats.unbilledDeliveredValue).toLocaleString('en-IN')} across {stats.unbilledDeliveriesCount || 0} delivery entries not yet included in a saved bill.
+                  </span>
+                </div>
+              )}
+
               {bills.length > 0 ? (
                 <div className="overflow-x-auto border border-gray-200 rounded-2xl shadow-2xs">
                   <table className="w-full text-left text-xs">
@@ -1314,11 +1345,18 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
                       {bills.map((bill) => {
                         const isSettled = bill.status === 'Settled';
                         const remaining = Math.max(0, bill.totalAmount - (bill.paidAmount || 0));
+                        const overlapStatus = billOverlapWarning?.billClassification?.[String(bill._id)];
+                        const isOverlapping = !isSettled && overlapStatus && overlapStatus !== 'Valid';
 
                         return (
-                          <tr key={bill._id} className="hover:bg-gray-50/60 transition-colors">
+                          <tr key={bill._id} className={`hover:bg-gray-50/60 transition-colors ${isOverlapping ? 'bg-amber-50/30' : ''}`}>
                             <td className="p-3 font-mono font-bold text-gray-900">
-                              {bill.billNumber}
+                              <div>{bill.billNumber}</div>
+                              {isOverlapping && (
+                                <span className="mt-1 inline-block font-sans text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                  {overlapStatus}
+                                </span>
+                              )}
                             </td>
                             <td className="p-3">
                               <span className="font-semibold text-gray-800 block">

@@ -558,33 +558,140 @@ export const computeCustomerKhataStats = (orders = [], now = new Date()) => {
 };
 
 /**
- * Read-only detector for overlapping KhataBill billing periods (e.g. a consolidated
- * 12 Oct - 30 Nov bill overlapping 10-day bills). Never mutates or deletes bills.
+ * Extract all allocated Order (delivery) IDs referenced by a KhataBill.
  */
-export const detectOverlappingKhataBills = (bills = []) => {
-  const activeUnpaid = (bills || []).filter(
-    (b) => b && !b.isDeleted && b.status !== 'Settled' && b.status !== 'Cancelled' && b.startDate && b.endDate
+export const getBillAllocatedOrderIds = (bill) => {
+  const ids = new Set();
+  if (!bill) return ids;
+  if (Array.isArray(bill.orders)) {
+    for (const oid of bill.orders) {
+      if (oid) ids.add(String(oid));
+    }
+  }
+  if (Array.isArray(bill.dailyDeliveries)) {
+    for (const d of bill.dailyDeliveries) {
+      if (d?.orderId) ids.add(String(d.orderId));
+    }
+  }
+  return ids;
+};
+
+/**
+ * Exclude deliveries already allocated to any existing active KhataBill.
+ * Enforces backend duplicate-billing prevention before creating a new invoice.
+ */
+export const filterUnbilledDeliveries = (candidateOrders = [], existingBills = []) => {
+  const activeBills = (existingBills || []).filter(
+    (b) => b && !b.isDeleted && b.status !== 'Cancelled' && b.status !== 'Voided' && b.status !== 'Superseded'
   );
 
+  const billedOrderToBill = new Map();
+  for (const b of activeBills) {
+    const label = b.billNumber || String(b._id || '').slice(-6);
+    for (const oid of getBillAllocatedOrderIds(b)) {
+      if (!billedOrderToBill.has(oid)) {
+        billedOrderToBill.set(oid, label);
+      }
+    }
+  }
+
+  const eligibleOrders = [];
+  const alreadyBilledOrders = [];
+  const overlappingBillNumbers = new Set();
+
+  for (const o of candidateOrders || []) {
+    if (!o || o.orderStatus === 'Cancelled' || o.deliveryStatus === 'Cancelled' || o.isDeleted) continue;
+    const oid = String(o._id || '');
+    if (oid && billedOrderToBill.has(oid)) {
+      const billNum = billedOrderToBill.get(oid);
+      overlappingBillNumbers.add(billNum);
+      alreadyBilledOrders.push({ orderId: oid, amount: roundMoney(o.totalPrice || 0), existingBill: billNum });
+    } else {
+      eligibleOrders.push(o);
+    }
+  }
+
+  return {
+    eligibleOrders,
+    alreadyBilledOrders,
+    overlappingBillNumbers: Array.from(overlappingBillNumbers)
+  };
+};
+
+/**
+ * Read-only detector for overlapping KhataBill billing periods and duplicate
+ * delivery-ID allocations, plus unbilled delivered value tracking.
+ * Never mutates, deletes, or voids historical bills.
+ */
+export const detectOverlappingKhataBills = (bills = [], orders = []) => {
+  const activeBills = (bills || []).filter(
+    (b) => b && !b.isDeleted && b.status !== 'Cancelled' && b.status !== 'Voided' && b.status !== 'Superseded'
+  );
+  const activeUnpaid = activeBills.filter((b) => b.status !== 'Settled' && b.startDate && b.endDate);
+
+  // 1. Track delivery-ID allocations across all active bills
+  const deliveryToBills = new Map();
+  const allAllocatedOrderIds = new Set();
+  for (const b of activeBills) {
+    const ref = b.billNumber || String(b._id || '').slice(-6);
+    for (const oid of getBillAllocatedOrderIds(b)) {
+      allAllocatedOrderIds.add(oid);
+      if (!deliveryToBills.has(oid)) deliveryToBills.set(oid, []);
+      deliveryToBills.get(oid).push({ id: String(b._id), billNumber: ref, status: b.status });
+    }
+  }
+
+  const duplicateDeliveryIds = [];
+  for (const [oid, list] of deliveryToBills.entries()) {
+    if (list.length > 1) {
+      duplicateDeliveryIds.push({ orderId: oid, bills: list.map((x) => x.billNumber) });
+    }
+  }
+
+  // 2. Pairwise overlap inspection (both confirmed delivery-ID duplicates & date-range overlaps)
   const overlappingPairs = [];
   const overlappingBillIds = new Set();
+  const billClassification = {};
+
+  for (const b of activeUnpaid) {
+    billClassification[String(b._id)] = 'Valid';
+  }
 
   for (let i = 0; i < activeUnpaid.length; i++) {
     const a = activeUnpaid[i];
     const aStart = new Date(a.startDate).getTime();
     const aEnd = new Date(a.endDate).getTime();
+    const aIds = getBillAllocatedOrderIds(a);
+
     for (let j = i + 1; j < activeUnpaid.length; j++) {
       const b = activeUnpaid[j];
       const bStart = new Date(b.startDate).getTime();
       const bEnd = new Date(b.endDate).getTime();
-      if (aStart <= bEnd && bStart <= aEnd) {
+      const bIds = getBillAllocatedOrderIds(b);
+
+      const sharedIds = [];
+      for (const oid of aIds) {
+        if (bIds.has(oid)) sharedIds.push(oid);
+      }
+
+      const datesOverlap = aStart <= bEnd && bStart <= aEnd;
+      if (sharedIds.length > 0 || datesOverlap) {
         overlappingBillIds.add(String(a._id));
         overlappingBillIds.add(String(b._id));
+        const kind = sharedIds.length > 0 ? 'Confirmed Duplicate Allocation' : 'Potential Overlap';
+        if (billClassification[String(a._id)] !== 'Confirmed Duplicate Allocation') {
+          billClassification[String(a._id)] = kind;
+        }
+        if (billClassification[String(b._id)] !== 'Confirmed Duplicate Allocation') {
+          billClassification[String(b._id)] = kind;
+        }
         overlappingPairs.push({
           billA: a.billNumber || String(a._id).slice(-6),
           billB: b.billNumber || String(b._id).slice(-6),
           amountA: roundMoney(a.totalAmount || 0),
-          amountB: roundMoney(b.totalAmount || 0)
+          amountB: roundMoney(b.totalAmount || 0),
+          sharedDeliveryCount: sharedIds.length,
+          classification: kind
         });
       }
     }
@@ -594,10 +701,30 @@ export const detectOverlappingKhataBills = (bills = []) => {
     activeUnpaid.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0)
   );
 
+  // 3. Unbilled delivered orders (non-cancelled, non-paid POS orders not in any active bill)
+  let unbilledDeliveredValue = 0;
+  let unbilledDeliveriesCount = 0;
+  for (const o of orders || []) {
+    if (!o || o.orderStatus === 'Cancelled' || o.deliveryStatus === 'Cancelled' || o.isDeleted) continue;
+    if (o.isPaid) continue;
+    const oid = String(o._id || '');
+    if (!allAllocatedOrderIds.has(oid)) {
+      const rem = roundMoney(Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.creditPaidAmount) || 0)));
+      if (rem > 0) {
+        unbilledDeliveredValue = roundMoney(unbilledDeliveredValue + rem);
+        unbilledDeliveriesCount += 1;
+      }
+    }
+  }
+
   return {
-    hasOverlaps: overlappingPairs.length > 0,
+    hasOverlaps: overlappingPairs.length > 0 || duplicateDeliveryIds.length > 0,
     overlappingPairs,
     overlappingBillIds: Array.from(overlappingBillIds),
-    sumActiveUnpaidBills
+    duplicateDeliveryCount: duplicateDeliveryIds.length,
+    billClassification,
+    sumActiveUnpaidBills,
+    unbilledDeliveredValue,
+    unbilledDeliveriesCount
   };
 };

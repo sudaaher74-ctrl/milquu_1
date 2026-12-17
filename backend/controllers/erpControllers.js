@@ -20,6 +20,7 @@ import { recordAudit } from '../utils/audit.js';
 import {
   computeCustomerKhataStats,
   detectOverlappingKhataBills,
+  filterUnbilledDeliveries,
   roundMoney
 } from '../services/financialService.js';
 
@@ -2301,7 +2302,7 @@ export const getCreditCustomerDetails = async (req, res) => {
 
     // Shared canonical calculation (identical to /api/erp/pos/credit-customers summary)
     const stats = computeCustomerKhataStats(orders);
-    const billOverlapWarning = detectOverlappingKhataBills(bills);
+    const billOverlapWarning = detectOverlappingKhataBills(bills, orders);
     const unpaidBillsCount = bills.filter(b => b.status !== 'Settled' && b.status !== 'Cancelled' && !b.isDeleted).length;
 
     customer.totalBilledAmount = stats.totalBilledAmount;
@@ -2318,6 +2319,8 @@ export const getCreditCustomerDetails = async (req, res) => {
         totalPaidAmount: stats.totalPaidAmount,
         totalDue: stats.totalDue,
         overdueAmount: stats.overdueAmount,
+        unbilledDeliveredValue: billOverlapWarning.unbilledDeliveredValue,
+        unbilledDeliveriesCount: billOverlapWarning.unbilledDeliveriesCount,
         unpaidOrdersCount: stats.unpaidCount,
         unpaidBillsCount,
         totalOrdersCount: orders.length,
@@ -2370,12 +2373,20 @@ export const createCreditCustomerBill = async (req, res) => {
       }
     }
 
-    // Find orders in date range
-    let orderQuery = { orderSource: 'POS' };
+    // Find non-cancelled POS orders in date range
+    let orderQuery = {
+      orderSource: 'POS',
+      orderStatus: { $ne: 'Cancelled' },
+      deliveryStatus: { $ne: 'Cancelled' },
+      isDeleted: { $ne: true }
+    };
+    let existingBillQuery = {};
     if (isGuest) {
       orderQuery.$or = [{ phone: customerName }, { name: customerName }];
+      existingBillQuery = { guestId: id };
     } else {
       orderQuery.$or = [{ user: id }, { phone: customerPhone || id }];
+      existingBillQuery = { user: id };
     }
 
     // Match on the calendar day of each entry (notes date first) so entries
@@ -2383,19 +2394,45 @@ export const createCreditCustomerBill = async (req, res) => {
     // the right billing period.
     const startKey = String(startDate).slice(0, 10);
     const endKey = String(endDate).slice(0, 10);
-    const matchedOrders = (await Order.find(orderQuery))
+    const [allCandidateOrders, existingBills] = await Promise.all([
+      Order.find(orderQuery).lean(),
+      KhataBill.find(existingBillQuery).lean()
+    ]);
+
+    const rangeOrders = allCandidateOrders
       .filter((o) => {
         const k = orderEntryDateKey(o);
         return k && k >= startKey && k <= endKey;
       })
       .sort((a, b) => orderEntryDateKey(a).localeCompare(orderEntryDateKey(b)));
 
+    // Prevent duplicate billing: exclude any delivery already allocated to an existing active KhataBill
+    const { eligibleOrders, alreadyBilledOrders, overlappingBillNumbers } = filterUnbilledDeliveries(
+      rangeOrders,
+      existingBills
+    );
+
+    const hasCustomDeliveries = Array.isArray(customDeliveries) && customDeliveries.length > 0;
+    if (!hasCustomDeliveries && eligibleOrders.length === 0) {
+      const msg =
+        alreadyBilledOrders.length > 0
+          ? `All ${alreadyBilledOrders.length} deliveries in this period are already billed under ${overlappingBillNumbers.join(', ')}. Duplicate invoice prevented.`
+          : 'No unbilled deliveries found in the selected date range.';
+      return res.status(409).json({
+        message: msg,
+        alreadyBilledCount: alreadyBilledOrders.length,
+        overlappingBillNumbers
+      });
+    }
+
+    const matchedOrders = eligibleOrders;
+
     // Build daily deliveries list
     const dailyDeliveries = [];
     let totalLitres = 0;
     let totalAmount = 0;
 
-    if (Array.isArray(customDeliveries) && customDeliveries.length > 0) {
+    if (hasCustomDeliveries) {
       for (const d of customDeliveries) {
         dailyDeliveries.push({
           date: d.date,
@@ -2429,14 +2466,14 @@ export const createCreditCustomerBill = async (req, res) => {
           orderLitres = 1;
         }
 
-        const amt = Number(o.totalPrice) || 0;
+        const amt = roundMoney(o.totalPrice || 0);
         totalLitres += orderLitres;
-        totalAmount += amt;
+        totalAmount = roundMoney(totalAmount + amt);
 
         dailyDeliveries.push({
           date: oDateStr,
           litres: orderLitres,
-          rate: orderLitres > 0 ? Math.round(amt / orderLitres) : amt,
+          rate: orderLitres > 0 ? roundMoney(amt / orderLitres) : amt,
           amount: amt,
           productName: pName,
           shift: (o.notes || '').includes('Evening') ? 'Evening' : 'Morning',
