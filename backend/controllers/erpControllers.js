@@ -1451,7 +1451,7 @@ export const getDashboardAnalytics = async (req, res) => {
 
     // Calculate Date Range Filter, on Indian calendar days (the server runs in UTC)
     let startDate = new Date(0);
-    let endDate = new Date();
+    let endDate = new Date(istStartOfDay().getTime() + 24 * 60 * 60 * 1000 - 1);
     const DAY = 24 * 60 * 60 * 1000;
 
     if (dateRange === 'Today') {
