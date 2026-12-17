@@ -68,7 +68,7 @@ const Revenue = () => {
     try {
       const [revRes, erpRes] = await Promise.all([
         api.get(`/api/admin/revenue-analytics?year=${selectedYear}`),
-        api.get('/api/erp/overview?range=This+Year')
+        api.get('/api/erp/analytics?dateRange=This%20Year').catch(() => ({ data: null }))
       ]);
       const data = revRes.data;
       if (data) {
@@ -78,8 +78,8 @@ const Revenue = () => {
           revenueToday: 0, revenueYesterday: 0, revenueThisMonth: 0, revenueThisYear: 0
         });
       }
-      if (erpRes.data?.metrics) {
-        const m = erpRes.data.metrics;
+      if (erpRes.data) {
+        const m = erpRes.data;
         setPnl({
           shopRevenue: m.shopRevenue || 0,
           webRevenue: m.webRevenue || 0,
