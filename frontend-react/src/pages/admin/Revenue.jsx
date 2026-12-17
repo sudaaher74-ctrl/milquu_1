@@ -56,15 +56,36 @@ const Revenue = () => {
     revenueThisMonth: 0,
     revenueThisYear: 0
   });
+  const [pnl, setPnl] = useState({
+    shopRevenue: 0,
+    webRevenue: 0,
+    cogs: 0,
+    expenses: 0,
+    netProfit: 0
+  });
 
   const fetchRevenueData = async () => {
     try {
-      const { data } = await api.get(`/api/admin/revenue-analytics?year=${selectedYear}`);
+      const [revRes, erpRes] = await Promise.all([
+        api.get(`/api/admin/revenue-analytics?year=${selectedYear}`),
+        api.get('/api/erp/overview?range=This+Year')
+      ]);
+      const data = revRes.data;
       if (data) {
         setMonthlyRevenueData(data.monthlyRevenueData || []);
         setSourceData(data.sourceData || []);
         setStats(data.stats || {
           revenueToday: 0, revenueYesterday: 0, revenueThisMonth: 0, revenueThisYear: 0
+        });
+      }
+      if (erpRes.data?.metrics) {
+        const m = erpRes.data.metrics;
+        setPnl({
+          shopRevenue: m.shopRevenue || 0,
+          webRevenue: m.webRevenue || 0,
+          cogs: m.cogs || 0,
+          expenses: m.expenses || 0,
+          netProfit: m.netProfit || 0
         });
       }
     } catch (error) {
@@ -90,7 +111,7 @@ const Revenue = () => {
     : 100;
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-10 font-sans">
+    <div className="w-full pb-10 font-sans">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
@@ -116,10 +137,30 @@ const Revenue = () => {
       </div>
 
       {/* Top Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <StatCard title="Revenue Today" value={`₹${stats.revenueToday.toLocaleString()}`} subtitle={`vs ₹${stats.revenueYesterday.toLocaleString()} yesterday`} trend={trendToday} icon={<IndianRupee size={24} className="text-blue-600"/>} colorClass="from-blue-400 to-blue-600" />
         <StatCard title="Revenue This Month" value={`₹${stats.revenueThisMonth.toLocaleString()}`} subtitle="Current Month" trend={0} icon={<TrendingUp size={24} className="text-green-600"/>} colorClass="from-green-400 to-green-600" />
         <StatCard title="Revenue This Year" value={`₹${stats.revenueThisYear.toLocaleString()}`} subtitle="YTD" trend={0} icon={<CalendarDays size={24} className="text-purple-600"/>} colorClass="from-purple-400 to-purple-600" />
+      </div>
+
+      {/* Business P&L & Channel Split (YTD) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {[
+          { label: 'Shop POS Sales (Credit + Counter)', value: `₹${pnl.shopRevenue.toLocaleString('en-IN')}`, sub: 'Offline shop channel' },
+          { label: 'Website & COD Sales', value: `₹${pnl.webRevenue.toLocaleString('en-IN')}`, sub: 'Online + Subscriptions' },
+          { label: 'Vendor Purchases (COGS)', value: `₹${pnl.cogs.toLocaleString('en-IN')}`, sub: `Expenses: ₹${pnl.expenses.toLocaleString('en-IN')}` },
+          { label: 'Net Profit (YTD)', value: `₹${pnl.netProfit.toLocaleString('en-IN')}`, sub: 'Revenue - Purchases - Expenses', highlight: pnl.netProfit >= 0 }
+        ].map((card) => (
+          <div key={card.label} className="bg-white border border-slate-200/90 rounded-xl p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{card.label}</div>
+            <div className={`text-2xl font-semibold tabular-nums mt-1 ${
+              card.highlight === true ? 'text-emerald-700' : card.highlight === false ? 'text-red-600' : 'text-slate-900'
+            }`}>
+              {card.value}
+            </div>
+            <div className="text-[11px] text-slate-400 mt-0.5">{card.sub}</div>
+          </div>
+        ))}
       </div>
 
       {/* Main Charts */}
