@@ -213,20 +213,25 @@ const Revenue = () => {
           <div className="flex-1 min-h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthlyRevenueData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <ChartGradients />
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(val) => `₹${val/1000}k`} />
-                <Tooltip content={<GlassTooltip />} />
+                <defs>
+                  <linearGradient id="planexCharcoalGlow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#111111" stopOpacity={0.14} />
+                    <stop offset="100%" stopColor="#111111" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEAE6" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} tickFormatter={(val) => `₹${val/1000}k`} />
+                <Tooltip content={<GlassTooltip />} cursor={{ stroke: '#d6d3d1', strokeWidth: 1, strokeDasharray: '4 4' }} />
                 <Area 
                   type="monotone" 
                   dataKey={(d) => d.web + d.shop + d.sub} 
                   name="Total Revenue" 
-                  stroke="#2563eb" 
-                  strokeWidth={3} 
+                  stroke="#111111" 
+                  strokeWidth={2.5} 
                   fillOpacity={1} 
-                  fill="url(#sapphireGlow)" 
-                  activeDot={<GlowingDot stroke="#2563eb" />}
+                  fill="url(#planexCharcoalGlow)" 
+                  activeDot={{ r: 5, fill: '#111111', stroke: '#ffffff', strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -234,12 +239,12 @@ const Revenue = () => {
         </div>
 
         {/* Revenue Sources Donut Chart */}
-        <div className="bg-white p-6 rounded-3xl shadow-xs border border-slate-200/90 flex flex-col justify-between">
+        <div className="bg-white p-6 rounded-3xl border border-black/5 flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-black text-slate-900 tracking-tight mb-0.5 flex items-center">
-              <PieChartIcon size={18} className="mr-2 text-blue-600" /> Revenue Sources
+            <h2 className="text-base font-semibold text-slate-950 tracking-tight mb-0.5 flex items-center gap-2">
+              <PieChartIcon size={16} className="text-stone-400" /> Revenue Sources
             </h2>
-            <p className="text-xs text-slate-400 mb-4">Current Month Channel Share</p>
+            <p className="text-xs text-stone-400 mb-4">Current Month Channel Share</p>
           </div>
 
           <div className="flex-1 min-h-[220px] flex items-center justify-center relative">
@@ -250,9 +255,10 @@ const Revenue = () => {
                     data={sourceData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={68}
-                    outerRadius={95}
-                    paddingAngle={5}
+                    innerRadius={70}
+                    outerRadius={94}
+                    paddingAngle={4}
+                    cornerRadius={6}
                     dataKey="value"
                     stroke="none"
                   >
@@ -264,35 +270,35 @@ const Revenue = () => {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-slate-400 text-xs">No data for this month</div>
+              <div className="text-stone-400 text-xs">No data for this month</div>
             )}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-xl font-black text-slate-900 font-mono">₹{stats.revenueThisMonth.toLocaleString()}</span>
-              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Total</span>
+              <span className="text-xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{stats.revenueThisMonth.toLocaleString('en-IN')}</span>
+              <span className="text-[10px] text-stone-400 uppercase font-semibold tracking-wider mt-0.5">Total</span>
             </div>
           </div>
           
-          <div className="mt-4 space-y-2.5 pt-3 border-t border-slate-100">
+          <div className="mt-4 space-y-2.5 pt-3 border-t border-black/5">
             <div className="flex justify-between items-center text-xs">
               <div className="flex items-center">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#059669] mr-2"></div>
-                <span className="text-slate-600 font-semibold">Subscriptions</span>
+                <span className="text-stone-600 font-medium">Subscriptions</span>
               </div>
-              <span className="font-mono font-bold text-slate-900">₹{(sourceData.find(s=>s.name==='Subscriptions')?.value || 0).toLocaleString()} ({stats.revenueThisMonth ? Math.round((sourceData.find(s=>s.name==='Subscriptions')?.value || 0) / stats.revenueThisMonth * 100) : 0}%)</span>
+              <span className="tabular-nums font-semibold text-slate-950">₹{(sourceData.find(s=>s.name==='Subscriptions')?.value || 0).toLocaleString('en-IN')} ({stats.revenueThisMonth ? Math.round((sourceData.find(s=>s.name==='Subscriptions')?.value || 0) / stats.revenueThisMonth * 100) : 0}%)</span>
             </div>
             <div className="flex justify-between items-center text-xs">
               <div className="flex items-center">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#2563eb] mr-2"></div>
-                <span className="text-slate-600 font-semibold">Website Sales</span>
+                <span className="text-stone-600 font-medium">Website Sales</span>
               </div>
-              <span className="font-mono font-bold text-slate-900">₹{(sourceData.find(s=>s.name==='Website Sales')?.value || 0).toLocaleString()} ({stats.revenueThisMonth ? Math.round((sourceData.find(s=>s.name==='Website Sales')?.value || 0) / stats.revenueThisMonth * 100) : 0}%)</span>
+              <span className="tabular-nums font-semibold text-slate-950">₹{(sourceData.find(s=>s.name==='Website Sales')?.value || 0).toLocaleString('en-IN')} ({stats.revenueThisMonth ? Math.round((sourceData.find(s=>s.name==='Website Sales')?.value || 0) / stats.revenueThisMonth * 100) : 0}%)</span>
             </div>
             <div className="flex justify-between items-center text-xs">
               <div className="flex items-center">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#d97706] mr-2"></div>
-                <span className="text-slate-600 font-semibold">Shop POS</span>
+                <span className="text-stone-600 font-medium">Shop POS</span>
               </div>
-              <span className="font-mono font-bold text-slate-900">₹{(sourceData.find(s=>s.name==='Shop POS')?.value || 0).toLocaleString()} ({stats.revenueThisMonth ? Math.round((sourceData.find(s=>s.name==='Shop POS')?.value || 0) / stats.revenueThisMonth * 100) : 0}%)</span>
+              <span className="tabular-nums font-semibold text-slate-950">₹{(sourceData.find(s=>s.name==='Shop POS')?.value || 0).toLocaleString('en-IN')} ({stats.revenueThisMonth ? Math.round((sourceData.find(s=>s.name==='Shop POS')?.value || 0) / stats.revenueThisMonth * 100) : 0}%)</span>
             </div>
           </div>
         </div>
@@ -300,24 +306,24 @@ const Revenue = () => {
       </div>
 
       {/* Revenue Comparison Bar Chart */}
-      <div className="bg-white p-6 rounded-3xl shadow-xs border border-slate-200/90 mb-8">
+      <div className="bg-white p-6 rounded-3xl border border-black/5 mb-8">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-lg font-black text-slate-900 tracking-tight">Revenue Channel Comparison</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Stack-ranked performance across POS, Website and Daily Subscriptions</p>
+            <h2 className="text-base font-semibold text-slate-950 tracking-tight">Revenue Channel Comparison</h2>
+            <p className="text-xs text-stone-400 mt-0.5">Stack-ranked performance across POS, Website and Daily Subscriptions</p>
           </div>
         </div>
-        <div className="h-[350px] w-full">
+        <div className="h-[340px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={monthlyRevenueData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} dy={10} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(val) => `₹${val/1000}k`} />
-              <Tooltip content={<GlassTooltip />} />
-              <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-              <Bar dataKey="sub" name="Subscriptions" stackId="a" fill="#059669" radius={[0, 0, 0, 0]} barSize={26} />
-              <Bar dataKey="web" name="Website" stackId="a" fill="#2563eb" radius={[0, 0, 0, 0]} barSize={26} />
-              <Bar dataKey="shop" name="Shop POS" stackId="a" fill="#d97706" radius={[6, 6, 0, 0]} barSize={26} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEAE6" />
+              <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} dy={10} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} tickFormatter={(val) => `₹${val/1000}k`} />
+              <Tooltip content={<GlassTooltip />} cursor={{ fill: '#F6F5F3' }} />
+              <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px', fontSize: '12px' }} />
+              <Bar dataKey="sub" name="Subscriptions" stackId="a" fill="#059669" radius={[0, 0, 0, 0]} barSize={22} />
+              <Bar dataKey="web" name="Website" stackId="a" fill="#111111" radius={[0, 0, 0, 0]} barSize={22} />
+              <Bar dataKey="shop" name="Shop POS" stackId="a" fill="#d97706" radius={[8, 8, 0, 0]} barSize={22} />
             </BarChart>
           </ResponsiveContainer>
         </div>
