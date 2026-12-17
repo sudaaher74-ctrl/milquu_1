@@ -87,7 +87,10 @@ const POS = () => {
 
   // Credit Customers (Khata) State
   const [creditSummary, setCreditSummary] = useState({
+    totalBilledAll: 0,
+    totalPaidAll: 0,
     totalCreditOutstanding: 0,
+    totalOverdueAmount: 0,
     totalCreditCustomers: 0,
     customersWithDuesCount: 0,
     overdueCount: 0,
@@ -95,7 +98,9 @@ const POS = () => {
     cycleBreakdown: {}
   });
   const [creditCustomers, setCreditCustomers] = useState([]);
+  const [paymentsBreakdown, setPaymentsBreakdown] = useState([]);
   const [loadingCredit, setLoadingCredit] = useState(false);
+  const [creditError, setCreditError] = useState('');
   const [creditSearch, setCreditSearch] = useState('');
   const [creditCycleFilter, setCreditCycleFilter] = useState('ALL'); // 'ALL' | '10 Days' | '15 Days' | '30 Days' | 'OVERDUE'
   const [creditSort, setCreditSort] = useState('dues_desc'); // 'dues_desc' | 'due_date_asc' | 'name_asc'
@@ -194,14 +199,17 @@ const POS = () => {
 
   const fetchCreditCustomers = async () => {
     setLoadingCredit(true);
+    setCreditError('');
     try {
       const { data } = await api.get('/api/erp/credit-customers');
       if (data) {
         setCreditSummary(data.summary || {});
         setCreditCustomers(data.customers || []);
+        setPaymentsBreakdown(data.paymentsBreakdown || []);
       }
     } catch (err) {
       console.error('Failed to load credit customers:', err);
+      setCreditError(err?.response?.data?.message || 'Failed to load customer payment summary. Click Retry.');
     } finally {
       setLoadingCredit(false);
     }
@@ -1641,6 +1649,10 @@ const POS = () => {
         creditSearch={creditSearch}
         creditSort={creditSort}
         creditSummary={creditSummary}
+        paymentsBreakdown={paymentsBreakdown}
+        loadingCredit={loadingCredit}
+        creditError={creditError}
+        onRetryCredit={fetchCreditCustomers}
         filteredCreditCustomers={filteredCreditCustomers}
         handleOpenEditCycle={handleOpenEditCycle}
         handleOpenEditCustomer={handleOpenEditCustomer}

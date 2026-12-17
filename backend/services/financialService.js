@@ -464,3 +464,140 @@ export const getReconciliationSnapshot = async () => {
     }
   };
 };
+
+/**
+ * Shared canonical POS Khata calculation for a single customer or set of orders.
+ * Used identically by both the Shop Customers summary (/api/erp/pos/credit-customers)
+ * and individual Customer Detail (/api/erp/pos/credit-customers/:id/details).
+ *
+ * Excludes cancelled and soft-deleted orders.
+ * Handles full settlements (isPaid: true), partial settlements (creditPaidAmount > 0),
+ * and returns a per-order payments breakdown without double counting.
+ */
+export const computeCustomerKhataStats = (orders = [], now = new Date()) => {
+  let totalBilledAmount = 0;
+  let totalPaidAmount = 0;
+  let totalDue = 0;
+  let overdueAmount = 0;
+  let unpaidCount = 0;
+  let paidOrdersCount = 0;
+  let totalMilkLitres = 0;
+  const paymentRecords = [];
+
+  for (const ord of orders) {
+    if (!ord) continue;
+    if (ord.orderStatus === 'Cancelled' || ord.deliveryStatus === 'Cancelled' || ord.isDeleted) {
+      continue;
+    }
+
+    const ordTotal = roundMoney(ord.totalPrice || 0);
+    const ordPaid = ord.isPaid
+      ? ordTotal
+      : roundMoney(Math.min(ordTotal, Math.max(0, Number(ord.creditPaidAmount) || 0)));
+    const ordDue = ord.isPaid ? 0 : roundMoney(Math.max(0, ordTotal - ordPaid));
+
+    totalBilledAmount = roundMoney(totalBilledAmount + ordTotal);
+    totalPaidAmount = roundMoney(totalPaidAmount + ordPaid);
+    totalDue = roundMoney(totalDue + ordDue);
+
+    if (ordDue > 0) {
+      unpaidCount += 1;
+      const dueDt = ord.creditDueDate ? new Date(ord.creditDueDate) : null;
+      if (dueDt && !Number.isNaN(dueDt.getTime()) && dueDt < now) {
+        overdueAmount = roundMoney(overdueAmount + ordDue);
+      }
+    } else if (ordPaid > 0) {
+      paidOrdersCount += 1;
+    }
+
+    if (ordPaid > 0) {
+      paymentRecords.push({
+        orderId: String(ord._id || ''),
+        customerName:
+          (ord.user && typeof ord.user === 'object' ? ord.user.name : null) ||
+          ord.name ||
+          ord.customerName ||
+          'Customer',
+        paymentDate: ord.creditSettledAt || ord.paidAt || ord.updatedAt || ord.createdAt,
+        saleDate: ord.scheduledDeliveryDate || ord.createdAt,
+        amount: ordPaid,
+        orderTotal: ordTotal,
+        method: ord.creditSettledMethod || ord.paymentMethod || 'Recorded Settlement',
+        reference: ord.billNumber || String(ord._id || '').slice(-6),
+        status: ord.isPaid ? 'Settled' : 'Partial'
+      });
+    }
+
+    if (Array.isArray(ord.orderItems)) {
+      for (const item of ord.orderItems) {
+        const itemName = (item.name || '').toLowerCase();
+        const itemUnit = (item.unit || '').toLowerCase();
+        const qty = Number(item.qty) || 0;
+        if (
+          itemName.includes('milk') ||
+          itemUnit.includes('litre') ||
+          itemUnit.includes('liter') ||
+          itemUnit.includes('l')
+        ) {
+          totalMilkLitres += itemUnit.includes('500') || itemName.includes('500') ? qty * 0.5 : qty;
+        }
+      }
+    }
+  }
+
+  return {
+    totalBilledAmount,
+    totalPaidAmount,
+    totalDue,
+    overdueAmount,
+    unpaidCount,
+    paidOrdersCount,
+    totalMilkLitres: roundMoney(totalMilkLitres),
+    paymentRecords
+  };
+};
+
+/**
+ * Read-only detector for overlapping KhataBill billing periods (e.g. a consolidated
+ * 12 Oct - 30 Nov bill overlapping 10-day bills). Never mutates or deletes bills.
+ */
+export const detectOverlappingKhataBills = (bills = []) => {
+  const activeUnpaid = (bills || []).filter(
+    (b) => b && !b.isDeleted && b.status !== 'Settled' && b.status !== 'Cancelled' && b.startDate && b.endDate
+  );
+
+  const overlappingPairs = [];
+  const overlappingBillIds = new Set();
+
+  for (let i = 0; i < activeUnpaid.length; i++) {
+    const a = activeUnpaid[i];
+    const aStart = new Date(a.startDate).getTime();
+    const aEnd = new Date(a.endDate).getTime();
+    for (let j = i + 1; j < activeUnpaid.length; j++) {
+      const b = activeUnpaid[j];
+      const bStart = new Date(b.startDate).getTime();
+      const bEnd = new Date(b.endDate).getTime();
+      if (aStart <= bEnd && bStart <= aEnd) {
+        overlappingBillIds.add(String(a._id));
+        overlappingBillIds.add(String(b._id));
+        overlappingPairs.push({
+          billA: a.billNumber || String(a._id).slice(-6),
+          billB: b.billNumber || String(b._id).slice(-6),
+          amountA: roundMoney(a.totalAmount || 0),
+          amountB: roundMoney(b.totalAmount || 0)
+        });
+      }
+    }
+  }
+
+  const sumActiveUnpaidBills = roundMoney(
+    activeUnpaid.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0)
+  );
+
+  return {
+    hasOverlaps: overlappingPairs.length > 0,
+    overlappingPairs,
+    overlappingBillIds: Array.from(overlappingBillIds),
+    sumActiveUnpaidBills
+  };
+};

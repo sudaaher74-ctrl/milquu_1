@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   AlertCircle,
   Banknote,
@@ -14,7 +15,8 @@ import {
   Trash2,
   User,
   UserPlus,
-  ArrowRight
+  ArrowRight,
+  X
 } from 'lucide-react';
 
 const formatINR = (n = 0) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -24,6 +26,10 @@ const CreditCustomersTab = ({
   creditSearch,
   creditSort,
   creditSummary,
+  paymentsBreakdown = [],
+  loadingCredit = false,
+  creditError = '',
+  onRetryCredit,
   filteredCreditCustomers,
   handleOpenEditCycle,
   handleOpenEditCustomer,
@@ -39,26 +45,84 @@ const CreditCustomersTab = ({
   setShowLedgerModal,
   handleOpenCustomerDetail
 }) => {
+  const [showPaymentsModal, setShowPaymentsModal] = useState(false);
+
   const cycle10 = creditSummary.cycleBreakdown?.['10 Days'] || 0;
   const cycle15 = creditSummary.cycleBreakdown?.['15 Days'] || 0;
   const cycle30 = creditSummary.cycleBreakdown?.['30 Days'] || 0;
 
+  const isFiltered = Boolean((creditSearch || '').trim()) || creditCycleFilter !== 'ALL';
+
+  const totalBilledDisplay = creditSummary.totalBilledAll ?? 0;
+  const totalPaidDisplay = creditSummary.totalPaidAll ?? 0;
+  const totalOutstandingDisplay = creditSummary.totalCreditOutstanding ?? 0;
+  const totalOverdueDisplay = creditSummary.totalOverdueAmount ?? 0;
+
   return (
     <div className="space-y-6">
+      {creditError && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs text-rose-700 font-medium">
+            <AlertCircle size={15} />
+            <span>{creditError}</span>
+          </div>
+          {onRetryCredit && (
+            <button
+              type="button"
+              onClick={onRetryCredit}
+              className="px-3.5 py-1.5 bg-[#111111] text-white rounded-full text-xs font-semibold cursor-pointer"
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ===================================================================== */}
       {/* BORDERLESS 4-STAT INLINE METRIC STRIP (Planex / Overview Style)       */}
       {/* ===================================================================== */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-2 px-1">
         <div>
           <div className="flex items-center gap-2.5">
-            <Banknote size={18} className="text-stone-400 shrink-0" />
+            <FileText size={18} className="text-stone-400 shrink-0" />
             <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">
-              {formatINR(creditSummary.totalCreditOutstanding)}
+              {loadingCredit ? '…' : formatINR(totalBilledDisplay)}
             </span>
           </div>
-          <div className="text-xs font-medium text-stone-500 mt-1">Total Outstanding</div>
+          <div className="text-xs font-medium text-stone-500 mt-1">Total Billed</div>
           <div className="text-[11px] text-stone-400">
-            {creditSummary.customersWithDuesCount || 0} customers with active dues
+            All customers (all-time POS sales)
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowPaymentsModal(true)}
+          className="text-left group cursor-pointer rounded-2xl -m-2 p-2 hover:bg-white/70 transition-colors"
+          title="Click to inspect payment records breakdown"
+        >
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+            <span className="text-2xl sm:text-3xl font-semibold text-emerald-700 tabular-nums tracking-tight group-hover:underline">
+              {loadingCredit ? '…' : formatINR(totalPaidDisplay)}
+            </span>
+          </div>
+          <div className="text-xs font-medium text-stone-500 mt-1">Total Payments Received</div>
+          <div className="text-[11px] text-emerald-700/80">
+            {paymentsBreakdown.length} payment record{paymentsBreakdown.length === 1 ? '' : 's'} &middot; Click for breakdown
+          </div>
+        </button>
+
+        <div>
+          <div className="flex items-center gap-2.5">
+            <Banknote size={18} className="text-stone-400 shrink-0" />
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">
+              {loadingCredit ? '…' : formatINR(totalOutstandingDisplay)}
+            </span>
+          </div>
+          <div className="text-xs font-medium text-stone-500 mt-1">Outstanding Balance</div>
+          <div className="text-[11px] text-stone-400">
+            Overdue: {formatINR(totalOverdueDisplay)} &middot; {creditSummary.customersWithDuesCount || 0} with dues
           </div>
         </div>
 
@@ -66,39 +130,79 @@ const CreditCustomersTab = ({
           <div className="flex items-center gap-2.5">
             <User size={18} className="text-stone-400 shrink-0" />
             <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">
-              {creditSummary.totalCreditCustomers || 0}
+              {loadingCredit ? '…' : (creditSummary.totalCreditCustomers || 0)}
             </span>
           </div>
-          <div className="text-xs font-medium text-stone-500 mt-1">Registered Customers</div>
-          <div className="text-[11px] text-stone-400">Shop regular ledger accounts</div>
-        </div>
-
-        <div>
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-            <span className="text-2xl sm:text-3xl font-semibold text-emerald-700 tabular-nums tracking-tight">
-              ₹{Math.round((filteredCreditCustomers || []).reduce((sum, c) => sum + Number(c?.totalPaidAmount || 0), 0)).toLocaleString('en-IN')}
-            </span>
-          </div>
-          <div className="text-xs font-medium text-stone-500 mt-1">Total Paid</div>
-          <div className="text-[11px] text-stone-400">
-            Collected from Khata customers
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center gap-2.5">
-            <Clock size={18} className="text-stone-400 shrink-0" />
-            <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">
-              {cycle10 + cycle15 + cycle30}
-            </span>
-          </div>
-          <div className="text-xs font-medium text-stone-500 mt-1">Billing Cycles</div>
+          <div className="text-xs font-medium text-stone-500 mt-1">Active Customers</div>
           <div className="text-[11px] text-stone-400">
             10D: {cycle10} &middot; 15D: {cycle15} &middot; 30D: {cycle30}
+            {isFiltered ? ` · Showing ${filteredCreditCustomers.length}` : ''}
           </div>
         </div>
       </div>
+
+      {/* Payments Received Breakdown Modal */}
+      {showPaymentsModal && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-black/5 max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+            <div className="px-6 py-4 border-b border-black/5 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-slate-950">Payments Received Breakdown</h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  All-time posted customer settlements ({paymentsBreakdown.length} records &middot; Total {formatINR(totalPaidDisplay)})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPaymentsModal(false)}
+                className="p-2 rounded-full hover:bg-stone-100 text-stone-500 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto">
+              {paymentsBreakdown.length === 0 ? (
+                <p className="text-xs text-stone-400 text-center py-8">No posted customer payment records found.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="text-[11px] text-stone-400 border-b border-black/5">
+                        <th className="pb-2 font-medium">Customer</th>
+                        <th className="pb-2 font-medium">Payment Date</th>
+                        <th className="pb-2 font-medium">Method</th>
+                        <th className="pb-2 font-medium">Ref</th>
+                        <th className="pb-2 font-medium">Status</th>
+                        <th className="pb-2 font-medium text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/5">
+                      {paymentsBreakdown.map((rec, idx) => (
+                        <tr key={`${rec.orderId}-${idx}`}>
+                          <td className="py-2.5 font-medium text-slate-900">{rec.customerName}</td>
+                          <td className="py-2.5 text-stone-500 whitespace-nowrap">
+                            {rec.paymentDate ? new Date(rec.paymentDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                          </td>
+                          <td className="py-2.5 text-stone-600">{rec.method}</td>
+                          <td className="py-2.5 font-mono text-[11px] text-stone-500">{rec.reference}</td>
+                          <td className="py-2.5">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${rec.status === 'Settled' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                              {rec.status}
+                            </span>
+                          </td>
+                          <td className="py-2.5 text-right font-semibold text-emerald-700 tabular-nums">
+                            {formatINR(rec.amount)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ===================================================================== */}
       {/* CUSTOMERS DIRECTORY CARD (Planex White Rounded-3xl Card)              */}

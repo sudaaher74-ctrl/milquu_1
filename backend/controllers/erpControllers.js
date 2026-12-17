@@ -17,6 +17,11 @@ import { exactCaseInsensitive, escapeRegex as escapeRegexText } from '../utils/r
 import { normalisePhone, isValidPhone } from '../utils/phone.js';
 import { istStartOfDay, istStartOfMonth, istStartOfYear, IST_TIMEZONE } from '../utils/ist.js';
 import { recordAudit } from '../utils/audit.js';
+import {
+  computeCustomerKhataStats,
+  detectOverlappingKhataBills,
+  roundMoney
+} from '../services/financialService.js';
 
 // --- PURCHASES ---
 export const getPurchases = async (req, res) => {
@@ -1876,10 +1881,13 @@ export const updateStaffLocation = async (req, res) => {
 
 export const getCreditCustomers = async (req, res) => {
   try {
-    // 1. Fetch all unpaid POS orders with real populated user details
-    const unpaidOrders = await Order.find({
+    // 1. Fetch ALL non-cancelled POS orders (both paid and unpaid) so Total Billed,
+    // Total Paid, and Total Outstanding reconcile 100% with individual customer detail pages.
+    const allPosOrders = await Order.find({
       orderSource: 'POS',
-      isPaid: false
+      orderStatus: { $ne: 'Cancelled' },
+      deliveryStatus: { $ne: 'Cancelled' },
+      isDeleted: { $ne: true }
     })
       .populate('user', 'name phone email address billingCycle isCreditCustomer creditLimit creditNotes')
       .sort({ createdAt: -1 })
@@ -1893,14 +1901,15 @@ export const getCreditCustomers = async (req, res) => {
       ]
     }).lean();
 
-    // Map by userId (or synthetic phone key if guest)
     const customerMap = new Map();
+    const customerOrdersMap = new Map();
 
     // Initialize registered credit customers from real MongoDB User records
     for (const u of registeredCreditUsers) {
-      customerMap.set(u._id.toString(), {
-        customerId: u._id.toString(),
-        userId: u._id.toString(),
+      const uid = u._id.toString();
+      customerMap.set(uid, {
+        customerId: uid,
+        userId: uid,
         name: u.name,
         phone: u.phone || '',
         email: u.email || '',
@@ -1908,27 +1917,33 @@ export const getCreditCustomers = async (req, res) => {
         billingCycle: u.billingCycle && u.billingCycle !== 'none' ? u.billingCycle : '15 Days',
         creditLimit: u.creditLimit || 0,
         creditNotes: u.creditNotes || '',
+        totalBilledAmount: 0,
+        totalPaidAmount: 0,
         totalDue: 0,
+        overdueAmount: 0,
         unpaidCount: 0,
+        paidOrdersCount: 0,
         orders: [],
         oldestOrderDate: null,
         nextDueDate: null,
         isOverdue: false,
         status: 'Settled'
       });
+      customerOrdersMap.set(uid, []);
     }
 
     const now = new Date();
 
-    // Aggregate real unpaid orders from MongoDB
-    for (const o of unpaidOrders) {
+    // Group all POS orders by customer
+    for (const o of allPosOrders) {
       const userObj = o.user && typeof o.user === 'object' && o.user._id ? o.user : null;
       const userId = userObj ? userObj._id.toString() : (o.user ? o.user.toString() : null);
       const key = userId || `guest_${o.phone || o.name || o._id.toString()}`;
-      
-      let entry = customerMap.get(key);
-      if (!entry) {
-        entry = {
+
+      // Only create a synthetic guest entry if the order is unpaid or belongs to an existing credit customer
+      if (!customerMap.has(key)) {
+        if (o.isPaid) continue;
+        customerMap.set(key, {
           customerId: key,
           userId: userId,
           name: userObj?.name || o.name || 'Walk-in Customer',
@@ -1938,70 +1953,97 @@ export const getCreditCustomers = async (req, res) => {
           billingCycle: userObj?.billingCycle && userObj.billingCycle !== 'none' ? userObj.billingCycle : (o.billingCycle || '15 Days'),
           creditLimit: userObj?.creditLimit || 0,
           creditNotes: userObj?.creditNotes || '',
+          totalBilledAmount: 0,
+          totalPaidAmount: 0,
           totalDue: 0,
+          overdueAmount: 0,
           unpaidCount: 0,
+          paidOrdersCount: 0,
           orders: [],
           oldestOrderDate: null,
           nextDueDate: null,
           isOverdue: false,
           status: 'Active'
-        };
-        customerMap.set(key, entry);
+        });
+        customerOrdersMap.set(key, []);
       }
 
-      const orderDue = o.creditDueDate ? new Date(o.creditDueDate) : null;
-      const isOrderOverdue = orderDue ? orderDue < now : false;
-
-      const outstanding = Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.creditPaidAmount) || 0));
-      entry.totalDue += outstanding;
-      entry.unpaidCount += 1;
-      entry.orders.push({
-        _id: o._id,
-        orderId: o._id,
-        totalPrice: o.totalPrice,
-        paidSoFar: o.creditPaidAmount || 0,
-        outstanding,
-        createdAt: o.createdAt,
-        creditDueDate: o.creditDueDate,
-        billingCycle: o.billingCycle || entry.billingCycle,
-        isOverdue: isOrderOverdue,
-        items: (o.orderItems || []).map(i => ({ name: i.name, qty: i.qty, price: i.price }))
-      });
-
-      if (!entry.oldestOrderDate || new Date(o.createdAt) < new Date(entry.oldestOrderDate)) {
-        entry.oldestOrderDate = o.createdAt;
-      }
-      if (orderDue) {
-        if (!entry.nextDueDate || orderDue < new Date(entry.nextDueDate)) {
-          entry.nextDueDate = orderDue;
-        }
-      }
-      if (isOrderOverdue) {
-        entry.isOverdue = true;
-      }
+      customerOrdersMap.get(key).push(o);
     }
 
-    const customers = Array.from(customerMap.values()).map(c => {
-      // Determine status
+    const allPaymentRecords = [];
+
+    const customers = Array.from(customerMap.entries()).map(([key, c]) => {
+      const custOrders = customerOrdersMap.get(key) || [];
+      const stats = computeCustomerKhataStats(custOrders, now);
+
+      c.totalBilledAmount = stats.totalBilledAmount;
+      c.totalPaidAmount = stats.totalPaidAmount;
+      c.totalDue = stats.totalDue;
+      c.overdueAmount = stats.overdueAmount;
+      c.unpaidCount = stats.unpaidCount;
+      c.paidOrdersCount = stats.paidOrdersCount;
+
+      for (const rec of stats.paymentRecords) {
+        allPaymentRecords.push({
+          ...rec,
+          customerId: c.customerId,
+          customerName: c.name
+        });
+      }
+
+      // Attach unpaid orders for quick settlement & due-date tracking
+      for (const o of custOrders) {
+        if (o.isPaid) continue;
+        const orderDue = o.creditDueDate ? new Date(o.creditDueDate) : null;
+        const isOrderOverdue = orderDue ? orderDue < now : false;
+        const outstanding = roundMoney(Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.creditPaidAmount) || 0)));
+
+        c.orders.push({
+          _id: o._id,
+          orderId: o._id,
+          totalPrice: o.totalPrice,
+          paidSoFar: o.creditPaidAmount || 0,
+          outstanding,
+          createdAt: o.createdAt,
+          creditDueDate: o.creditDueDate,
+          billingCycle: o.billingCycle || c.billingCycle,
+          isOverdue: isOrderOverdue,
+          items: (o.orderItems || []).map(i => ({ name: i.name, qty: i.qty, price: i.price }))
+        });
+
+        if (!c.oldestOrderDate || new Date(o.createdAt) < new Date(c.oldestOrderDate)) {
+          c.oldestOrderDate = o.createdAt;
+        }
+        if (orderDue) {
+          if (!c.nextDueDate || orderDue < new Date(c.nextDueDate)) {
+            c.nextDueDate = orderDue;
+          }
+        }
+        if (isOrderOverdue) {
+          c.isOverdue = true;
+        }
+      }
+
       if (c.totalDue === 0) {
         c.status = 'Settled';
       } else if (c.isOverdue) {
         c.status = 'Overdue';
       } else if (c.nextDueDate) {
         const diffDays = Math.ceil((new Date(c.nextDueDate) - now) / (1000 * 60 * 60 * 24));
-        if (diffDays <= 3) {
-          c.status = 'Due Soon';
-        } else {
-          c.status = 'Active';
-        }
+        c.status = diffDays <= 3 ? 'Due Soon' : 'Active';
       } else {
         c.status = 'Active';
       }
+
       return c;
     });
 
-    // Summary calculations
-    const totalCreditOutstanding = customers.reduce((sum, c) => sum + c.totalDue, 0);
+    // Canonical summary calculations (all registered & active credit customers)
+    const totalBilledAll = roundMoney(customers.reduce((sum, c) => sum + c.totalBilledAmount, 0));
+    const totalPaidAll = roundMoney(customers.reduce((sum, c) => sum + c.totalPaidAmount, 0));
+    const totalCreditOutstanding = roundMoney(customers.reduce((sum, c) => sum + c.totalDue, 0));
+    const totalOverdueAmount = roundMoney(customers.reduce((sum, c) => sum + c.overdueAmount, 0));
     const customersWithDues = customers.filter(c => c.totalDue > 0);
     const overdueCount = customers.filter(c => c.status === 'Overdue').length;
     const dueSoonCount = customers.filter(c => c.status === 'Due Soon').length;
@@ -2012,15 +2054,21 @@ export const getCreditCustomers = async (req, res) => {
       '30 Days': customers.filter(c => c.billingCycle === '30 Days').length
     };
 
+    allPaymentRecords.sort((a, b) => new Date(b.paymentDate) - new Date(a.paymentDate));
+
     res.json({
       summary: {
+        totalBilledAll,
+        totalPaidAll,
         totalCreditOutstanding,
+        totalOverdueAmount,
         totalCreditCustomers: customers.length,
         customersWithDuesCount: customersWithDues.length,
         overdueCount,
         dueSoonCount,
         cycleBreakdown
       },
+      paymentsBreakdown: allPaymentRecords,
       customers: customers.sort((a, b) => b.totalDue - a.totalDue)
     });
   } catch (error) {
@@ -2240,64 +2288,43 @@ export const getCreditCustomerDetails = async (req, res) => {
       }
     }
 
-    // Fetch all POS orders (both paid and unpaid)
-    const orders = await Order.find(orderQuery).sort({ createdAt: -1 }).lean();
+    // Fetch all non-cancelled POS orders (both paid and unpaid)
+    const orders = await Order.find({
+      ...orderQuery,
+      orderStatus: { $ne: 'Cancelled' },
+      deliveryStatus: { $ne: 'Cancelled' },
+      isDeleted: { $ne: true }
+    }).sort({ createdAt: -1 }).lean();
 
     // Fetch all saved KhataBills
     const bills = await KhataBill.find(billQuery).sort({ startDate: -1 }).lean();
 
-    // Calculate detailed stats
-    let totalMilkLitres = 0;
-    let totalBilledAmount = 0;
-    let totalPaidAmount = 0;
-    let totalDue = 0;
-    let unpaidOrdersCount = 0;
+    // Shared canonical calculation (identical to /api/erp/pos/credit-customers summary)
+    const stats = computeCustomerKhataStats(orders);
+    const billOverlapWarning = detectOverlappingKhataBills(bills);
+    const unpaidBillsCount = bills.filter(b => b.status !== 'Settled' && b.status !== 'Cancelled' && !b.isDeleted).length;
 
-    for (const ord of orders) {
-      const ordTotal = Number(ord.totalPrice) || 0;
-      const ordPaid = ord.isPaid ? ordTotal : (Number(ord.creditPaidAmount) || 0);
-      const ordDue = ord.isPaid ? 0 : Math.max(0, ordTotal - ordPaid);
-
-      totalBilledAmount += ordTotal;
-      totalPaidAmount += ordPaid;
-      totalDue += ordDue;
-      if (!ord.isPaid) unpaidOrdersCount += 1;
-
-      // Extract milk litres from items
-      if (Array.isArray(ord.orderItems)) {
-        for (const item of ord.orderItems) {
-          const itemName = (item.name || '').toLowerCase();
-          const itemUnit = (item.unit || '').toLowerCase();
-          const qty = Number(item.qty) || 0;
-          if (itemName.includes('milk') || itemUnit.includes('litre') || itemUnit.includes('liter') || itemUnit.includes('l')) {
-            if (itemUnit.includes('500') || itemName.includes('500')) {
-              totalMilkLitres += (qty * 0.5);
-            } else {
-              totalMilkLitres += qty;
-            }
-          }
-        }
-      }
-    }
-
-    const unpaidBillsCount = bills.filter(b => b.status !== 'Settled').length;
-
-    customer.totalDue = totalDue;
-    customer.unpaidCount = unpaidOrdersCount;
-    customer.status = totalDue === 0 ? 'Settled' : 'Active';
+    customer.totalBilledAmount = stats.totalBilledAmount;
+    customer.totalPaidAmount = stats.totalPaidAmount;
+    customer.totalDue = stats.totalDue;
+    customer.unpaidCount = stats.unpaidCount;
+    customer.status = stats.totalDue === 0 ? 'Settled' : 'Active';
 
     res.json({
       customer,
       stats: {
-        totalMilkLitres: Math.round(totalMilkLitres * 100) / 100,
-        totalBilledAmount: Math.round(totalBilledAmount * 100) / 100,
-        totalPaidAmount: Math.round(totalPaidAmount * 100) / 100,
-        totalDue: Math.round(totalDue * 100) / 100,
-        unpaidOrdersCount,
+        totalMilkLitres: stats.totalMilkLitres,
+        totalBilledAmount: stats.totalBilledAmount,
+        totalPaidAmount: stats.totalPaidAmount,
+        totalDue: stats.totalDue,
+        overdueAmount: stats.overdueAmount,
+        unpaidOrdersCount: stats.unpaidCount,
         unpaidBillsCount,
         totalOrdersCount: orders.length,
         totalBillsCount: bills.length
       },
+      billOverlapWarning,
+      paymentRecords: stats.paymentRecords,
       orders,
       bills
     });
