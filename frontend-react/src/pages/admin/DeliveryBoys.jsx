@@ -96,30 +96,30 @@ const DeliveryBoys = () => {
     <div className="w-full pb-10 font-sans">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Delivery Staff</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage delivery personnel, assign areas, and track performance.</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Delivery Staff</h1>
+          <p className="text-stone-500 text-xs sm:text-sm mt-0.5">Manage delivery personnel, assign areas, and track performance.</p>
         </div>
-        <div className="flex items-center space-x-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <div className="relative flex-grow sm:flex-grow-0">
-            <Search size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-stone-400" />
             <input 
               type="text" 
               placeholder="Search staff, area, ID..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full sm:w-64 pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-milquu-blue/20 focus:border-milquu-blue transition-all"
+              className="w-full sm:w-64 pl-9 pr-4 py-2 bg-white border border-black/5 rounded-full text-xs focus:outline-none focus:border-black/15 transition-all"
             />
           </div>
-          <button className="bg-white border border-gray-200 text-gray-600 p-2 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
-            <Filter size={18} />
+          <button className="bg-white border border-black/5 text-slate-600 p-2 rounded-full hover:bg-stone-100 transition-colors cursor-pointer">
+            <Filter size={15} />
           </button>
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="bg-milquu-dark text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors shadow-md shadow-gray-900/20 flex items-center whitespace-nowrap"
+            className="bg-[#111111] text-white px-4 py-2 rounded-full text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
-            <Plus size={16} className="mr-2" /> Add Staff
+            <Plus size={14} /> Add Staff
           </button>
         </div>
       </div>

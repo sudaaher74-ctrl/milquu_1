@@ -154,49 +154,40 @@ const Expenses = () => {
   }, [expenseData]);
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-10 font-sans">
+    <div className="w-full pb-10 font-sans">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Expense Management</h1>
-          <p className="text-gray-500 text-sm mt-1">Track operational costs, salaries, and utility bills.</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Expense Management</h1>
+          <p className="text-stone-500 text-xs sm:text-sm mt-0.5">Track operational costs, salaries, and utility bills.</p>
         </div>
-        <div className="flex space-x-3">
-          <button className="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm flex items-center">
-            <Download size={16} className="mr-2" /> Export
+        <div className="flex items-center gap-2.5">
+          <button className="bg-white border border-black/5 text-slate-700 px-3.5 py-2 rounded-full text-xs font-medium hover:bg-stone-100 transition-colors flex items-center gap-1.5 cursor-pointer">
+            <Download size={14} /> Export
           </button>
-          <button onClick={() => setIsModalOpen(true)} className="bg-milquu-dark text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors shadow-md flex items-center">
-            <Plus size={18} className="mr-2" /> Add Expense
+          <button onClick={() => setIsModalOpen(true)} className="bg-[#111111] text-white px-4 py-2 rounded-full text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer">
+            <Plus size={14} /> Add Expense
           </button>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-red-400 to-red-600 opacity-5 rounded-bl-[100px] pointer-events-none"></div>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Today's Expenses</p>
-          <div className="flex items-baseline space-x-2">
-            <h3 className="text-3xl font-bold text-milquu-dark">₹{(todayExpense).toLocaleString()}</h3>
-          </div>
-          <p className="text-xs text-red-500 font-medium mt-2 flex items-center"><TrendingUp size={14} className="mr-1"/> 0% vs yesterday</p>
+      {/* Borderless KPI Strip (Planex style) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-2 px-1 mb-6">
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-stone-500">Today's Expenses</span>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{(todayExpense).toLocaleString('en-IN')}</span>
+          <span className="text-[11px] text-rose-600 font-medium flex items-center gap-1"><TrendingUp size={12} /> 0% vs yesterday</span>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-400 to-orange-600 opacity-5 rounded-bl-[100px] pointer-events-none"></div>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Monthly Expenses</p>
-          <div className="flex items-baseline space-x-2">
-            <h3 className="text-3xl font-bold text-milquu-dark">₹{(monthExpense).toLocaleString()}</h3>
-          </div>
-          <p className="text-xs text-green-500 font-medium mt-2 flex items-center"><TrendingDown size={14} className="mr-1"/> 0% vs last month</p>
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-stone-500">Monthly Expenses</span>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{(monthExpense).toLocaleString('en-IN')}</span>
+          <span className="text-[11px] text-emerald-700 font-medium flex items-center gap-1"><TrendingDown size={12} /> 0% vs last month</span>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-400 to-purple-600 opacity-5 rounded-bl-[100px] pointer-events-none"></div>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Yearly Expenses (YTD)</p>
-          <div className="flex items-baseline space-x-2">
-            <h3 className="text-3xl font-bold text-milquu-dark">₹{(yearExpense).toLocaleString()}</h3>
-          </div>
-          <p className="text-xs text-gray-400 font-medium mt-2 flex items-center">Since Jan 1, {new Date().getFullYear()}</p>
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-stone-500">Yearly Expenses (YTD)</span>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{(yearExpense).toLocaleString('en-IN')}</span>
+          <span className="text-[11px] text-stone-400">Since Jan 1, {new Date().getFullYear()}</span>
         </div>
       </div>
 
@@ -204,25 +195,25 @@ const Expenses = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         
         {/* Expense Trend */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="bg-white p-6 rounded-3xl border border-black/5">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-bold text-milquu-dark">Expense Trend</h2>
+            <h2 className="text-base font-semibold text-slate-950">Expense Trend</h2>
           </div>
           <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyTrendData} margin={{ top: 10, right: 0, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6B7280' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6B7280' }} tickFormatter={(val) => `₹${val/1000}k`} />
-                <Tooltip cursor={{fill: '#F3F4F6'}} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }} formatter={(val) => `₹${val.toLocaleString()}`} />
-                <Bar dataKey="expense" name="Expenses" fill="#EF4444" radius={[4, 4, 0, 0]} barSize={40} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEAE6" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#78716c' }} tickFormatter={(val) => `₹${val/1000}k`} />
+                <Tooltip cursor={{fill: '#F6F5F3'}} contentStyle={{ borderRadius: '16px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }} formatter={(val) => `₹${val.toLocaleString('en-IN')}`} />
+                <Bar dataKey="expense" name="Expenses" fill="#111111" radius={[8, 8, 0, 0]} barSize={32} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Expense Categories */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="bg-white p-6 rounded-3xl border border-black/5">
           <h2 className="text-lg font-bold text-milquu-dark mb-2 flex items-center">
             <PieChartIcon size={18} className="mr-2 text-milquu-blue" /> Expense Categories
           </h2>

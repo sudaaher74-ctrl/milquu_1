@@ -109,36 +109,36 @@ const Deliveries = () => {
 
   return (
     <div className="w-full pb-10 font-sans">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Live Tracking</h1>
-          <p className="text-gray-500 text-sm mt-1">Today&apos;s round by delivery person, and where they were last seen.</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Live Tracking</h1>
+          <p className="text-stone-500 text-xs sm:text-sm mt-0.5">Today&apos;s round by delivery person, and where they were last seen.</p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <button onClick={() => { setLoading(true); load(); }} className="px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center">
-            <RefreshCw size={16} className={`mr-2 ${loading ? 'animate-spin' : ''}`} /> Refresh
+        <div className="flex flex-wrap gap-2.5">
+          <button onClick={() => { setLoading(true); load(); }} className="px-3.5 py-2 bg-white border border-black/5 rounded-full text-xs font-medium text-slate-700 hover:bg-stone-100 flex items-center gap-1.5 cursor-pointer">
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
-          <ExportButton data={exportRows} filename="Delivery_Round" title="Today's Delivery Round" />
+          <ExportButton data={exportRows} filename="Delivery_Round" title="Today's Delivery Round" className="!bg-white !border !border-black/5 !text-slate-700 hover:!bg-stone-100 !rounded-full !text-xs !font-medium !px-3.5 !py-2 !shadow-none" />
           {canAssign && (
             <button
               onClick={() => setAssignForm({ staffId: active[0]?._id || '', area: areas[0]?.slug || '', includeAssigned: false })}
               disabled={!active.length}
-              className="bg-milquu-dark text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 shadow-md flex items-center disabled:opacity-50"
+              className="bg-[#111111] text-white px-4 py-2 rounded-full text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <Truck size={18} className="mr-2" /> Assign to area
+              <Truck size={14} /> Assign to area
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex space-x-4 mb-6 border-b border-gray-200" role="tablist">
+      <div className="flex items-center gap-2 mb-6" role="tablist">
         {['Map', 'Performance'].map((tab) => (
           <button
             key={tab}
             role="tab"
             aria-selected={activeTab === tab}
             onClick={() => setActiveTab(tab)}
-            className={`pb-3 px-2 text-sm font-bold border-b-2 transition-colors ${activeTab === tab ? 'border-milquu-blue text-milquu-blue' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+            className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${activeTab === tab ? 'bg-[#111111] text-white' : 'bg-white border border-black/5 text-slate-600 hover:bg-stone-100'}`}
           >
             {tab === 'Map' ? 'Map & round' : 'Last 30 days'}
           </button>
@@ -147,7 +147,7 @@ const Deliveries = () => {
 
       {activeTab === 'Map' ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white p-2 rounded-2xl shadow-sm border border-gray-100 relative h-[600px] overflow-hidden">
+          <div className="lg:col-span-2 bg-white p-2 rounded-3xl border border-black/5 relative h-[600px] overflow-hidden">
             <MapContainer center={MAP_CENTER} zoom={12} style={{ height: '100%', width: '100%', borderRadius: '0.75rem' }}>
               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
               {active.filter((s) => s.location).map((s) => (
