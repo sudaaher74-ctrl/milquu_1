@@ -188,71 +188,69 @@ const AdminProducts = () => {
   }));
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-10 font-sans">
+    <div className="w-full pb-10 font-sans">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Product Management</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage pricing, margins, stock value, and catalog status.</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Product Management</h1>
+          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">Manage pricing, margins, stock value, and catalog status.</p>
         </div>
-        <div className="flex space-x-3">
-          <ExportButton data={exportData} filename="Products_Export" title="Product Management Report" />
-          <button className="bg-milquu-dark text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors shadow-md flex items-center">
-            <Edit2 size={16} className="mr-2" /> Bulk Edit
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <ExportButton data={exportData} filename="Products_Export" title="Product Management Report" className="!bg-white !border !border-black/5 !text-slate-700 hover:!bg-stone-100 !rounded-full !text-xs !font-medium !px-3.5 !py-2 !shadow-none" />
+          <button className="px-3.5 py-2 bg-white border border-black/5 hover:bg-stone-100 text-slate-700 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+            <Edit2 size={14} /> Bulk Edit
           </button>
           <button 
             onClick={openAddModal}
-            className="bg-milquu-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 transition-colors shadow-md shadow-milquu-blue/20 flex items-center"
+            className="px-4 py-2 bg-[#111111] text-white rounded-full text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus size={16} className="mr-2" /> Add Product
+            <Plus size={14} /> Add Product
           </button>
         </div>
       </div>
 
-      {/* Analytics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Total Products</p>
-            <h3 className="text-2xl font-bold text-milquu-dark">{totalProducts}</h3>
+      {/* Borderless KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-2 px-1 mb-6">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <Package size={16} />
+            <span className="text-xs font-medium text-stone-500">Total Products</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-milquu-blue">
-            <Package size={24} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">{totalProducts}</span>
+          <span className="text-[11px] text-stone-400">Active catalog</span>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Total Inventory Value</p>
-            <h3 className="text-2xl font-bold text-milquu-dark">₹{(totalStockValue).toLocaleString()}</h3>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <DollarSign size={16} />
+            <span className="text-xs font-medium text-stone-500">Total Inventory Value</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600">
-            <DollarSign size={24} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{(totalStockValue).toLocaleString('en-IN')}</span>
+          <span className="text-[11px] text-stone-400">Stock valuation</span>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Highest Margin</p>
-            <h3 className="text-xl font-bold text-milquu-dark truncate max-w-[150px]">{highestMargin.name}</h3>
-            <p className="text-xs font-bold text-green-600">{calculateMetrics(highestMargin).margin}% Margin</p>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <TrendingUp size={16} />
+            <span className="text-xs font-medium text-stone-500">Highest Margin</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center text-purple-600">
-            <TrendingUp size={24} />
-          </div>
+          <span className="text-xl sm:text-2xl font-semibold text-slate-950 truncate">{highestMargin.name}</span>
+          <span className="text-[11px] font-medium text-emerald-700">{calculateMetrics(highestMargin).margin}% Margin</span>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Low Stock Items</p>
-            <h3 className="text-2xl font-bold text-red-600">{lowStockCount}</h3>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <AlertCircle size={16} />
+            <span className="text-xs font-medium text-stone-500">Low Stock Items</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-red-600">
-            <AlertCircle size={24} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-rose-600 tabular-nums tracking-tight">{lowStockCount}</span>
+          <span className="text-[11px] text-stone-400">Needs restock</span>
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-black/5 overflow-hidden">
         
         {/* Table Toolbar */}
         <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">

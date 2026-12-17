@@ -120,28 +120,28 @@ const Orders = () => {
     <div className="w-full pb-10 font-sans">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Orders</h1>
-          <p className="text-gray-500 text-sm mt-1">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} order${total === 1 ? '' : 's'}${search ? ` matching “${search}”` : ''}`}</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Orders</h1>
+          <p className="text-stone-500 text-xs sm:text-sm mt-0.5">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} order${total === 1 ? '' : 's'}${search ? ` matching “${search}”` : ''}`}</p>
         </div>
-        <ExportButton data={exportData} filename="Orders_Export" title="Orders Report (this page)" label="Export page" />
+        <ExportButton data={exportData} filename="Orders_Export" title="Orders Report (this page)" label="Export page" className="!bg-[#111111] !text-white hover:!bg-slate-800 !rounded-full !text-xs !font-semibold !px-4 !py-2" />
       </div>
 
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+        className="bg-white rounded-3xl border border-black/5 overflow-hidden"
       >
         {/* Toolbar */}
-        <div className="p-5 border-b border-gray-100 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 bg-gray-50/50">
-          <form onSubmit={submitSearch} role="search" className="flex items-center bg-white rounded-lg px-4 py-2.5 w-full lg:w-96 border border-gray-200 focus-within:border-milquu-blue focus-within:shadow-sm transition-all shadow-sm">
-            <Search size={18} className="text-gray-400 mr-2" />
+        <div className="p-5 border-b border-black/5 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+          <form onSubmit={submitSearch} role="search" className="flex items-center bg-[#F6F5F3] rounded-full px-4 py-2 w-full lg:w-96 border border-transparent focus-within:border-black/15 transition-all">
+            <Search size={16} className="text-stone-400 mr-2" />
             <input
               type="search"
               aria-label="Search orders"
               placeholder="Name, phone or full order ID — press Enter"
-              className="bg-transparent border-none outline-none text-sm w-full font-sans text-gray-700"
+              className="bg-transparent border-none outline-none text-xs w-full font-sans text-slate-900 placeholder:text-stone-400"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
             />
@@ -153,9 +153,9 @@ const Orders = () => {
               { key: 'payment', value: payment, label: 'Payment', options: [['', 'All payments'], ['paid', 'Paid'], ['unpaid', 'Unpaid']] },
               { key: 'delivery', value: delivery, label: 'Delivery', options: [['', 'All deliveries'], ['pending', 'Pending'], ['unassigned', 'Unassigned'], ['delivered', 'Delivered'], ['failed', 'Failed']] }
             ].map((f) => (
-              <div key={f.key} className="flex items-center bg-white border border-gray-200 rounded-lg shadow-sm px-4 py-2.5">
-                <Filter size={16} className="text-gray-500 mr-2 shrink-0" />
-                <select aria-label={f.label} className={selectClass} value={f.value} onChange={(e) => setFilter(f.key, e.target.value)}>
+              <div key={f.key} className="flex items-center bg-[#F6F5F3] rounded-full px-3.5 py-2">
+                <Filter size={14} className="text-stone-400 mr-2 shrink-0" />
+                <select aria-label={f.label} className="bg-transparent outline-none text-xs font-medium text-slate-700 appearance-none pr-4 cursor-pointer w-full" value={f.value} onChange={(e) => setFilter(f.key, e.target.value)}>
                   {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </div>

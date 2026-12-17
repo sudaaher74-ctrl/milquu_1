@@ -154,72 +154,70 @@ const AdminSubscriptions = () => {
   };
 
   return (
-    <div className="w-full pb-10">
+    <div className="w-full pb-10 font-sans">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Subscriptions</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Manage recurring orders and monthly subscribers.</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Subscriptions</h1>
+          <p className="text-stone-500 text-xs sm:text-sm mt-0.5">Manage recurring orders and monthly subscribers.</p>
         </div>
-        <div className="flex space-x-3">
-          <ExportButton data={subscriptionsData.map(({ id, name, phone, product, qty, freq, status, staffName }) => ({ ID: id, Name: name, Phone: phone, Plan: product, Qty: qty, Frequency: freq, Status: status, "Delivery person": staffName || "Unassigned" }))} filename="Subscriptions_Export" title="Subscriptions (this page)" label="Export page" />
+        <div className="flex items-center gap-2.5">
+          <ExportButton data={subscriptionsData.map(({ id, name, phone, product, qty, freq, status, staffName }) => ({ ID: id, Name: name, Phone: phone, Plan: product, Qty: qty, Frequency: freq, Status: status, "Delivery person": staffName || "Unassigned" }))} filename="Subscriptions_Export" title="Subscriptions (this page)" label="Export page" className="!bg-white !border !border-black/5 !text-slate-700 hover:!bg-stone-100 !rounded-full !text-xs !font-medium !px-3.5 !py-2 !shadow-none" />
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="bg-milquu-blue text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-800 transition-colors shadow-md shadow-milquu-blue/20"
+            className="bg-[#111111] text-white px-4 py-2 rounded-full text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
           >
             Create Subscription
           </button>
         </div>
       </div>
 
-      {/* Top Stats — clean flat SaaS KPI cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+      {/* Top Borderless KPI Strip (Planex style) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 py-2 px-1 mb-6">
         {[
-          { label: 'Active Plans', value: summary.counts.Active || 0, sub: 'Delivering now', icon: <CalendarCheck size={16} className="text-emerald-600" /> },
-          { label: 'Pending Approval', value: summary.counts.Pending || 0, sub: 'From website', icon: <Clock size={16} className="text-blue-600" /> },
-          { label: 'Paused', value: summary.counts.Paused || 0, sub: 'Holiday or low wallet', icon: <AlertCircle size={16} className="text-amber-600" /> },
-          { label: 'All Plans', value: Object.values(summary.counts).reduce((a, b) => a + b, 0), sub: 'Every status', icon: <Users size={16} className="text-slate-500" /> },
-          { label: 'Monthly Revenue', value: `₹${summary.activeMonthly.toLocaleString('en-IN')}`, sub: 'Active plans', icon: <IndianRupee size={16} className="text-slate-700" /> }
+          { label: 'Active Plans', value: summary.counts.Active || 0, sub: 'Delivering now', icon: <CalendarCheck size={16} /> },
+          { label: 'Pending Approval', value: summary.counts.Pending || 0, sub: 'From website', icon: <Clock size={16} /> },
+          { label: 'Paused', value: summary.counts.Paused || 0, sub: 'Holiday or low wallet', icon: <AlertCircle size={16} /> },
+          { label: 'All Plans', value: Object.values(summary.counts).reduce((a, b) => a + b, 0), sub: 'Every status', icon: <Users size={16} /> },
+          { label: 'Monthly Revenue', value: `₹${summary.activeMonthly.toLocaleString('en-IN')}`, sub: 'Active plans', icon: <IndianRupee size={16} /> }
         ].map((kpi) => (
-          <div key={kpi.label} className="bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-medium text-slate-500 truncate">{kpi.label}</span>
-              <span className="p-1.5 rounded-lg bg-slate-50 border border-slate-100">{kpi.icon}</span>
+          <div key={kpi.label} className="flex flex-col gap-1">
+            <div className="flex items-center gap-2 text-stone-400">
+              {kpi.icon}
+              <span className="text-xs font-medium text-stone-500 truncate">{kpi.label}</span>
             </div>
-            <div>
-              <div className="text-2xl font-semibold text-slate-900 tabular-nums tracking-tight">{kpi.value}</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">{kpi.sub}</p>
-            </div>
+            <div className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">{kpi.value}</div>
+            <p className="text-[11px] text-stone-400">{kpi.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Main Table Area */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-black/5 overflow-hidden">
         
         {/* Toolbar */}
-        <div className="p-5 border-b border-gray-100 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
-          <form onSubmit={submitSearch} role="search" className="flex items-center bg-gray-50 rounded-lg px-3 py-2 w-full md:w-80 border border-gray-200 focus-within:border-milquu-blue transition-colors">
-            <Search size={16} className="text-gray-400 mr-2" />
+        <div className="p-5 border-b border-black/5 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
+          <form onSubmit={submitSearch} role="search" className="flex items-center bg-[#F6F5F3] rounded-full px-4 py-2 w-full md:w-80 border border-transparent focus-within:border-black/15 transition-colors">
+            <Search size={15} className="text-stone-400 mr-2" />
             <input
               type="search"
               aria-label="Search subscriptions"
               placeholder="Name, phone, plan ID or address"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="bg-transparent border-none outline-none text-sm w-full font-sans"
+              className="bg-transparent border-none outline-none text-xs w-full font-sans text-slate-900 placeholder:text-stone-400"
             />
           </form>
           <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-            <div className="flex items-center bg-white border border-gray-200 rounded-lg px-3 py-2">
-              <Filter size={16} className="text-gray-500 mr-2" />
-              <select aria-label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent outline-none text-sm font-medium text-gray-600">
+            <div className="flex items-center bg-[#F6F5F3] rounded-full px-3.5 py-2">
+              <Filter size={14} className="text-stone-400 mr-2" />
+              <select aria-label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent outline-none text-xs font-medium text-slate-700 cursor-pointer">
                 <option value="">All statuses</option>
                 {STATUSES.map((st) => <option key={st} value={st}>{st} ({summary.counts[st] || 0})</option>)}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-600">
+            <label className="flex items-center gap-2 text-xs font-medium text-stone-600 cursor-pointer">
               <input type="checkbox" checked={unassignedOnly} onChange={(e) => { setLoading(true); setPage(1); setUnassignedOnly(e.target.checked); }} />
               No delivery person
             </label>

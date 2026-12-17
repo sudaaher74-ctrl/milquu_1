@@ -415,136 +415,108 @@ const Financiers = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 w-full space-y-6">
-      {/* Top Banner / Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+    <div className="w-full pb-10 space-y-6 font-sans">
+      {/* Top Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Landmark size={22} />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black text-milquu-dark flex items-center gap-2">
-                Financier Khata <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">फाइनेंस लेजर</span>
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500">
-                Track milk procurement financing, vendor bill clearances, and lump-sum customer collection repayments.
-              </p>
-            </div>
-          </div>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight flex items-center gap-2.5">
+            Financier Khata <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-200/70 text-stone-600">फाइनेंस लेजर</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+            Track milk procurement financing, vendor bill clearances, and lump-sum customer collection repayments.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => openFinancingModal()}
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="px-4 py-2 bg-[#111111] hover:bg-slate-800 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Plus size={16} /> Bill Financed (+)
+            <Plus size={14} /> Bill Financed (+)
           </button>
           <button
             onClick={() => openRepaymentModal()}
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="px-4 py-2 bg-white border border-black/5 hover:bg-stone-100 text-slate-900 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <ArrowDownLeft size={16} /> Settle / Repay (-)
+            <ArrowDownLeft size={14} /> Settle / Repay (-)
           </button>
           <button
             onClick={() => openProfileModal()}
-            className="px-3.5 py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3.5 py-2 bg-white border border-black/5 hover:bg-stone-100 text-slate-700 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Users size={16} /> + Financier
+            <Users size={14} /> + Financier
           </button>
           <button
             onClick={() => setShowStatementModal(true)}
-            className="p-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            className="p-2 bg-white border border-black/5 hover:bg-stone-100 text-slate-700 rounded-full transition-colors cursor-pointer"
             title="Statement / Passbook View"
           >
-            <FileText size={16} />
+            <FileText size={15} />
           </button>
           <button
             onClick={fetchData}
-            className="p-2.5 bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-xl transition-all cursor-pointer"
+            className="p-2 bg-white border border-black/5 hover:bg-stone-100 text-slate-600 rounded-full transition-colors cursor-pointer"
             title="Refresh"
           >
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
       </div>
 
-      {/* KPI Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Financed */}
-        <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Total Milk Financed</p>
-            <h3 className="text-2xl font-bold text-milquu-dark">
-              ₹{(currentFinancier ? currentFinancier.totalFinanced : metrics.totalFinancedAll).toLocaleString('en-IN')}
-            </h3>
-            <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              <Building2 size={12} className="text-gray-400" /> Procurement dues paid
-            </p>
+      {/* Borderless KPI Strip (Planex style) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-2 px-1">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <Landmark size={16} />
+            <span className="text-xs font-medium text-stone-500">Total Milk Financed</span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-            <Landmark size={22} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">
+            ₹{(currentFinancier ? currentFinancier.totalFinanced : metrics.totalFinancedAll).toLocaleString('en-IN')}
+          </span>
+          <span className="text-[11px] text-stone-400">Procurement dues paid</span>
         </div>
 
-        {/* Card 2: Total Repaid */}
-        <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Total Money Repaid</p>
-            <h3 className="text-2xl font-bold text-emerald-600">
-              ₹{(currentFinancier ? currentFinancier.totalRepaid : metrics.totalRepaidAll).toLocaleString('en-IN')}
-            </h3>
-            <p className="text-xs text-emerald-700 mt-1 flex items-center gap-1">
-              <CheckCircle2 size={12} /> Returned from collections
-            </p>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <CheckCircle2 size={16} />
+            <span className="text-xs font-medium text-stone-500">Total Money Repaid</span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 size={22} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-emerald-700 tabular-nums tracking-tight">
+            ₹{(currentFinancier ? currentFinancier.totalRepaid : metrics.totalRepaidAll).toLocaleString('en-IN')}
+          </span>
+          <span className="text-[11px] text-stone-400">Returned from collections</span>
         </div>
 
-        {/* Card 3: Pending Balance Due */}
-        <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Outstanding Dues Owed</p>
-            <h3 className="text-2xl font-bold text-amber-600">
-              ₹{(currentFinancier ? currentFinancier.currentOutstanding : metrics.totalOutstandingAll).toLocaleString('en-IN')}
-            </h3>
-            <p className="text-xs text-amber-700 mt-1 font-semibold flex items-center gap-1">
-              <Clock size={12} />
-              {(currentFinancier ? currentFinancier.currentOutstanding : metrics.totalOutstandingAll) <= 0 
-                ? 'Fully settled account' 
-                : 'Pending to repay financier'}
-            </p>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <IndianRupee size={16} />
+            <span className="text-xs font-medium text-stone-500">Outstanding Dues Owed</span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <IndianRupee size={22} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-amber-700 tabular-nums tracking-tight">
+            ₹{(currentFinancier ? currentFinancier.currentOutstanding : metrics.totalOutstandingAll).toLocaleString('en-IN')}
+          </span>
+          <span className="text-[11px] text-stone-400">
+            {(currentFinancier ? currentFinancier.currentOutstanding : metrics.totalOutstandingAll) <= 0
+              ? 'Fully settled account'
+              : 'Pending to repay financier'}
+          </span>
         </div>
 
-        {/* Card 4: Customer Credit vs Financier Coverage */}
-        <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Customer Credit Coverage</p>
-            <h3 className="text-2xl font-bold text-indigo-700">
-              ₹{metrics.totalCustomerCredit.toLocaleString('en-IN')}
-            </h3>
-            <p className="text-xs mt-1 font-medium text-gray-500">
-              {metrics.workingCapitalGap >= 0 ? (
-                <span className="text-emerald-600 font-bold">
-                  +₹{metrics.workingCapitalGap.toLocaleString('en-IN')} Surplus Margin
-                </span>
-              ) : (
-                <span className="text-red-500 font-bold">
-                  ₹{Math.abs(metrics.workingCapitalGap).toLocaleString('en-IN')} Deficit Gap
-                </span>
-              )}
-            </p>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <Building2 size={16} />
+            <span className="text-xs font-medium text-stone-500">Customer Credit Coverage</span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <TrendingUp size={22} />
-          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">
+            ₹{metrics.totalCustomerCredit.toLocaleString('en-IN')}
+          </span>
+          <span className="text-[11px] font-medium">
+            {metrics.workingCapitalGap >= 0 ? (
+              <span className="text-emerald-700">+₹{metrics.workingCapitalGap.toLocaleString('en-IN')} Surplus Margin</span>
+            ) : (
+              <span className="text-rose-600">₹{Math.abs(metrics.workingCapitalGap).toLocaleString('en-IN')} Deficit Gap</span>
+            )}
+          </span>
         </div>
       </div>
 

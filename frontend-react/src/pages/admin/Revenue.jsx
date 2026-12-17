@@ -114,51 +114,87 @@ const Revenue = () => {
     <div className="w-full pb-10 font-sans">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Business Revenue Analytics</h1>
-          <p className="text-gray-500 text-sm mt-1">Deep dive into revenue streams, channel performance, and sales growth.</p>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Business Revenue Analytics</h1>
+          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">Deep dive into revenue streams, channel performance, and sales growth.</p>
         </div>
-        <div className="flex space-x-3">
+        <div className="flex items-center gap-2.5">
           <div className="relative">
             <select 
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="appearance-none bg-white border border-gray-200 text-gray-600 pl-9 pr-8 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm outline-none focus:border-milquu-gold"
+              className="appearance-none bg-white border border-black/5 text-slate-700 pl-9 pr-8 py-2 rounded-full text-xs font-medium hover:bg-stone-100 transition-colors outline-none cursor-pointer"
             >
               <option value="2026">This Year (2026)</option>
               <option value="2025">Last Year (2025)</option>
               <option value="2024">2024</option>
             </select>
-            <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Calendar size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
           </div>
-          <ExportButton data={exportData} filename={`Revenue_Export_${selectedYear}`} title={`Revenue Report - ${selectedYear}`} className="!bg-milquu-dark !text-white hover:!bg-gray-800" />
+          <ExportButton data={exportData} filename={`Revenue_Export_${selectedYear}`} title={`Revenue Report - ${selectedYear}`} className="!bg-[#111111] !text-white hover:!bg-slate-800 !rounded-full !text-xs !font-semibold !px-4 !py-2" />
         </div>
       </div>
 
-      {/* Top Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        <StatCard title="Revenue Today" value={`₹${stats.revenueToday.toLocaleString()}`} subtitle={`vs ₹${stats.revenueYesterday.toLocaleString()} yesterday`} trend={trendToday} icon={<IndianRupee size={24} className="text-blue-600"/>} colorClass="from-blue-400 to-blue-600" />
-        <StatCard title="Revenue This Month" value={`₹${stats.revenueThisMonth.toLocaleString()}`} subtitle="Current Month" trend={0} icon={<TrendingUp size={24} className="text-green-600"/>} colorClass="from-green-400 to-green-600" />
-        <StatCard title="Revenue This Year" value={`₹${stats.revenueThisYear.toLocaleString()}`} subtitle="YTD" trend={0} icon={<CalendarDays size={24} className="text-purple-600"/>} colorClass="from-purple-400 to-purple-600" />
+      {/* Top Borderless KPI Strip (Planex style) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-2 px-1 mb-6">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <IndianRupee size={16} />
+            <span className="text-xs font-medium text-stone-500">Revenue Today</span>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{stats.revenueToday.toLocaleString('en-IN')}</span>
+            {trendToday > 0 && (
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">+{trendToday}%</span>
+            )}
+          </div>
+          <span className="text-[11px] text-stone-400">vs ₹{stats.revenueYesterday.toLocaleString('en-IN')} yesterday</span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <TrendingUp size={16} />
+            <span className="text-xs font-medium text-stone-500">Revenue This Month</span>
+          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{stats.revenueThisMonth.toLocaleString('en-IN')}</span>
+          <span className="text-[11px] text-stone-400">Current Month</span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <CalendarDays size={16} />
+            <span className="text-xs font-medium text-stone-500">Revenue This Year</span>
+          </div>
+          <span className="text-2xl sm:text-3xl font-semibold text-slate-950 tabular-nums tracking-tight">₹{stats.revenueThisYear.toLocaleString('en-IN')}</span>
+          <span className="text-[11px] text-stone-400">YTD Gross</span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-stone-400">
+            <TrendingUp size={16} />
+            <span className="text-xs font-medium text-stone-500">Net Profit (YTD)</span>
+          </div>
+          <span className={`text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight ${pnl.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+            ₹{pnl.netProfit.toLocaleString('en-IN')}
+          </span>
+          <span className="text-[11px] text-stone-400">Revenue - Purchases - Expenses</span>
+        </div>
       </div>
 
       {/* Business P&L & Channel Split (YTD) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         {[
           { label: 'Shop POS Sales (Credit + Counter)', value: `₹${pnl.shopRevenue.toLocaleString('en-IN')}`, sub: 'Offline shop channel' },
           { label: 'Website & COD Sales', value: `₹${pnl.webRevenue.toLocaleString('en-IN')}`, sub: 'Online + Subscriptions' },
-          { label: 'Vendor Purchases (COGS)', value: `₹${pnl.cogs.toLocaleString('en-IN')}`, sub: `Expenses: ₹${pnl.expenses.toLocaleString('en-IN')}` },
-          { label: 'Net Profit (YTD)', value: `₹${pnl.netProfit.toLocaleString('en-IN')}`, sub: 'Revenue - Purchases - Expenses', highlight: pnl.netProfit >= 0 }
+          { label: 'Vendor Purchases (COGS)', value: `₹${pnl.cogs.toLocaleString('en-IN')}`, sub: `Expenses: ₹${pnl.expenses.toLocaleString('en-IN')}` }
         ].map((card) => (
-          <div key={card.label} className="bg-white border border-slate-200/90 rounded-xl p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{card.label}</div>
-            <div className={`text-2xl font-semibold tabular-nums mt-1 ${
-              card.highlight === true ? 'text-emerald-700' : card.highlight === false ? 'text-red-600' : 'text-slate-900'
-            }`}>
+          <div key={card.label} className="bg-white border border-black/5 rounded-3xl p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">{card.label}</div>
+            <div className="text-2xl font-semibold tabular-nums mt-1 text-slate-950">
               {card.value}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">{card.sub}</div>
+            <div className="text-[11px] text-stone-400 mt-0.5">{card.sub}</div>
           </div>
         ))}
       </div>
@@ -167,11 +203,11 @@ const Revenue = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         
         {/* Revenue Trend Area Chart */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-3xl shadow-xs border border-slate-200/90 flex flex-col">
+        <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-black/5 flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h2 className="text-lg font-black text-slate-900 tracking-tight">Revenue Trajectory (Annual)</h2>
-              <p className="text-xs text-slate-400 mt-0.5">Overall gross sales volume across all channels</p>
+              <h2 className="text-base font-semibold text-slate-950 tracking-tight">Revenue Trajectory (Annual)</h2>
+              <p className="text-xs text-stone-400 mt-0.5">Overall gross sales volume across all channels</p>
             </div>
           </div>
           <div className="flex-1 min-h-[350px] w-full">

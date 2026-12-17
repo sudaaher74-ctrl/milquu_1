@@ -754,59 +754,59 @@ const Purchases = () => {
   }, [vendorsSummary, searchTerm, vendorStatusFilter]);
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-12 font-sans px-4 sm:px-6">
+    <div className="w-full pb-12 font-sans">
       
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 pt-2">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">Purchase Management</h1>
-            <span className="bg-blue-100 text-milquu-blue text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Purchase Management</h1>
+            <span className="bg-stone-200/70 text-stone-600 text-xs font-medium px-2.5 py-0.5 rounded-full">
               ERP & Khata
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-stone-500 text-xs sm:text-sm mt-0.5">
             Manage vendor procurements, generate purchase bills, and track supplier ledger accounting.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={handleExport}
-            className="bg-white border border-gray-200 text-gray-700 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+            className="bg-white border border-black/5 text-slate-700 px-3.5 py-2 rounded-full text-xs font-medium hover:bg-stone-100 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Download size={16} /> Export {activeTab === 'purchases' ? 'Orders' : 'Khata'}
+            <Download size={14} /> Export {activeTab === 'purchases' ? 'Orders' : 'Khata'}
           </button>
           {activeTab === 'vendors' && (
             <button
               onClick={() => openRecordPaymentModal()}
-              className="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 cursor-pointer"
+              className="bg-white border border-black/5 text-emerald-700 px-3.5 py-2 rounded-full text-xs font-semibold hover:bg-emerald-50 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <IndianRupee size={17} /> Record Vendor Payment
+              <IndianRupee size={14} /> Record Vendor Payment
             </button>
           )}
           <button
             onClick={openAddModal}
-            className="bg-milquu-dark text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-800 transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="bg-[#111111] text-white px-4 py-2 rounded-full text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus size={18} /> New Purchase Order
+            <Plus size={14} /> New Purchase Order
           </button>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex border-b border-gray-200 mb-6 gap-8">
+      <div className="flex items-center gap-2 mb-6">
         <button
           onClick={() => { setActiveTab('purchases'); setSearchTerm(''); }}
-          className={`pb-3.5 text-sm font-bold flex items-center gap-2.5 border-b-2 transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
             activeTab === 'purchases'
-              ? 'border-milquu-blue text-milquu-blue'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'bg-[#111111] text-white'
+              : 'bg-white border border-black/5 text-slate-600 hover:bg-stone-100'
           }`}
         >
-          <ShoppingCart size={18} />
+          <ShoppingCart size={14} />
           <span>Purchase Orders</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-            activeTab === 'purchases' ? 'bg-blue-100 text-milquu-blue' : 'bg-gray-100 text-gray-600'
+          <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+            activeTab === 'purchases' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-600'
           }`}>
             {purchaseData.length}
           </span>
@@ -814,13 +814,13 @@ const Purchases = () => {
 
         <button
           onClick={() => { setActiveTab('vendors'); setSearchTerm(''); }}
-          className={`pb-3.5 text-sm font-bold flex items-center gap-2.5 border-b-2 transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
             activeTab === 'vendors'
-              ? 'border-milquu-blue text-milquu-blue'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'bg-[#111111] text-white'
+              : 'bg-white border border-black/5 text-slate-600 hover:bg-stone-100'
           }`}
         >
-          <BookOpen size={18} />
+          <BookOpen size={14} />
           <span>Vendor Accounting & Ledger (Khata)</span>
           {vendorSummaryMetrics.totalOutstandingAll > 0 && (
             <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
