@@ -26,7 +26,8 @@ import {
   RefreshCw,
   Trash2,
   Sparkles,
-  Clock
+  Clock,
+  RotateCcw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { canAccess, getAdminSession, ROLE_LABELS } from '../../utils/adminAccess.js';
@@ -96,6 +97,7 @@ const AdminLayout = () => {
     { name: 'Products & Catalog', path: '/admin/products', icon: Package, wing: 'all' },
     { name: 'Expenses', path: '/admin/expenses', icon: Receipt, wing: 'all' },
     { name: 'Reports', path: '/admin/reports', icon: FileBarChart, wing: 'all' },
+    { name: 'Refunds', path: '/admin/refunds', icon: RotateCcw, wing: 'all' },
     { name: 'Priority Waitlist', path: '/admin/settings', icon: Clock, wing: 'all' },
     { name: 'AI Assistant', path: '/chatbot', icon: Sparkles, wing: 'all' }
   ];

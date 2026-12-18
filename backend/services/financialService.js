@@ -114,7 +114,11 @@ export const getCanonicalFinancialSummary = async ({ dateRange, startDate, endDa
       {
         $group: {
           _id: null,
-          netSales: { $sum: '$totalPrice' },
+          grossSales: { $sum: '$totalPrice' },
+          totalRefunds: { $sum: { $ifNull: ['$refundedAmount', 0] } },
+          netSales: {
+            $sum: { $max: [0, { $subtract: ['$totalPrice', { $ifNull: ['$refundedAmount', 0] }] }] }
+          },
           recordedCogs: { $sum: { $ifNull: ['$totalCogs', 0] } },
           orderCount: { $sum: 1 },
           shopRevenue: {

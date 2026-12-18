@@ -23,6 +23,7 @@ import {
   getAuditLogs
 } from '../controllers/adminPanelControllers.js';
 import { getWithdrawalRequests, updateWithdrawalStatus } from '../controllers/adminWithdrawalControllers.js';
+import { getOrderRefundsData, issueOrderRefund } from '../controllers/adminRefundControllers.js';
 import {
   getWalletSummary,
   getWalletTransactions,
@@ -79,6 +80,8 @@ router.get('/payments/activity', protect, managerUp, getPaymentActivity);
 router.post('/wallets/transaction', protect, admin, createWalletTransaction);
 router.get('/withdrawals', protect, admin, getWithdrawalRequests);
 router.put('/withdrawals/:id/status', protect, admin, updateWithdrawalStatus);
+router.get('/refunds/orders', protect, admin, getOrderRefundsData);
+router.post('/refunds/orders', protect, admin, issueOrderRefund);
 
 // Recovery trigger for a missed nightly run. Idempotent — see the controller.
 router.post('/subscription-engine/run', protect, admin, triggerSubscriptionEngine);
