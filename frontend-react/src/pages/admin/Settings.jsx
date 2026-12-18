@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Store, Truck, Users, Moon, Save, Shield, Activity, Search, ShieldCheck, UserPlus, X, KeyRound, Power, Lock
+  Store, Truck, Users, Moon, Save, Shield, Activity, Search, ShieldCheck, UserPlus, X, KeyRound, Power, Lock, MessageCircle
 } from 'lucide-react';
 import api from '../../utils/api.js';
 import toast from '../../utils/toast.js';
@@ -175,15 +175,28 @@ const BusinessTab = ({ canEdit }) => {
                         </span>
                       </td>
                       <td className="py-2.5 text-right">
-                        {entry.status !== 'Notified' && (
-                          <button
-                            type="button"
-                            onClick={() => markWaitlistNotified(entry._id)}
-                            className="text-[11px] font-semibold text-slate-900 underline cursor-pointer"
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <a
+                            href={`https://wa.me/91${entry.phone}?text=${encodeURIComponent(
+                              `Hi! Good news from MilQuuFresh — our fresh batch of ${entry.productPreference || 'farm-fresh milk'} is now open for Navi Mumbai & Mumbai! Order now at https://milquufresh.in before it sells out.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition-colors"
                           >
-                            Mark Notified
-                          </button>
-                        )}
+                            <MessageCircle size={12} />
+                            <span>WhatsApp</span>
+                          </a>
+                          {entry.status !== 'Notified' && (
+                            <button
+                              type="button"
+                              onClick={() => markWaitlistNotified(entry._id)}
+                              className="text-[11px] font-semibold text-slate-900 underline cursor-pointer"
+                            >
+                              Mark Notified
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
