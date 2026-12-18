@@ -11,8 +11,8 @@ export const OfficeMilkSupplierNaviMumbai = () => (
       heading: 'Office Pantry Supply Plans',
       headers: ['Plan Tier', 'Recommended Office Size', 'Daily Volume', 'Billing Cycle'],
       rows: [
-        ['Startup Pantry', '15–40 employees', '5 – 10 Litres / day', '10 or 15 Days Khata'],
-        ['Corporate Floor', '50–150 employees', '15 – 30 Litres / day', '15 or 30 Days Khata'],
+        ['Startup Pantry', '15–40 employees', '5 – 10 Litres / day', '10 or 15 Days Billing'],
+        ['Corporate Floor', '50–150 employees', '15 – 30 Litres / day', '15 or 30 Days Billing'],
         ['Enterprise / Tech Park', '200+ employees', '35 – 100+ Litres / day', 'Monthly Consolidated Bill']
       ]
     }}
@@ -22,7 +22,7 @@ export const OfficeMilkSupplierNaviMumbai = () => (
         body: 'Office admins and facility managers rely on consistent morning milk delivery before employees arrive. MilQuuFresh dispatches fresh batches at 4:00 AM – 7:00 AM so your pantry never runs dry during morning meetings.',
         bullets: [
           'Transparent digital Daily Milk Register with date-wise litres & historical rates',
-          'Automated 10-day, 15-day, and 30-day Khata invoices with UPI / Bank / NEFT settlement',
+          'Automated 10-day, 15-day, and 30-day periodic invoices with UPI / Bank / NEFT settlement',
           'Zero delivery fee across Panvel, Kharghar, CBD Belapur, Nerul, Taloja, and Kamothe'
         ]
       }
@@ -30,7 +30,7 @@ export const OfficeMilkSupplierNaviMumbai = () => (
     faqs={[
       {
         question: 'Can our office pay on a 15-day or monthly corporate credit cycle?',
-        answer: 'Yes. Registered corporate offices in Navi Mumbai get a dedicated 10-day, 15-day, or 30-day Khata ledger with downloadable PDF invoices.'
+        answer: 'Yes. Registered corporate offices in Navi Mumbai get a dedicated 10-day, 15-day, or 30-day corporate billing cycle with downloadable PDF invoices.'
       },
       {
         question: 'Why is there a waitlist for new corporate offices?',

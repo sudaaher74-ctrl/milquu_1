@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import SEOHead from '../components/seo/SEOHead';
+import SEOHead from './SEOHead';
 import { ArrowRight, CheckCircle2, Building2, Sparkles, Clock } from 'lucide-react';
 
 /**

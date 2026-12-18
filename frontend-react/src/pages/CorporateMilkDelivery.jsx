@@ -240,8 +240,8 @@ const CorporateMilkDelivery = () => {
                 <div className="flex items-start gap-3">
                   <FileText size={18} className="text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold text-[#181818]">10 / 15 / 30-Day Corporate Khata Billing</div>
-                    <p className="text-stone-500 text-xs">Consolidated periodic invoices with daily litre calendar tracking for finance teams.</p>
+                    <div className="font-semibold text-[#181818]">10 / 15 / 30-Day Corporate Invoice Billing</div>
+                    <p className="text-stone-500 text-xs">Consolidated periodic invoices with daily litre tracking for office finance teams.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
