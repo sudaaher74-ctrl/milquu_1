@@ -30,17 +30,17 @@ export const LOCATION_PAGES = [
   {
     areaSlug: 'panvel',
     path: '/milk-delivery-panvel',
-    title: 'Best Fresh Cow Milk Delivery in Panvel | Trusted Dairy | MilQuuFresh',
+    title: 'Fresh Milk Delivery in Panvel | Best Trusted Cow & A2 Milk | MilQuuFresh',
     description:
-      'Looking for the best cow milk in Panvel, Navi Mumbai? MilQuuFresh delivers trusted fresh cow milk & A2 milk before 7 AM. High demand batches sell out fast—join our waitlist.',
+      'Order best cow milk, A2 cow milk, and buffalo milk from MilQuuFresh in Panvel, Navi Mumbai. Start a daily milk subscription or place a one-time order online—trusted fresh cow milk batches sell out in 10–15 min, join our waitlist.',
     lastmod: '2026-12-18',
   },
   {
     areaSlug: 'new-panvel',
     path: '/milk-delivery-new-panvel',
-    title: 'Best Fresh Cow Milk in New Panvel | Trusted Dairy | MilQuuFresh',
+    title: 'Fresh Milk Delivery in New Panvel | Best Trusted Cow Milk | MilQuuFresh',
     description:
-      'Who is best for fresh cow milk in New Panvel? MilQuuFresh delivers trusted cow milk and buffalo milk before 7 AM. Join our waitlist when batches sell out.',
+      'Who is best in New Panvel for trusted fresh cow milk? Daily cow and buffalo milk delivery for New Panvel homes. See what MilQuuFresh delivers, set up a morning subscription online, or join our waitlist when batches sell out.',
     lastmod: '2026-12-18',
   },
   {

@@ -26,10 +26,10 @@ const MilkDeliveryNaviMumbai = () => {
       <section className="bg-milquu-blue text-white py-24 px-4 relative">
         <div className="max-w-5xl mx-auto text-center relative z-10">
           <h1 className="text-4xl md:text-6xl font-bold font-serif mb-6 leading-tight">
-            Navi Mumbai&apos;s Most Trusted <br className="hidden md:block"/> <span className="text-yellow-400">Best Fresh Cow Milk</span>
+            Navi Mumbai&apos;s Most Trusted <br className="hidden md:block"/> <span className="text-yellow-400">Fresh Milk Delivery &amp; Best Cow Milk</span>
           </h1>
           <p className="text-xl md:text-2xl opacity-90 mb-10 max-w-3xl mx-auto font-light">
-            Pure Cow Milk, A2 Gir Cow Milk, and Buffalo Milk delivered before 7:00 AM across Panvel, New Panvel &amp; Navi Mumbai. High-demand batches sell out in 10–15 minutes.
+            Pure Cow Milk, A2 Gir cow milk, and buffalo milk delivered in returnable glass bottles before 7:00 AM across Panvel, New Panvel &amp; Navi Mumbai. High-demand morning batches sell out in 10–15 minutes — join our priority waitlist.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/subscribe" className="bg-white text-milquu-blue px-8 py-3.5 rounded-xl font-bold text-base hover:bg-gray-100 transition-all shadow-lg transform hover:-translate-y-0.5 inline-block">

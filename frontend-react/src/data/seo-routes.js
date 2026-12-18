@@ -335,10 +335,10 @@ const staticEntries = () => [
   base({
     path: '/milk-delivery-navi-mumbai',
     type: 'areas-hub',
-    title: "Navi Mumbai's Most Trusted Best Fresh Cow Milk Delivery | MilQuuFresh",
+    title: "Fresh Cow Milk & A2 Ghee Delivery in Navi Mumbai | Most Trusted Dairy | MilQuuFresh",
     description:
-      'Trusted fresh cow milk, A2 Gir cow milk, and buffalo milk delivered in Panvel, New Panvel, Kharghar, Nerul, CBD Belapur & Navi Mumbai. High-demand morning batches sell out in 10–15 minutes — join the priority waitlist.',
-    h1: "Navi Mumbai's Most Trusted Best Fresh Cow Milk",
+      'Get trusted fresh cow milk, best cow milk, A2 Gir cow milk, buffalo milk, and bilona ghee delivered to your doorstep in Panvel, New Panvel, Kharghar, Nerul, CBD Belapur & Navi Mumbai. Check delivery availability and order online today—batches sell out in 10–15 min, join our priority waitlist.',
+    h1: "Navi Mumbai's Most Trusted Fresh Milk Delivery & Best Cow Milk",
     summary: `MilQuuFresh currently delivers in ${SERVED_AREAS.map((a) => a.name).join(', ')}.`,
     lastmod: '2026-12-18',
     source: 'src/pages/seo/MilkDeliveryNaviMumbai.jsx',
