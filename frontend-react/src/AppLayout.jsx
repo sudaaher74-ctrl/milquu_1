@@ -90,6 +90,22 @@ export default function AppLayout() {
   const isHome = location.pathname === '/';
 
   const [soldOutMode, setSoldOutMode] = useState(true);
+  const [exploringSite, setExploringSite] = useState(() => {
+    try {
+      return sessionStorage.getItem('milquu_explore_site') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleExploreSite = () => {
+    setExploringSite(true);
+    try {
+      sessionStorage.setItem('milquu_explore_site', '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     if (!isPublicStorefront) return;
@@ -132,11 +148,11 @@ export default function AppLayout() {
     trackPageView(location.pathname + location.search);
   }, [location]);
 
-  if (isPublicStorefront && soldOutMode) {
+  if (isPublicStorefront && soldOutMode && !exploringSite) {
     return (
       <div className="font-sans">
         <ScrollRestoration />
-        <BatchSoldOut />
+        <BatchSoldOut onExploreSite={handleExploreSite} />
       </div>
     );
   }

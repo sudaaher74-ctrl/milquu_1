@@ -54,7 +54,7 @@ const RIGHT_BADGES = [
   { label: 'Mumbai & Navi Mumbai', icon: MapPin }
 ];
 
-const BatchSoldOut = () => {
+const BatchSoldOut = ({ onExploreSite }) => {
   const [phone, setPhone] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('Pure Cow Milk');
   const [cardStartIndex, setCardStartIndex] = useState(0);
@@ -118,7 +118,17 @@ const BatchSoldOut = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="px-3.5 py-1.5 rounded-full bg-white/80 lg:bg-[#F7DF95] text-[#181818] text-xs font-semibold shadow-2xs">
+          {onExploreSite && (
+            <button
+              type="button"
+              onClick={onExploreSite}
+              className="px-4 py-2 rounded-full bg-white text-[#181818] text-xs font-semibold shadow-sm border border-black/5 hover:bg-stone-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Explore Website</span>
+              <ArrowRight size={13} />
+            </button>
+          )}
+          <span className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-white/80 lg:bg-[#F7DF95] text-[#181818] text-xs font-semibold shadow-2xs">
             Waitlist Open
           </span>
           <Link
@@ -213,6 +223,19 @@ const BatchSoldOut = () => {
                 <ArrowRight size={15} />
               </button>
             </form>
+          )}
+
+          {onExploreSite && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onExploreSite}
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#181818] hover:underline cursor-pointer"
+              >
+                <span>Or explore our full website &amp; dairy catalog</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
           )}
 
           {/* Mini Product Preview Cards (Matching Reference) */}
