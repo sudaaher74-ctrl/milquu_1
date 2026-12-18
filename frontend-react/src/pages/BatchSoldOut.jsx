@@ -51,7 +51,7 @@ const LEFT_BADGES = [
 const RIGHT_BADGES = [
   { label: 'Morning Fresh', icon: Sunrise },
   { label: 'Lab Tested', icon: FlaskConical },
-  { label: 'Navi Mumbai', icon: MapPin }
+  { label: 'Mumbai & Navi Mumbai', icon: MapPin }
 ];
 
 const BatchSoldOut = () => {
@@ -136,21 +136,39 @@ const BatchSoldOut = () => {
         {/* Left Column: Hero Copy + Waitlist Form + Mini Cards */}
         <div className="lg:col-span-5 space-y-6">
           <div>
+            <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1.5 rounded-full bg-white/90 border border-black/5 shadow-2xs text-[11px] font-bold text-[#181818]">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span>Navi Mumbai &amp; Mumbai&apos;s Most In-Demand Fresh Milk</span>
+            </div>
             <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-[#181818] leading-[1.04]">
               Batch is
               <br />
               Sold Out
             </h1>
-            <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full bg-[#F1CE6A] text-[#181818] text-xs font-semibold">
-              High Demand &middot; Priority Waitlist
+            <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full bg-[#F1CE6A] text-[#181818] text-xs font-bold">
+              Every Fresh Batch Sells Out in 10–15 Minutes
             </div>
           </div>
 
           <p className="text-sm sm:text-[15px] text-stone-600 leading-relaxed max-w-md">
-            All our farm-fresh milk and dairy products are currently at full capacity. Leave your
-            WhatsApp / mobile number and we will inform you first as soon as the next batch is
-            available.
+            Because we deliver 100% pure, limited farm-direct batches across <strong className="text-[#181818]">Navi Mumbai &amp; Mumbai</strong>, our entire stock sells out within <strong className="text-[#181818]">10 to 15 minutes</strong> of opening. Join our priority waitlist now—we&apos;ll alert you first before the next batch drops.
           </p>
+
+          {/* High-Demand Proof Strip */}
+          <div className="grid grid-cols-3 gap-2.5 max-w-md">
+            <div className="bg-white/85 rounded-2xl px-3.5 py-2.5 border border-black/5 shadow-2xs">
+              <div className="text-base font-black text-[#181818] tabular-nums">10–15m</div>
+              <div className="text-[10px] font-medium text-stone-500 leading-tight mt-0.5">Avg. batch sell-out time</div>
+            </div>
+            <div className="bg-white/85 rounded-2xl px-3.5 py-2.5 border border-black/5 shadow-2xs">
+              <div className="text-base font-black text-[#181818]">#1 Choice</div>
+              <div className="text-[10px] font-medium text-stone-500 leading-tight mt-0.5">Mumbai &amp; Navi Mumbai</div>
+            </div>
+            <div className="bg-white/85 rounded-2xl px-3.5 py-2.5 border border-black/5 shadow-2xs">
+              <div className="text-base font-black text-emerald-700">100%</div>
+              <div className="text-[10px] font-medium text-stone-500 leading-tight mt-0.5">Limited pure farm slots</div>
+            </div>
+          </div>
 
           {/* Waitlist Action Row */}
           {submittedMessage ? (
