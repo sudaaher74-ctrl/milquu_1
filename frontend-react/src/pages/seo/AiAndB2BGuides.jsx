@@ -6,14 +6,14 @@ export const OfficeMilkSupplierNaviMumbai = () => (
     badge="B2B Office Pantry Supply"
     title="Office Tea & Coffee Milk Supplier in Navi Mumbai"
     subtitle="Reliable 6:00 AM doorstep milk delivery for corporate offices, IT parks, coworking spaces, and commercial towers across CBD Belapur, Vashi, Airoli, Kharghar, and Panvel."
-    quickAnswer="MilQuuFresh supplies fresh, unadulterated Cow Milk (₹66/L) and Buffalo Milk (₹90/L) to corporate office pantries in Navi Mumbai before 7:00 AM, with 10, 15, or 30-day consolidated Khata billing and daily litre calendars."
+    quickAnswer="MilQuuFresh supplies fresh, unadulterated Cow Milk (₹66/L) and Buffalo Milk (₹90/L) to corporate office pantries in Navi Mumbai before 7:00 AM with convenient Cash on Delivery (COD) and instant UPI payment on delivery."
     comparisonTable={{
       heading: 'Office Pantry Supply Plans',
-      headers: ['Plan Tier', 'Recommended Office Size', 'Daily Volume', 'Billing Cycle'],
+      headers: ['Plan Tier', 'Recommended Office Size', 'Daily Volume', 'Payment Mode'],
       rows: [
-        ['Startup Pantry', '15–40 employees', '5 – 10 Litres / day', '10 or 15 Days Billing'],
-        ['Corporate Floor', '50–150 employees', '15 – 30 Litres / day', '15 or 30 Days Billing'],
-        ['Enterprise / Tech Park', '200+ employees', '35 – 100+ Litres / day', 'Monthly Consolidated Bill']
+        ['Startup Pantry', '15–40 employees', '5 – 10 Litres / day', 'Cash on Delivery / UPI'],
+        ['Corporate Floor', '50–150 employees', '15 – 30 Litres / day', 'Cash on Delivery / UPI'],
+        ['Enterprise / Tech Park', '200+ employees', '35 – 100+ Litres / day', 'Cash on Delivery / UPI']
       ]
     }}
     sections={[
@@ -21,16 +21,16 @@ export const OfficeMilkSupplierNaviMumbai = () => (
         heading: 'Built for Office Tea, Coffee & Pantry Operations',
         body: 'Office admins and facility managers rely on consistent morning milk delivery before employees arrive. MilQuuFresh dispatches fresh batches at 4:00 AM – 7:00 AM so your pantry never runs dry during morning meetings.',
         bullets: [
-          'Transparent digital Daily Milk Register with date-wise litres & historical rates',
-          'Automated 10-day, 15-day, and 30-day periodic invoices with UPI / Bank / NEFT settlement',
+          'Transparent digital delivery receipts with date-wise litres & rates',
+          'Simple Cash on Delivery (COD) or instant UPI payment upon doorstep delivery',
           'Zero delivery fee across Panvel, Kharghar, CBD Belapur, Nerul, Taloja, and Kamothe'
         ]
       }
     ]}
     faqs={[
       {
-        question: 'Can our office pay on a 15-day or monthly corporate credit cycle?',
-        answer: 'Yes. Registered corporate offices in Navi Mumbai get a dedicated 10-day, 15-day, or 30-day corporate billing cycle with downloadable PDF invoices.'
+        question: 'What payment methods are accepted for corporate office deliveries?',
+        answer: 'We accept Cash on Delivery (COD) and instant UPI / QR payment right at the time of morning delivery.'
       },
       {
         question: 'Why is there a waitlist for new corporate offices?',

@@ -106,7 +106,7 @@ const staticEntries = () => [
       'Bulk farm-fresh cow milk & buffalo milk delivery for corporate offices, IT parks & commercial towers in CBD Belapur, Vashi, Airoli, Kharghar & Nerul. Join our corporate waitlist.',
     h1: 'Corporate Milk Delivery in Navi Mumbai',
     summary:
-      'Morning bulk milk supply and corporate invoice billing for offices across Navi Mumbai and Mumbai.',
+      'Morning bulk milk supply with Cash on Delivery (COD) and UPI for offices across Navi Mumbai and Mumbai.',
     lastmod: '2026-12-18',
     source: 'src/pages/CorporateMilkDelivery.jsx',
     schema: [
@@ -126,9 +126,9 @@ const staticEntries = () => [
     type: 'page',
     title: 'Office Tea & Coffee Milk Supplier in Navi Mumbai | MilQuuFresh',
     description:
-      'Daily 6 AM cow & buffalo milk delivery for corporate offices, IT parks & coworking spaces in CBD Belapur, Vashi, Airoli & Kharghar with 10/15/30-day invoice billing.',
+      'Daily 6 AM cow & buffalo milk delivery for corporate offices, IT parks & coworking spaces in CBD Belapur, Vashi, Airoli & Kharghar with Cash on Delivery and UPI.',
     h1: 'Office Tea & Coffee Milk Supplier in Navi Mumbai',
-    summary: 'B2B office pantry milk delivery across Navi Mumbai with consolidated invoice billing.',
+    summary: 'B2B office pantry milk delivery across Navi Mumbai with Cash on Delivery and UPI.',
     lastmod: '2026-12-18',
     source: 'src/pages/seo/AiAndB2BGuides.jsx',
     schema: [
@@ -139,8 +139,8 @@ const staticEntries = () => [
       ]),
       buildFAQSchema([
         {
-          question: 'Can our office pay on a 15-day or monthly corporate credit cycle?',
-          answer: 'Yes. Registered corporate offices in Navi Mumbai get a dedicated 10-day, 15-day, or 30-day corporate billing cycle with downloadable PDF invoices.',
+          question: 'What payment methods are accepted for corporate office deliveries?',
+          answer: 'We accept Cash on Delivery (COD) and instant UPI / QR payment right at the time of morning delivery.',
         },
       ]),
     ],
