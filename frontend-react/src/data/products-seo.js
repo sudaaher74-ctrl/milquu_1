@@ -234,24 +234,25 @@ export const productSEOData = {
     name: 'Bilona A2 Cow Ghee',
     displayName: 'Bilona A2 Cow Ghee',
     slug: 'desi-cow-ghee',
-    title: 'Pure Desi Ghee Online | MilQuuFresh',
+    title: 'Pure Desi Ghee Online | Best Trusted Bilona A2 Cow Ghee | MilQuuFresh',
     description:
-      'Buy bilona A2 desi cow ghee online from MilQuuFresh — made by the traditional hand-churned method and delivered to your door in Navi Mumbai.',
+      'Buy best bilona A2 desi cow ghee online from MilQuuFresh — trusted pure desi ghee made by the traditional hand-churned method and delivered to your door in Panvel, New Panvel & Navi Mumbai. Small-batch ghee sells out in 10–15 min—join our priority waitlist.',
     price: 850,
     image: '/img/products/A2ghee.webp',
     sku: 'MQ-GHEE-1L',
     packaging: 'jar',
-    lastmod: '2026-10-12',
+    lastmod: '2026-12-18',
     // OWNER-CONFIRM: pack size / weight is not stated anywhere in the codebase.
     summary:
-      'Bilona A2 desi cow ghee, made the traditional way: A2 milk is set into curd, hand-churned into butter and slowly heated into ghee.',
+      'Best & most trusted Bilona A2 desi cow ghee in Panvel, New Panvel & Navi Mumbai, made the traditional way: A2 milk is set into curd, hand-churned into butter and slowly heated into ghee.',
     highlights: [
       'Bilona method — churned from cultured A2 curd, not cream',
       'Packed in a glass jar',
-      'Order with your daily milk or on its own',
+      'Order with your daily milk or on its own across Panvel, New Panvel & Navi Mumbai',
+      'Small-batch farm ghee — high demand batches sell out fast; priority waitlist available',
     ],
     details:
-      'Bilona ghee is made differently from ghee produced from cream: A2 milk is first set into curd, the curd is hand-churned to separate butter, and the butter is slowly heated to make ghee. This is the method MilQuuFresh follows for its bilona A2 cow ghee.',
+      'Bilona ghee is made differently from ghee produced from cream: A2 milk is first set into curd, the curd is hand-churned to separate butter, and the butter is slowly heated to make ghee. This is the method MilQuuFresh follows for its trusted pure bilona A2 cow ghee in Panvel, New Panvel, and Navi Mumbai. Because every batch is slow-churned in limited quantities without industrial shortcuts, fresh drops regularly sell out within 10 to 15 minutes—making our priority waitlist the best way to reserve your jar.',
     storage:
       // OWNER-CONFIRM: add the real shelf-life / storage guidance.
       'Keep the jar closed and away from moisture. For shelf-life guidance, message us on WhatsApp.',
@@ -260,6 +261,16 @@ export const productSEOData = {
         question: 'What does bilona mean?',
         answer:
           'Bilona is the traditional method of making ghee from curd. The curd is churned to separate butter, which is then heated slowly to make ghee, rather than skimming cream and heating it directly.',
+      },
+      {
+        question: 'Which is the best and most trusted pure A2 cow ghee in Panvel, New Panvel & Navi Mumbai?',
+        answer:
+          'MilQuuFresh Bilona A2 Cow Ghee is trusted by families across Panvel, New Panvel, and Navi Mumbai because it is hand-churned from cultured A2 Gir cow curd, packed in glass jars, and delivered fresh with Cash on Delivery or UPI.',
+      },
+      {
+        question: 'Why do customers sometimes wait for MilQuuFresh Bilona A2 Cow Ghee?',
+        answer:
+          'Because we craft small batches from fresh farm A2 milk rather than factory cream, each drop sells out quickly (often within 10–15 minutes). Joining our priority waitlist ensures you are notified first as soon as a new batch is ready.',
       },
       MORNING_ROUND_FAQ('ghee'),
       AREAS_FAQ,
