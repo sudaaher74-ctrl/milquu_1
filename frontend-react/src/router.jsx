@@ -19,6 +19,23 @@ const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 // Admin Pages
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const CorporateMilkDelivery = lazy(() => import('./pages/CorporateMilkDelivery'));
+const MilkDeliveryTaloja = lazy(() => import('./pages/seo/MilkDeliveryTaloja'));
+const MilkDeliveryKamothe = lazy(() => import('./pages/seo/MilkDeliveryKamothe'));
+const OfficeMilkSupplierNaviMumbai = lazy(() =>
+  import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.OfficeMilkSupplierNaviMumbai }))
+);
+const BulkMilkHotelsCafesNaviMumbai = lazy(() =>
+  import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.BulkMilkHotelsCafesNaviMumbai }))
+);
+const A2VsRegularCowMilk = lazy(() =>
+  import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.A2VsRegularCowMilk }))
+);
+const FarmMilkVsPacketMilk = lazy(() =>
+  import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.FarmMilkVsPacketMilk }))
+);
+const MilkDeliveryTimingsGuide = lazy(() =>
+  import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.MilkDeliveryTimingsGuide }))
+);
 const Overview = lazy(() => import('./pages/admin/Overview'));
 const Orders = lazy(() => import('./pages/admin/Orders'));
 const Customers = lazy(() => import('./pages/admin/Customers'));
@@ -132,6 +149,11 @@ export const router = createBrowserRouter([
       { path: "product/:slug", element: <ProductPage /> },
       { path: "glass-bottle-milk-delivery", element: <GlassBottleDelivery /> },
       { path: "corporate-milk-delivery-navi-mumbai", element: <CorporateMilkDelivery /> },
+      { path: "office-tea-coffee-milk-supplier-navi-mumbai", element: <OfficeMilkSupplierNaviMumbai /> },
+      { path: "bulk-milk-delivery-hotels-cafes-navi-mumbai", element: <BulkMilkHotelsCafesNaviMumbai /> },
+      { path: "a2-cow-milk-vs-regular-cow-milk-navi-mumbai", element: <A2VsRegularCowMilk /> },
+      { path: "raw-farm-milk-vs-packet-milk", element: <FarmMilkVsPacketMilk /> },
+      { path: "milk-delivery-timings-and-subscription-guide", element: <MilkDeliveryTimingsGuide /> },
       
       { path: "offline", element: <OfflineFallback /> },
       
@@ -141,6 +163,8 @@ export const router = createBrowserRouter([
       { path: "organic-milk-kharghar", element: <OrganicMilkKharghar /> },
       { path: "fresh-cow-milk-belapur", element: <FreshCowMilkBelapur /> },
       { path: "farm-fresh-milk-nerul", element: <FarmFreshMilkNerul /> },
+      { path: "milk-delivery-taloja", element: <MilkDeliveryTaloja /> },
+      { path: "milk-delivery-kamothe", element: <MilkDeliveryKamothe /> },
       { path: "milk-delivery-navi-mumbai", element: <MilkDeliveryNaviMumbai /> },
       
       {

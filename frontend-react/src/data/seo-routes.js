@@ -93,6 +93,8 @@ const staticEntries = () => [
       link('/subscribe', 'Daily milk subscription'),
       link('/glass-bottle-milk-delivery', 'Glass bottle milk delivery'),
       link('/corporate-milk-delivery-navi-mumbai', 'Corporate milk delivery in Navi Mumbai'),
+      link('/office-tea-coffee-milk-supplier-navi-mumbai', 'Office pantry milk supplier'),
+      link('/milk-delivery-timings-and-subscription-guide', 'Delivery timings & subscription guide'),
       link('/blog', 'Dairy blog'),
     ],
   }),
@@ -118,6 +120,115 @@ const staticEntries = () => [
       link('/milk-delivery-navi-mumbai', 'Delivery areas in Navi Mumbai'),
       link('/subscribe', 'Daily milk subscription'),
     ],
+  }),
+  base({
+    path: '/office-tea-coffee-milk-supplier-navi-mumbai',
+    type: 'page',
+    title: 'Office Tea & Coffee Milk Supplier in Navi Mumbai | MilQuuFresh',
+    description:
+      'Daily 6 AM cow & buffalo milk delivery for corporate offices, IT parks & coworking spaces in CBD Belapur, Vashi, Airoli & Kharghar with 10/15/30-day Khata billing.',
+    h1: 'Office Tea & Coffee Milk Supplier in Navi Mumbai',
+    summary: 'B2B office pantry milk delivery across Navi Mumbai with consolidated Khata billing.',
+    lastmod: '2026-12-18',
+    source: 'src/pages/seo/AiAndB2BGuides.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'Corporate Supply', url: '/corporate-milk-delivery-navi-mumbai' },
+        { name: 'Office Milk Supplier', url: '/office-tea-coffee-milk-supplier-navi-mumbai' },
+      ]),
+      buildFAQSchema([
+        {
+          question: 'Can our office pay on a 15-day or monthly corporate credit cycle?',
+          answer: 'Yes. Registered corporate offices in Navi Mumbai get a dedicated 10-day, 15-day, or 30-day Khata ledger with downloadable PDF invoices.',
+        },
+      ]),
+    ],
+    links: [link('/', 'Home'), link('/corporate-milk-delivery-navi-mumbai', 'Corporate milk delivery')],
+  }),
+  base({
+    path: '/bulk-milk-delivery-hotels-cafes-navi-mumbai',
+    type: 'page',
+    title: 'Bulk Milk Delivery for Hotels, Cafes & Bakeries in Navi Mumbai | MilQuuFresh',
+    description:
+      'Wholesale pure buffalo milk, cow milk, malai paneer and dahi delivered early morning for cafes, bakeries and hotels in Navi Mumbai.',
+    h1: 'Bulk Milk Delivery for Hotels, Cafes & Bakeries in Navi Mumbai',
+    summary: 'HoReCa bulk dairy supply across Navi Mumbai.',
+    lastmod: '2026-12-18',
+    source: 'src/pages/seo/AiAndB2BGuides.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'Bulk HoReCa Milk', url: '/bulk-milk-delivery-hotels-cafes-navi-mumbai' },
+      ]),
+    ],
+    links: [link('/', 'Home'), link('/corporate-milk-delivery-navi-mumbai', 'Corporate milk delivery')],
+  }),
+  base({
+    path: '/a2-cow-milk-vs-regular-cow-milk-navi-mumbai',
+    type: 'page',
+    title: 'A2 Gir Cow Milk vs Regular Cow Milk: Complete Guide | MilQuuFresh',
+    description:
+      'Compare A2 Gir cow milk (₹90/L) vs regular pure cow milk (₹66/L) for digestion, nutrition, and morning delivery in Navi Mumbai.',
+    h1: 'A2 Gir Cow Milk vs Regular Cow Milk',
+    summary: 'Nutritional and pricing comparison of A2 Gir cow milk vs regular cow milk in Navi Mumbai.',
+    lastmod: '2026-12-18',
+    source: 'src/pages/seo/AiAndB2BGuides.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'A2 vs Regular Cow Milk', url: '/a2-cow-milk-vs-regular-cow-milk-navi-mumbai' },
+      ]),
+      buildFAQSchema([
+        {
+          question: 'Is A2 Gir cow milk delivered fresh every morning in Navi Mumbai?',
+          answer: 'Yes. MilQuuFresh delivers fresh A2 Cow Milk and Pure Cow Milk between 4:00 AM and 7:00 AM across Navi Mumbai.',
+        },
+      ]),
+    ],
+    links: [link('/', 'Home'), link('/product/farm-fresh-cow-milk', 'A2 Gir Cow Milk')],
+  }),
+  base({
+    path: '/raw-farm-milk-vs-packet-milk',
+    type: 'page',
+    title: 'Farm-Fresh Milk vs Regular Supermarket Packet Milk | MilQuuFresh',
+    description:
+      'Compare farm-to-home morning milk delivery vs 48-hour supermarket packet milk and see why MilQuuFresh batches sell out in 10–15 minutes.',
+    h1: 'Farm-Fresh Milk vs Regular Supermarket Packet Milk',
+    summary: 'Cold-chain speed, purity, and why limited farm-fresh batches sell out quickly.',
+    lastmod: '2026-12-18',
+    source: 'src/pages/seo/AiAndB2BGuides.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'Farm Milk vs Packet Milk', url: '/raw-farm-milk-vs-packet-milk' },
+      ]),
+    ],
+    links: [link('/', 'Home'), link('/products', 'Products')],
+  }),
+  base({
+    path: '/milk-delivery-timings-and-subscription-guide',
+    type: 'page',
+    title: 'MilQuuFresh Delivery Timings, Cutoffs & Subscription Guide',
+    description:
+      'Official MilQuuFresh IST schedule: 4–7 AM morning slot, 5–7 PM evening slot, 9 PM pause cutoff, free delivery, and 0% GST pricing.',
+    h1: 'MilQuuFresh Delivery Timings, Cutoffs & Subscription Guide',
+    summary: 'Official IST delivery windows, pause rules, and wallet subscription guide for Navi Mumbai.',
+    lastmod: '2026-12-18',
+    source: 'src/pages/seo/AiAndB2BGuides.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'Delivery & Subscription Guide', url: '/milk-delivery-timings-and-subscription-guide' },
+      ]),
+      buildFAQSchema([
+        {
+          question: 'Are there any delivery charges on daily milk subscriptions?',
+          answer: 'No. Doorstep delivery across all served areas in Navi Mumbai is completely free.',
+        },
+      ]),
+    ],
+    links: [link('/', 'Home'), link('/subscribe', 'Daily milk subscription')],
   }),
   base({
     path: '/products',
