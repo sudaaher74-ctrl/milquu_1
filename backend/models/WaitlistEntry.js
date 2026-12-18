@@ -20,6 +20,30 @@ const waitlistEntrySchema = new mongoose.Schema(
       trim: true,
       maxlength: 80
     },
+    leadType: {
+      type: String,
+      enum: ['Home', 'Corporate'],
+      default: 'Home',
+      index: true
+    },
+    companyName: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 120
+    },
+    area: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 80
+    },
+    dailyLitres: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 40
+    },
     status: {
       type: String,
       enum: ['Waiting', 'Notified'],

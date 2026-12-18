@@ -92,7 +92,31 @@ const staticEntries = () => [
       link('/milk-delivery-navi-mumbai', 'Delivery areas in Navi Mumbai'),
       link('/subscribe', 'Daily milk subscription'),
       link('/glass-bottle-milk-delivery', 'Glass bottle milk delivery'),
+      link('/corporate-milk-delivery-navi-mumbai', 'Corporate milk delivery in Navi Mumbai'),
       link('/blog', 'Dairy blog'),
+    ],
+  }),
+  base({
+    path: '/corporate-milk-delivery-navi-mumbai',
+    type: 'page',
+    title: 'Corporate Office Milk Delivery in Navi Mumbai | MilQuuFresh',
+    description:
+      'Bulk farm-fresh cow milk & buffalo milk delivery for corporate offices, IT parks & commercial towers in CBD Belapur, Vashi, Airoli, Kharghar & Nerul. Join our corporate waitlist.',
+    h1: 'Corporate Milk Delivery in Navi Mumbai',
+    summary:
+      'Morning bulk milk supply and corporate Khata billing for offices across Navi Mumbai and Mumbai.',
+    lastmod: '2026-12-18',
+    source: 'src/pages/CorporateMilkDelivery.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'Corporate Milk Delivery', url: '/corporate-milk-delivery-navi-mumbai' },
+      ]),
+    ],
+    links: [
+      link('/', 'Home'),
+      link('/milk-delivery-navi-mumbai', 'Delivery areas in Navi Mumbai'),
+      link('/subscribe', 'Daily milk subscription'),
     ],
   }),
   base({

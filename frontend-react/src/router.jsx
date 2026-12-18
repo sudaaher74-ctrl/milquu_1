@@ -18,6 +18,7 @@ const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 
 // Admin Pages
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const CorporateMilkDelivery = lazy(() => import('./pages/CorporateMilkDelivery'));
 const Overview = lazy(() => import('./pages/admin/Overview'));
 const Orders = lazy(() => import('./pages/admin/Orders'));
 const Customers = lazy(() => import('./pages/admin/Customers'));
@@ -130,6 +131,7 @@ export const router = createBrowserRouter([
       { path: "blog/:slug", element: <BlogPost /> },
       { path: "product/:slug", element: <ProductPage /> },
       { path: "glass-bottle-milk-delivery", element: <GlassBottleDelivery /> },
+      { path: "corporate-milk-delivery-navi-mumbai", element: <CorporateMilkDelivery /> },
       
       { path: "offline", element: <OfflineFallback /> },
       

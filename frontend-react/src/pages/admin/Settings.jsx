@@ -164,8 +164,20 @@ const BusinessTab = ({ canEdit }) => {
                 <tbody className="divide-y divide-black/5">
                   {waitlistEntries.map((entry) => (
                     <tr key={entry._id}>
-                      <td className="py-2.5 font-mono font-semibold text-slate-900">+91 {entry.phone}</td>
-                      <td className="py-2.5 text-stone-600">{entry.productPreference || 'All Products'}</td>
+                      <td className="py-2.5">
+                        <div className="font-mono font-semibold text-slate-900">+91 {entry.phone}</div>
+                        {entry.leadType === 'Corporate' && (
+                          <div className="text-[11px] font-medium text-indigo-700 mt-0.5">
+                            {entry.companyName || 'Corporate Office'} {entry.area ? `· ${entry.area}` : ''}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-stone-600">
+                        <span className={`inline-block mr-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${entry.leadType === 'Corporate' ? 'bg-indigo-50 text-indigo-700' : 'bg-stone-100 text-stone-600'}`}>
+                          {entry.leadType || 'Home'}
+                        </span>
+                        {entry.productPreference || 'All Products'}
+                      </td>
                       <td className="py-2.5 text-stone-500">
                         {new Date(entry.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </td>

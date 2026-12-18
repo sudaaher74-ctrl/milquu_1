@@ -34,16 +34,24 @@ router.post('/join', async (req, res) => {
 
     const name = String(req.body.name || '').trim().slice(0, 100);
     const productPreference = String(req.body.productPreference || 'All Products').trim().slice(0, 80);
+    const leadType = req.body.leadType === 'Corporate' ? 'Corporate' : 'Home';
+    const companyName = String(req.body.companyName || '').trim().slice(0, 120);
+    const area = String(req.body.area || '').trim().slice(0, 80);
+    const dailyLitres = String(req.body.dailyLitres || '').trim().slice(0, 40);
 
     const existing = await WaitlistEntry.findOne({ phone: digits, status: 'Waiting' });
     if (existing) {
       if (name && !existing.name) existing.name = name;
       if (productPreference) existing.productPreference = productPreference;
+      if (leadType === 'Corporate') existing.leadType = 'Corporate';
+      if (companyName) existing.companyName = companyName;
+      if (area) existing.area = area;
+      if (dailyLitres) existing.dailyLitres = dailyLitres;
       await existing.save();
       return res.json({
         alreadyRegistered: true,
-        message: 'You are already on our priority waitlist! We will notify you first as soon as fresh milk is available.',
-        entry: { _id: existing._id, phone: existing.phone, productPreference: existing.productPreference }
+        message: 'You are already on our priority waitlist! We will notify you first as soon as fresh milk slots open.',
+        entry: { _id: existing._id, phone: existing.phone, leadType: existing.leadType, productPreference: existing.productPreference }
       });
     }
 
@@ -51,13 +59,20 @@ router.post('/join', async (req, res) => {
       phone: digits,
       name,
       productPreference,
+      leadType,
+      companyName,
+      area,
+      dailyLitres,
       status: 'Waiting'
     });
 
     res.status(201).json({
       alreadyRegistered: false,
-      message: 'You are on the priority waitlist! We will inform you on WhatsApp or call as soon as fresh milk is available.',
-      entry: { _id: entry._id, phone: entry.phone, productPreference: entry.productPreference }
+      message:
+        leadType === 'Corporate'
+          ? 'Your office is on our priority corporate supply waitlist! Our B2B team will contact you as soon as morning bulk capacity opens.'
+          : 'You are on the priority waitlist! We will inform you on WhatsApp or call as soon as fresh milk is available.',
+      entry: { _id: entry._id, phone: entry.phone, leadType: entry.leadType, productPreference: entry.productPreference }
     });
   } catch (error) {
     res.status(500).json({ message: 'Could not save your waitlist request', error: error.message });
