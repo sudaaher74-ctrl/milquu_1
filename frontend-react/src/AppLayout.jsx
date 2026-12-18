@@ -51,16 +51,7 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      if (isPublicStorefront && soldOutMode) {
-    return (
-      <div className="font-sans">
-        <ScrollRestoration />
-        <BatchSoldOut />
-      </div>
-    );
-  }
-
-  return (
+      return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 flex-col px-4 text-center">
           <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -134,16 +125,7 @@ export default function AppLayout() {
     };
 
     const unsubscribe = eventBus.on('UNAUTHORIZED', handleUnauthorized);
-    if (isPublicStorefront && soldOutMode) {
-    return (
-      <div className="font-sans">
-        <ScrollRestoration />
-        <BatchSoldOut />
-      </div>
-    );
-  }
-
-  return () => unsubscribe();
+    return () => unsubscribe();
   }, [location.pathname, location.search, navigate]);
 
   useEffect(() => {
