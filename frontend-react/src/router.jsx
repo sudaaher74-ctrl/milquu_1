@@ -15,7 +15,6 @@ const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const MyAccount = lazy(() => import('./pages/MyAccount'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
-const FreeSampleCampaign = lazy(() => import('./pages/FreeSampleCampaign'));
 
 // Admin Pages
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -116,7 +115,7 @@ export const router = createBrowserRouter([
       { path: "subscribe", element: <MobileHomeGate to="/app/plan"><Subscription /></MobileHomeGate> },
       { path: "cart", element: <MobileHomeGate to="/app/cart"><Cart /></MobileHomeGate> },
       { path: "refund-policy", element: <MobileHomeGate to="/app/help?tab=refunds"><RefundPolicy /></MobileHomeGate> },
-      { path: "free-sample", element: <FreeSampleCampaign /> },
+      { path: "free-sample", element: <Navigate to="/" replace /> },
       
       { path: "login", element: <MobileHomeGate to="/app/login"><Login /></MobileHomeGate> },
       { path: "register", element: <MobileHomeGate to="/app/join"><Register /></MobileHomeGate> },

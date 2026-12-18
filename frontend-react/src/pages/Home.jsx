@@ -1,6 +1,3 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import Hero from '../components/home/Hero';
 import About from '../components/home/About';
 import Products from '../components/home/Products';
@@ -11,16 +8,6 @@ import MobileHome from '../components/home/MobileHome';
 
 const Home = () => {
   const crawler = isCrawler();
-  const navigate = useNavigate();
-  const { user, loading } = useAuth();
-
-  useEffect(() => {
-    // Redirect signed-in users to campaign page if they haven't claimed or skipped it
-    const hasClaimed = localStorage.getItem('freeSampleClaimed');
-    if (!loading && user && !hasClaimed) {
-      navigate('/free-sample', { replace: true });
-    }
-  }, [navigate, user, loading]);
 
   return (
     <>

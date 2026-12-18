@@ -79,10 +79,10 @@ const Hero = () => {
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
               <button 
-                onClick={() => navigate('/free-sample')}
+                onClick={() => navigate('/subscribe')}
                 className="w-full sm:w-auto px-8 py-4 bg-white/80 hover:bg-white text-milquu-dark border border-gray-200 rounded-full font-sans font-bold transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-1 text-center text-base"
               >
-                Get Free Sample
+                Start Subscription
               </button>
             </div>
           </motion.div>

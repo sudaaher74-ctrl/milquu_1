@@ -46,7 +46,6 @@ export const PRIVATE_PREFIXES = [
   '/account',
   '/cart',
   '/offline',
-  '/free-sample',
 ];
 
 export const isPrivatePath = (p) =>
