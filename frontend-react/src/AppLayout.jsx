@@ -1,12 +1,14 @@
-import React, { useEffect, Suspense } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { Outlet, useLocation, useNavigate, ScrollRestoration } from 'react-router-dom';
 import { eventBus } from './utils/eventBus';
+import api from './utils/api';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import FloatingWhatsApp from './components/layout/FloatingWhatsApp';
 import FloatingCartIsland from './components/layout/FloatingCartIsland';
 import MobileNav from './components/layout/MobileNav';
 import InstallPwaPrompt from './components/layout/InstallPwaPrompt';
+import BatchSoldOut from './pages/BatchSoldOut';
 import { trackPageView } from './utils/analytics';
 
 // Loading Fallback Component
@@ -49,7 +51,16 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      return (
+      if (isPublicStorefront && soldOutMode) {
+    return (
+      <div className="font-sans">
+        <ScrollRestoration />
+        <BatchSoldOut />
+      </div>
+    );
+  }
+
+  return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 flex-col px-4 text-center">
           <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -77,13 +88,35 @@ export default function AppLayout() {
   const isAdmin = location.pathname.startsWith('/admin');
   const isDelivery = location.pathname.startsWith('/delivery');
   const isChatbot = location.pathname.startsWith('/chatbot');
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
   const isCampaign = location.pathname === '/free-sample';
   // The Milquu app carries its own shell, tab bar and design system.
   const isDailyApp = location.pathname === '/app' || location.pathname.startsWith('/app/');
   const hideLayout = isAdmin || isDelivery || isChatbot || isCampaign || isDailyApp;
+  const isPublicStorefront = !isAdmin && !isDelivery && !isChatbot && !isAuthPage && !isDailyApp;
   // MobileHome (rendered by the Home page) carries its own bottom nav, so the
   // global one would otherwise render on top of it at the same position.
   const isHome = location.pathname === '/';
+
+  const [soldOutMode, setSoldOutMode] = useState(true);
+
+  useEffect(() => {
+    if (!isPublicStorefront) return;
+    let active = true;
+    api
+      .get('/api/waitlist/status')
+      .then((res) => {
+        if (active && typeof res.data?.soldOutMode === 'boolean') {
+          setSoldOutMode(res.data.soldOutMode);
+        }
+      })
+      .catch(() => {
+        // Keep BatchSoldOut visible if API is waking up
+      });
+    return () => {
+      active = false;
+    };
+  }, [isPublicStorefront, location.pathname]);
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -101,12 +134,30 @@ export default function AppLayout() {
     };
 
     const unsubscribe = eventBus.on('UNAUTHORIZED', handleUnauthorized);
-    return () => unsubscribe();
+    if (isPublicStorefront && soldOutMode) {
+    return (
+      <div className="font-sans">
+        <ScrollRestoration />
+        <BatchSoldOut />
+      </div>
+    );
+  }
+
+  return () => unsubscribe();
   }, [location.pathname, location.search, navigate]);
 
   useEffect(() => {
     trackPageView(location.pathname + location.search);
   }, [location]);
+
+  if (isPublicStorefront && soldOutMode) {
+    return (
+      <div className="font-sans">
+        <ScrollRestoration />
+        <BatchSoldOut />
+      </div>
+    );
+  }
 
   return (
     <div className="font-sans">

@@ -19,6 +19,7 @@ const businessSettingsSchema = new mongoose.Schema({
   accountNumber: { type: String, default: '', trim: true, maxlength: 30 },
   ifscCode: { type: String, default: '', trim: true, uppercase: true, maxlength: 15 },
   upiId: { type: String, default: '', trim: true, maxlength: 80 },
+  soldOutMode: { type: Boolean, default: true },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, {
   timestamps: true

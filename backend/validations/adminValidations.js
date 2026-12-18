@@ -39,7 +39,8 @@ export const businessSettingsSchema = z.object({
     accountHolderName: optionalText(100),
     accountNumber: optionalText(30),
     ifscCode: optionalText(15),
-    upiId: optionalText(80)
+    upiId: optionalText(80),
+    soldOutMode: z.boolean().optional()
   })
 });
 

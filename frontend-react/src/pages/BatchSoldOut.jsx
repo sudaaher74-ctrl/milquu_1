@@ -1,0 +1,308 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Droplets,
+  Sprout,
+  ShieldCheck,
+  Sunrise,
+  FlaskConical,
+  MapPin,
+  User,
+  ChevronsRight
+} from 'lucide-react';
+import api from '../utils/api';
+import toast from '../utils/toast';
+
+const NEXT_BATCH_PRODUCTS = [
+  {
+    name: 'Pure Cow Milk',
+    size: '1 Litre',
+    price: '₹66',
+    image: '/img/products/cowmilk.webp'
+  },
+  {
+    name: 'A2 Cow Milk',
+    size: '1 Litre',
+    price: '₹90',
+    image: '/img/products/A2milk.webp'
+  },
+  {
+    name: 'Buffalo Milk',
+    size: '1 Litre',
+    price: '₹90',
+    image: '/img/products/buffalomilk.webp'
+  },
+  {
+    name: 'A2 Cow Ghee',
+    size: '500 ml',
+    price: '₹850',
+    image: '/img/products/A2ghee.webp'
+  }
+];
+
+const LEFT_BADGES = [
+  { label: '100% Pure', icon: Droplets },
+  { label: 'Farm Direct', icon: Sprout },
+  { label: 'No Preservatives', icon: ShieldCheck }
+];
+
+const RIGHT_BADGES = [
+  { label: 'Morning Fresh', icon: Sunrise },
+  { label: 'Lab Tested', icon: FlaskConical },
+  { label: 'Navi Mumbai', icon: MapPin }
+];
+
+const BatchSoldOut = () => {
+  const [phone, setPhone] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState('Pure Cow Milk');
+  const [cardStartIndex, setCardStartIndex] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedMessage, setSubmittedMessage] = useState('');
+
+  const visibleProducts = [
+    NEXT_BATCH_PRODUCTS[cardStartIndex % NEXT_BATCH_PRODUCTS.length],
+    NEXT_BATCH_PRODUCTS[(cardStartIndex + 1) % NEXT_BATCH_PRODUCTS.length]
+  ];
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const cleaned = phone.replace(/\D/g, '');
+    if (!/^[6-9]\d{9}$/.test(cleaned)) {
+      toast.error('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await api.post('/api/waitlist/join', {
+        phone: cleaned,
+        productPreference: selectedProduct
+      });
+      setSubmittedMessage(
+        res.data?.message ||
+          'You are on the priority waitlist! We will inform you as soon as fresh milk is available.'
+      );
+      setPhone('');
+      toast.success('Added to priority waitlist!');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not join waitlist. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full relative overflow-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col">
+      {/* Two-tone Split Background (Desktop: 66% cream / 34% butter-gold) */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:block fixed top-0 right-0 bottom-0 w-[34%] bg-[#F1CE6A] pointer-events-none z-0"
+      />
+
+      {/* Minimal Top Header */}
+      <header className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between">
+        <div className="flex items-center gap-12">
+          <div className="text-2xl font-extrabold tracking-tight text-[#181818] flex items-center">
+            MilQuuFresh<span className="text-[#E5B83B] ml-0.5">.</span>
+          </div>
+          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-stone-600">
+            <span>Fresh Dairy</span>
+            <span>Farm Direct</span>
+            <span>Morning Delivery</span>
+            <a href="tel:+918767067884" className="hover:text-[#181818] transition-colors">
+              +91 87670 67884
+            </a>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="px-3.5 py-1.5 rounded-full bg-white/80 lg:bg-[#F7DF95] text-[#181818] text-xs font-semibold shadow-2xs">
+            Waitlist Open
+          </span>
+          <Link
+            to="/login"
+            title="Admin / Member Login"
+            className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-[#181818] hover:scale-105 transition-transform"
+          >
+            <User size={18} />
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Split Content */}
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        {/* Left Column: Hero Copy + Waitlist Form + Mini Cards */}
+        <div className="lg:col-span-5 space-y-6">
+          <div>
+            <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-[#181818] leading-[1.04]">
+              Batch is
+              <br />
+              Sold Out
+            </h1>
+            <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full bg-[#F1CE6A] text-[#181818] text-xs font-semibold">
+              High Demand &middot; Priority Waitlist
+            </div>
+          </div>
+
+          <p className="text-sm sm:text-[15px] text-stone-600 leading-relaxed max-w-md">
+            All our farm-fresh milk and dairy products are currently at full capacity. Leave your
+            WhatsApp / mobile number and we will inform you first as soon as the next batch is
+            available.
+          </p>
+
+          {/* Waitlist Action Row */}
+          {submittedMessage ? (
+            <div className="bg-white rounded-3xl p-5 shadow-md border border-emerald-100 max-w-md space-y-2">
+              <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+                <CheckCircle2 size={18} />
+                <span>You&apos;re on the Priority Waitlist!</span>
+              </div>
+              <p className="text-xs text-stone-600 leading-relaxed">{submittedMessage}</p>
+              <button
+                type="button"
+                onClick={() => setSubmittedMessage('')}
+                className="text-xs font-semibold text-[#181818] underline pt-1 cursor-pointer"
+              >
+                Add another number
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-lg">
+              <div className="flex-1 flex items-center bg-white rounded-full px-4 py-3 shadow-md border border-black/5 focus-within:ring-2 focus-within:ring-[#181818]/15">
+                <span className="text-xs font-bold text-stone-500 pr-2.5 border-r border-stone-200">
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="Enter your mobile number"
+                  aria-label="10-digit mobile number"
+                  required
+                  className="bg-transparent border-none outline-none pl-3 text-sm text-[#181818] placeholder:text-stone-400 w-full font-medium"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-6 py-3.5 rounded-full bg-[#181818] text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition-colors shadow-lg flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
+              >
+                <span>{submitting ? 'Saving...' : 'Notify Me'}</span>
+                <ArrowRight size={15} />
+              </button>
+            </form>
+          )}
+
+          {/* Mini Product Preview Cards (Matching Reference) */}
+          <div className="pt-4">
+            <div className="text-xs font-bold text-[#181818] mb-3">
+              Next Fresh Batch : <span className="font-normal text-stone-500">(tap to select preference)</span>
+            </div>
+            <div className="flex items-center gap-3.5">
+              {visibleProducts.map((p) => {
+                const active = selectedProduct === p.name;
+                return (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => setSelectedProduct(p.name)}
+                    className={`flex-1 min-w-[140px] bg-white rounded-2xl p-3.5 shadow-md text-left flex items-center gap-3 transition-all cursor-pointer border ${
+                      active ? 'border-[#181818] ring-2 ring-[#F1CE6A]' : 'border-black/5 hover:border-black/15'
+                    }`}
+                  >
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      className="w-11 h-14 object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F8E7B2] text-[#7A5C12] mb-1">
+                        {active ? 'Selected' : 'Waitlist'}
+                      </span>
+                      <div className="text-xs font-bold text-[#181818] truncate">{p.name}</div>
+                      <div className="text-[11px] text-stone-400">{p.size}</div>
+                      <div className="text-sm font-extrabold text-[#181818] mt-0.5">{p.price}</div>
+                    </div>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setCardStartIndex((i) => i + 1)}
+                aria-label="More products"
+                className="w-10 h-10 rounded-full bg-white shadow-md border border-black/5 flex items-center justify-center text-[#181818] hover:bg-stone-50 shrink-0 cursor-pointer"
+              >
+                <ChevronsRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Centerpiece Bottle Straddling Split + Floating Badges */}
+        <div className="lg:col-span-7 relative flex flex-col sm:flex-row items-center justify-center gap-6 py-6 lg:py-0">
+          {/* Mobile gold accent strip behind bottle */}
+          <div
+            aria-hidden="true"
+            className="lg:hidden absolute inset-y-4 right-0 w-1/2 rounded-3xl bg-[#F1CE6A] -z-10"
+          />
+
+          {/* Left 3 Floating Badges */}
+          <div className="flex sm:flex-col gap-4 sm:gap-7 z-10 order-2 sm:order-1">
+            {LEFT_BADGES.map(({ label, icon: Icon }) => (
+              <div key={label} className="flex items-center sm:justify-end gap-3">
+                <span className="text-xs font-semibold text-[#181818] hidden sm:inline">{label}</span>
+                <div className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#181818]">
+                  <Icon size={18} strokeWidth={1.8} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Centerpiece Milk Bottle with subtle botanical SVG doodles */}
+          <div className="relative flex items-center justify-center z-10 order-1 sm:order-2 px-4">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 260 360"
+              className="absolute inset-0 w-full h-full pointer-events-none opacity-45"
+              fill="none"
+              stroke="#181818"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            >
+              <path d="M40 95 C25 80, 22 55, 36 42 M36 42 C46 54, 48 75, 40 95" />
+              <path d="M220 110 C236 92, 240 68, 225 54 M225 54 C215 68, 212 88, 220 110" />
+              <path d="M28 190 C14 178, 12 160, 24 148 M24 148 C34 158, 36 176, 28 190" />
+              <path d="M232 225 C245 212, 246 192, 234 182" />
+              <line x1="26" y1="240" x2="26" y2="295" strokeDasharray="4 5" />
+              <line x1="234" y1="250" x2="234" y2="305" strokeDasharray="4 5" />
+            </svg>
+
+            <img
+              src="/img/products/cowmilk.webp"
+              alt="MilQuuFresh Farm Fresh Milk Bottle"
+              className="w-52 sm:w-64 lg:w-72 h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.18)] relative z-10"
+            />
+          </div>
+
+          {/* Right 3 Floating Badges */}
+          <div className="flex sm:flex-col gap-4 sm:gap-7 z-10 order-3">
+            {RIGHT_BADGES.map(({ label, icon: Icon }) => (
+              <div key={label} className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#181818]">
+                  <Icon size={18} strokeWidth={1.8} />
+                </div>
+                <span className="text-xs font-semibold text-[#181818] hidden sm:inline">{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default BatchSoldOut;

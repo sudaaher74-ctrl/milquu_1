@@ -168,11 +168,13 @@ export const getToday = async (req, res) => {
 
 // --- Business settings ---
 
-const SETTINGS_FIELDS = ['businessName', 'tagline', 'supportEmail', 'supportPhone', 'address', 'gstin', 'fssaiLicense'];
+const SETTINGS_FIELDS = ['businessName', 'tagline', 'supportEmail', 'supportPhone', 'address', 'gstin', 'fssaiLicense', 'bankName', 'accountHolderName', 'accountNumber', 'ifscCode', 'upiId', 'soldOutMode'];
 
 const publicSettings = (doc) => {
   const out = {};
-  for (const field of SETTINGS_FIELDS) out[field] = doc[field] ?? '';
+  for (const field of SETTINGS_FIELDS) {
+    out[field] = field === 'soldOutMode' ? doc[field] !== false : (doc[field] ?? '');
+  }
   out.updatedAt = doc.updatedAt;
   return out;
 };

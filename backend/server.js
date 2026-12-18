@@ -25,6 +25,7 @@ import aiRoutes from './routes/aiRoutes.js';
 import freeSampleRoutes from './routes/freeSampleRoutes.js';
 import checkoutRoutes from './routes/checkoutRoutes.js';
 import recycleBinRoutes from './routes/recycleBinRoutes.js';
+import waitlistRoutes from './routes/waitlistRoutes.js';
 import { startScheduler } from './cron/scheduler.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
@@ -139,6 +140,7 @@ app.use('/api/payment', apiLimiter, paymentRoutes);
 app.use('/api/orders', apiLimiter, checkoutRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/free-sample', apiLimiter, freeSampleRoutes);
+app.use('/api/waitlist', apiLimiter, waitlistRoutes);
 
 // Error Handling Middleware
 import * as Sentry from '@sentry/node';

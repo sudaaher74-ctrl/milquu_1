@@ -42,12 +42,47 @@ const BusinessTab = ({ canEdit }) => {
   const [rules, setRules] = useState({});
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
+  const [waitlistEntries, setWaitlistEntries] = useState([]);
+  const [togglingSoldOut, setTogglingSoldOut] = useState(false);
+
+  const loadWaitlist = useCallback(() => {
+    api.get('/api/waitlist/entries')
+      .then(({ data }) => setWaitlistEntries(data.entries || []))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     api.get('/api/admin/settings')
       .then(({ data }) => { setForm(data.business); setRules(data.systemRules || {}); })
       .catch((err) => toast.error(err.response?.data?.message || 'Could not load settings'));
-  }, []);
+    loadWaitlist();
+  }, [loadWaitlist]);
+
+  const toggleSoldOutMode = async () => {
+    if (!canEdit || !form) return;
+    const nextVal = !form.soldOutMode;
+    setTogglingSoldOut(true);
+    try {
+      const { data } = await api.put('/api/admin/settings', { soldOutMode: nextVal });
+      setForm(data.business);
+      setBusinessSettings(data.business);
+      toast.success(nextVal ? 'Batch Sold Out / Waitlist page is now LIVE on website.' : 'Storefront is back OPEN for orders.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not update storefront mode');
+    } finally {
+      setTogglingSoldOut(false);
+    }
+  };
+
+  const markWaitlistNotified = async (id) => {
+    try {
+      await api.put(`/api/waitlist/entries/${id}/notify`);
+      loadWaitlist();
+      toast.success('Marked as notified');
+    } catch {
+      toast.error('Could not update entry');
+    }
+  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -72,6 +107,93 @@ const BusinessTab = ({ canEdit }) => {
 
   return (
     <div className="space-y-6">
+      {/* Batch Sold Out / Priority Waitlist Mode Toggle & Waitlist Numbers */}
+      <div className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-lg font-semibold text-slate-950">Storefront Availability (Batch Sold Out Mode)</h2>
+              <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${form.soldOutMode ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}`}>
+                {form.soldOutMode ? 'Sold Out — Waitlist Active' : 'Storefront Open'}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-stone-500 mt-1">
+              When ON, visitors opening milquufresh.in see the &ldquo;Batch is Sold Out&rdquo; waitlist page to leave their mobile number. Admin, Login, and Delivery routes stay open.
+            </p>
+          </div>
+          {canEdit && (
+            <button
+              type="button"
+              disabled={togglingSoldOut}
+              onClick={toggleSoldOutMode}
+              className={`px-5 py-2.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                form.soldOutMode
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-[#111111] hover:bg-slate-800 text-white'
+              }`}
+            >
+              {togglingSoldOut
+                ? 'Updating...'
+                : form.soldOutMode
+                ? 'Re-open Website Storefront'
+                : 'Turn ON Batch Sold Out Page'}
+            </button>
+          )}
+        </div>
+
+        <div className="pt-4 border-t border-black/5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Priority Waitlist Numbers ({waitlistEntries.length})
+            </h3>
+          </div>
+          {waitlistEntries.length === 0 ? (
+            <p className="text-xs text-stone-400 py-2">No waitlist signups yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-[11px] text-stone-400 border-b border-black/5">
+                    <th className="pb-2 font-medium">Mobile Number</th>
+                    <th className="pb-2 font-medium">Preference</th>
+                    <th className="pb-2 font-medium">Date</th>
+                    <th className="pb-2 font-medium">Status</th>
+                    <th className="pb-2 font-medium text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/5">
+                  {waitlistEntries.map((entry) => (
+                    <tr key={entry._id}>
+                      <td className="py-2.5 font-mono font-semibold text-slate-900">+91 {entry.phone}</td>
+                      <td className="py-2.5 text-stone-600">{entry.productPreference || 'All Products'}</td>
+                      <td className="py-2.5 text-stone-500">
+                        {new Date(entry.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </td>
+                      <td className="py-2.5">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${entry.status === 'Notified' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                          {entry.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 text-right">
+                        {entry.status !== 'Notified' && (
+                          <button
+                            type="button"
+                            onClick={() => markWaitlistNotified(entry._id)}
+                            className="text-[11px] font-semibold text-slate-900 underline cursor-pointer"
+                          >
+                            Mark Notified
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
       <form onSubmit={save} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
           <div>
