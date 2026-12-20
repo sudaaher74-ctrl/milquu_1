@@ -196,7 +196,9 @@ const ProductPage = ({ slug }) => {
             <div className="flex items-center justify-between mb-4 relative z-10">
               <h2 className="text-2xl font-serif font-bold tracking-wide text-milquu-dark">Order Inquiry</h2>
               <div className="text-right">
-                <span className="text-2xl font-bold text-milquu-blue">₹{currentPrice}</span>
+                <span className="text-2xl font-bold text-milquu-blue">
+                  {loadingStock ? '—' : `₹${currentPrice}`}
+                </span>
                 <span className="text-xs text-gray-500 block font-medium">per {unitLabel}</span>
               </div>
             </div>
@@ -220,7 +222,7 @@ const ProductPage = ({ slug }) => {
                   }`}
                 >
                   <span>1 Litre</span>
-                  <span className="text-[11px] font-semibold text-gray-400">₹{basePrice}</span>
+                  <span className="text-[11px] font-semibold text-gray-400">{loadingStock ? '—' : `₹${basePrice}`}</span>
                 </button>
                 <button
                   type="button"
@@ -238,7 +240,7 @@ const ProductPage = ({ slug }) => {
                   }`}
                 >
                   <span>500 ml</span>
-                  <span className="text-[11px] font-semibold text-gray-400">₹{Math.ceil(basePrice / 2)}</span>
+                  <span className="text-[11px] font-semibold text-gray-400">{loadingStock ? '—' : `₹${Math.ceil(basePrice / 2)}`}</span>
                 </button>
               </div>
             )}

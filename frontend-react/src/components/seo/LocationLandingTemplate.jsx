@@ -50,7 +50,7 @@ const LocationLandingTemplate = ({
       <SEOHead path={path} schema={schema} />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-milquu-blue via-blue-800 to-indigo-900 text-white py-24 md:py-32 px-4 relative overflow-hidden">
+      <section className="bg-gradient-to-br from-milquu-blue via-blue-800 to-indigo-900 text-white pt-32 pb-20 md:pt-40 md:pb-28 px-4 relative overflow-hidden">
         <motion.div 
           animate={{ scale: [1, 1.05, 1], rotate: [0, 2, 0] }}
           transition={{ duration: 10, repeat: Infinity, ease: "linear" }}

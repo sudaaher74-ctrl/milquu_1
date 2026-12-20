@@ -9,7 +9,7 @@ const RefundPolicy = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  return (<>{<div className="bg-gray-50 min-h-screen py-12">
+  return (<>{<div className="bg-gray-50 min-h-screen pt-28 pb-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <Link to="/" className="inline-flex items-center text-gray-500 hover:text-milquu-blue transition mb-8 group">
@@ -97,7 +97,7 @@ const RefundPolicy = () => {
               </h2>
               <ul className="list-disc pl-5 space-y-2 text-gray-600">
                 <li>Products that have already been delivered to your doorstep are <strong className="text-gray-800">non-refundable</strong> due to their perishable nature.</li>
-                <li>If you wish to cancel tomorrow's delivery, please pause your subscription or cancel the order before 10:00 PM tonight. Deliveries cancelled after the cut-off time will be charged normally.</li>
+                <li>If you wish to cancel tomorrow's delivery, please pause your subscription or cancel the order before 9:00 PM IST tonight. Deliveries cancelled after the 9:00 PM IST cut-off time will be charged normally.</li>
                 <li>If you receive a damaged or spoiled product, please contact support within 2 hours of delivery with a photo, and we will credit the full amount back to your MilQuu wallet.</li>
               </ul>
             </section>

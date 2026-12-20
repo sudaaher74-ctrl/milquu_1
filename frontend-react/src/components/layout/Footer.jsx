@@ -25,7 +25,10 @@ const Footer = () => {
               <img src="/brand-logo.jpg" alt="MilQuuFresh" className="h-16 w-auto object-contain rounded-full shadow-md" />
             </Link>
             <p className="text-gray-300 font-sans text-sm leading-relaxed max-w-sm">
-              MilQuuFresh delivers farm-fresh, chemical-free A2 Gir Cow Milk, Whole Cow Milk, Buffalo Milk, Desi Ghee, and Fresh Malai Paneer in sterilized glass bottles across Navi Mumbai every morning before 7:00 AM.
+              MilQuuFresh delivers farm-fresh, chemical-free A2 Cow Milk, Pure Cow Milk, Buffalo Milk, Bilona A2 Cow Ghee, and Soft Paneer across Navi Mumbai every morning between 4:00 AM and 7:00 AM.
+            </p>
+            <p className="text-xs font-sans text-milquu-gold/90 font-semibold tracking-wide">
+              FSSAI Reg. No.: 21526024002768
             </p>
             <div className="flex space-x-3">
               <a href="https://instagram.com/milquufresh" target="_blank" rel="noreferrer noopener" aria-label="Instagram" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-milquu-gold transition-colors duration-300 text-white"><InstagramIcon size={17} /></a>
@@ -53,11 +56,11 @@ const Footer = () => {
           <div>
             <h3 className="text-base font-serif font-semibold mb-4 text-white border-b border-white/20 pb-2 inline-block">Fresh Dairy</h3>
             <ul className="space-y-2.5 font-sans text-sm text-gray-300">
-              <li><Link to="/product/farm-fresh-cow-milk" className="hover:text-milquu-gold transition-colors">A2 Gir Cow Milk</Link></li>
-              <li><Link to="/product/cow-milk-pouch" className="hover:text-milquu-gold transition-colors">Farm Fresh Cow Milk</Link></li>
-              <li><Link to="/product/pure-buffalo-milk" className="hover:text-milquu-gold transition-colors">Pure Buffalo Milk</Link></li>
-              <li><Link to="/product/desi-cow-ghee" className="hover:text-milquu-gold transition-colors">Bilona Desi Ghee</Link></li>
-              <li><Link to="/product/fresh-paneer" className="hover:text-milquu-gold transition-colors">Fresh Malai Paneer</Link></li>
+              <li><Link to="/product/farm-fresh-cow-milk" className="hover:text-milquu-gold transition-colors">A2 Cow Milk</Link></li>
+              <li><Link to="/product/cow-milk-pouch" className="hover:text-milquu-gold transition-colors">Cow Milk (Pouch)</Link></li>
+              <li><Link to="/product/pure-buffalo-milk" className="hover:text-milquu-gold transition-colors">Premium Buffalo Milk</Link></li>
+              <li><Link to="/product/desi-cow-ghee" className="hover:text-milquu-gold transition-colors">A2 Cow Ghee</Link></li>
+              <li><Link to="/product/fresh-paneer" className="hover:text-milquu-gold transition-colors">Soft Paneer</Link></li>
               <li><Link to="/products" className="text-milquu-gold hover:underline font-medium">View All Products &rarr;</Link></li>
             </ul>
           </div>
@@ -96,7 +99,7 @@ const Footer = () => {
 
         {/* Copyright */}
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 font-sans">
-          <p>&copy; {new Date().getFullYear()} MilQuuFresh. All rights reserved. Delighting Navi Mumbai with pure farm dairy daily.</p>
+          <p>&copy; {new Date().getFullYear()} MilQuuFresh. All rights reserved. · FSSAI Reg. No. 21526024002768 · Free Morning Delivery (4:00 AM – 7:00 AM)</p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <Link to="/refund-policy" className="hover:text-white transition-colors">Refund & Cancellation Policy</Link>
             <Link to="/contact" className="hover:text-white transition-colors">Contact & Support</Link>

@@ -187,18 +187,15 @@ const servedAreaList = `${servedAreaNames.slice(0, -1).join(', ')} and ${servedA
 export const commonFAQs = [
   {
     question: 'What areas does MilQuuFresh deliver to?',
-    answer: `MilQuuFresh currently delivers in ${servedAreaList}, all in Navi Mumbai.`,
+    answer: 'MilQuuFresh currently delivers in New Panvel, Panvel, Karanjade, Kharghar, CBD Belapur and Nerul, all in Navi Mumbai.',
   },
   {
     question: 'What time is milk delivered?',
-    // TODO(owner): delivery windows are quoted differently across the site
-    // (6–9 AM here, "before 8 AM" on landing pages, "before 7 AM" in the app
-    // manifest). Confirm the real window and make them all match.
-    answer: 'We deliver fresh milk every morning between 6:00 AM and 9:00 AM so you have it ready for your morning tea, coffee, or breakfast.',
+    answer: 'We deliver fresh milk every morning between 4:00 AM and 7:00 AM IST so you have it ready for your morning tea, coffee, or breakfast.',
   },
   {
     question: 'How do I subscribe to daily milk delivery?',
-    answer: 'Visit milquufresh.in/subscribe, choose your milk type and quantity, fill in your delivery address, and we will start delivery from the next morning.',
+    answer: 'Visit milquufresh.in/subscribe, choose your milk type and quantity, fill in your delivery address, and order before 9:00 PM IST to start delivery from the next morning (4:00 AM – 7:00 AM).',
   },
   {
     question: 'Where does MilQuuFresh get its milk?',
@@ -206,7 +203,7 @@ export const commonFAQs = [
   },
   {
     question: 'Can I pause or cancel my subscription?',
-    answer: 'Yes. Log into your MilQuuFresh account and manage your subscription anytime — pause, resume, or cancel.',
+    answer: 'Yes. Log into your MilQuuFresh account and pause, skip, resume, or cancel your subscription anytime before 9:00 PM IST for the next morning delivery.',
   },
   {
     question: 'Do you offer buffalo milk delivery?',

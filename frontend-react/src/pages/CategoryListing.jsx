@@ -77,10 +77,10 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart }) =>
           onClick={handleProductClick}
           className="relative h-[110px] sm:h-[180px] lg:h-[240px] w-full flex justify-center items-center mb-4 sm:mb-6 cursor-pointer"
         >
-          {/* Out of Stock Badge */}
+          {/* Coming Soon Badge */}
           {isOutOfStock && (
-            <div className="absolute top-2 right-2 z-30 bg-red-500/90 backdrop-blur-sm text-white text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full shadow-lg border border-red-400/50">
-              OUT OF STOCK
+            <div className="absolute top-2 right-2 z-30 bg-amber-100 text-amber-800 text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-amber-200">
+              COMING SOON
             </div>
           )}
           
@@ -136,19 +136,25 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart }) =>
           )}
           {!isMilk && <div className="mb-4 sm:mb-6 h-[50px] sm:h-[34px]"></div>}
           
-          {/* Premium CTA Button */}
-          <button 
-            onClick={isOutOfStock ? null : handleAddToCart}
-            disabled={isOutOfStock}
-            className={`w-full flex items-center justify-center space-x-1 sm:space-x-2 font-sans font-bold text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm hover:shadow-md ${
-              isOutOfStock 
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-              : 'bg-milquu-cream text-milquu-blue border border-blue-100 hover:bg-milquu-blue hover:text-white'
-            }`}
-          >
-            <ShoppingCart size={14} className="sm:w-4 sm:h-4" />
-            <span>{isOutOfStock ? 'Sold Out' : 'Add'}</span>
-          </button>
+          {/* Premium CTA Button / Notify on WhatsApp when Coming Soon */}
+          {isOutOfStock ? (
+            <a
+              href={`https://wa.me/918767067884?text=${encodeURIComponent(`Hi MilQuuFresh, please notify me when ${product.name} is back in stock.`)}`}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="w-full flex items-center justify-center space-x-1 sm:space-x-2 font-sans font-bold text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm hover:shadow-md bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+            >
+              <span>Notify Me</span>
+            </a>
+          ) : (
+            <button
+              onClick={handleAddToCart}
+              className="w-full flex items-center justify-center space-x-1 sm:space-x-2 font-sans font-bold text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm hover:shadow-md bg-milquu-cream text-milquu-blue border border-blue-100 hover:bg-milquu-blue hover:text-white"
+            >
+              <ShoppingCart size={14} className="sm:w-4 sm:h-4" />
+              <span>Add</span>
+            </button>
+          )}
         </div>
 
       </div>
@@ -240,7 +246,7 @@ const CategoryListing = () => {
               Fresh Milk & Dairy Products in Navi Mumbai
             </h1>
             <p className="mt-3 text-sm md:text-base text-gray-600 max-w-xl mx-auto">
-              Pure Gir cow milk, buffalo milk, bilona desi ghee, and fresh malai paneer delivered in Navi Mumbai every morning before 7:00 AM.
+              Pure Gir cow milk, buffalo milk, bilona desi ghee, and fresh malai paneer delivered in Navi Mumbai every morning between 4:00 AM and 7:00 AM. Free delivery · Order before 9:00 PM IST.
             </p>
           </motion.div>
         </div>

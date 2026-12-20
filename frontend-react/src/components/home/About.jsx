@@ -74,7 +74,7 @@ const About = () => {
             className="flex flex-col justify-center"
           >
             <p className="text-lg text-gray-600 font-sans leading-relaxed mb-12">
-                To compete with Grofers, we offer unique benefits such as local sourcing, personalized service, and subscription discounts that ensure you receive the best value for your fresh dairy products.
+                Every morning between 4:00 AM and 7:00 AM, MilQuuFresh delivers farm-fresh, chemical-free milk sourced directly from trusted local partners—kept cold from farm to doorstep with flexible subscriptions you can pause or resume anytime before 9:00 PM IST.
              </p>
 
             <div className="grid grid-cols-2 gap-6">

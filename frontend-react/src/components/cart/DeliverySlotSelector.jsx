@@ -2,31 +2,24 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
 /**
- * Calculates the IST time and determines slot availability.
- * Morning slot cutoff: 11:00 PM IST the previous night
- * Evening slot cutoff: 4:00 PM IST the same day
+ * Calculates the IST time and determines morning slot availability.
+ * Morning slot cutoff: 9:00 PM IST the previous night (standardized).
  */
 const getSlotInfo = () => {
-  // Get current IST time using toLocaleString for accurate timezone conversion
   const now = new Date();
   const istString = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
   const istNow = new Date(istString);
 
   const hours = istNow.getHours();
   const minutes = istNow.getMinutes();
-  const currentMinutes = hours * 60 + minutes; // minutes since midnight
+  const currentMinutes = hours * 60 + minutes;
 
-  const MORNING_CUTOFF = 23 * 60; // 11:00 PM = 1380 minutes
-  const EVENING_CUTOFF = 15 * 60; // 3:00 PM = 900 minutes
+  const MORNING_CUTOFF = 21 * 60; // 9:00 PM IST
 
-  // --- Morning Slot ---
-  // Delivery: next day 4-7 AM if ordered before 11 PM tonight
   const morningAvailable = currentMinutes < MORNING_CUTOFF;
-  const tomorrowDate = new Date(istNow);
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const morningDeliveryDate = tomorrowDate;
+  const deliveryDate = new Date(istNow);
+  deliveryDate.setDate(deliveryDate.getDate() + (morningAvailable ? 1 : 2));
 
-  // Countdown to 11 PM
   let morningCountdown = null;
   if (morningAvailable) {
     const cutoffMins = MORNING_CUTOFF - currentMinutes;
@@ -35,43 +28,14 @@ const getSlotInfo = () => {
     morningCountdown = `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m left`;
   }
 
-  // --- Evening Slot ---
-  // Delivery: today 5-7 PM if ordered before 3 PM; else tomorrow 5-7 PM
-  const eveningAvailableToday = currentMinutes < EVENING_CUTOFF;
-  let eveningDeliveryDate;
-  let eveningLabel;
-  if (eveningAvailableToday) {
-    eveningDeliveryDate = new Date(istNow);
-    eveningLabel = 'Today';
-  } else {
-    eveningDeliveryDate = new Date(istNow);
-    eveningDeliveryDate.setDate(eveningDeliveryDate.getDate() + 1);
-    eveningLabel = 'Tomorrow';
-  }
-
-  // Countdown to 3 PM (only if today's slot is open)
-  let eveningCountdown = null;
-  if (eveningAvailableToday) {
-    const cutoffMins = EVENING_CUTOFF - currentMinutes;
-    const h = Math.floor(cutoffMins / 60);
-    const m = cutoffMins % 60;
-    eveningCountdown = `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m left`;
-  }
-
   return {
     morning: {
-      available: morningAvailable,
-      deliveryDate: morningDeliveryDate,
-      dateLabel: 'Tomorrow',
+      available: true,
+      deliveryDate,
+      dateLabel: morningAvailable ? 'Tomorrow' : 'Day After Tomorrow',
       window: '4:00 AM – 7:00 AM',
       countdown: morningCountdown,
-    },
-    evening: {
-      available: true, // always available (today or tomorrow)
-      deliveryDate: eveningDeliveryDate,
-      dateLabel: eveningLabel,
-      window: '5:00 PM – 7:00 PM',
-      countdown: eveningCountdown,
+      cutoffOpen: morningAvailable,
     },
   };
 };
@@ -83,7 +47,6 @@ const formatDate = (date) => {
 const DeliverySlotSelector = ({ value, onChange }) => {
   const [slotInfo, setSlotInfo] = useState(getSlotInfo());
 
-  // Update countdown every minute
   useEffect(() => {
     const interval = setInterval(() => {
       setSlotInfo(getSlotInfo());
@@ -97,24 +60,14 @@ const DeliverySlotSelector = ({ value, onChange }) => {
       icon: '🌅',
       title: 'Morning Delivery',
       time: '4:00 AM – 7:00 AM',
-      cutoffText: 'Order before 11:00 PM tonight',
+      cutoffText: slotInfo.morning.cutoffOpen
+        ? 'Order before 9:00 PM IST tonight'
+        : '9:00 PM cut-off passed — scheduled for next morning round',
       available: slotInfo.morning.available,
       dateLabel: slotInfo.morning.dateLabel,
       deliveryDate: slotInfo.morning.deliveryDate,
       countdown: slotInfo.morning.countdown,
-      unavailableText: 'Window closed. Order before 11 PM tomorrow.',
-    },
-    {
-      id: 'Evening',
-      icon: '🌇',
-      title: 'Evening Delivery',
-      time: '5:00 PM – 7:00 PM',
-      cutoffText: slotInfo.evening.dateLabel === 'Today' ? 'Order before 3:00 PM today' : 'Order placed for tomorrow',
-      available: slotInfo.evening.available,
-      dateLabel: slotInfo.evening.dateLabel,
-      deliveryDate: slotInfo.evening.deliveryDate,
-      countdown: slotInfo.evening.countdown,
-      unavailableText: '',
+      unavailableText: 'Order before 9:00 PM IST for next-morning delivery.',
     },
   ];
 
@@ -129,7 +82,7 @@ const DeliverySlotSelector = ({ value, onChange }) => {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {slots.map((slot) => {
           const isSelected = value === slot.id;
           return (

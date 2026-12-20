@@ -143,7 +143,7 @@ export const productSEOData = {
     title: 'Fresh Cow Milk Delivery | MilQuuFresh',
     description:
       'Fresh cow milk in pouches, delivered every morning across Navi Mumbai. Choose 500 ml or 1 litre and order online or subscribe to daily delivery.',
-    price: 58,
+    price: 66,
     image: '/img/products/cow-milk-pouch.webp',
     sku: 'MQ-COW-POUCH',
     packaging: 'pouch',
@@ -177,7 +177,7 @@ export const productSEOData = {
     title: 'Fresh Buffalo Milk Delivery | MilQuuFresh',
     description:
       'Order thick, full-cream buffalo milk from MilQuuFresh, delivered in glass bottles across Navi Mumbai. Ideal for chai, curd and sweets — subscribe online.',
-    price: 75,
+    price: 90,
     image: '/img/products/buffalomilk.webp',
     sku: 'MQ-BUFF-1L',
     packaging: 'glass',
@@ -212,7 +212,7 @@ export const productSEOData = {
     title: 'Buffalo Milk Pouch Delivery | MilQuuFresh',
     description:
       'Buffalo milk in pouches, delivered every morning across Navi Mumbai. Choose 500 ml or 1 litre and order online.',
-    price: 75,
+    price: 90,
     image: '/img/products/buffalo-milk-pouch.webp',
     sku: 'MQ-BUFF-POUCH',
     packaging: 'pouch',

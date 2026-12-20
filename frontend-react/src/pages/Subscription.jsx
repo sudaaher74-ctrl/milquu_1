@@ -11,9 +11,9 @@ import { trackSubscribe } from '../utils/analytics';
 
 const DEFAULT_PRODUCTS = [
   { id: 'a2', name: 'A2 Cow Milk', basePrice: 90, image: '/img/products/A2milk.webp' },
-  { id: 'buffalo', name: 'Premium Buffalo Milk', basePrice: 75, image: '/img/products/buffalomilk.webp' },
-  { id: 'cow', name: 'Pure Cow Milk', basePrice: 64, image: '/img/products/cowmilk.webp' },
-  { id: 'cow-pouch', name: 'Cow Milk (Pouch)', basePrice: 64, image: '/img/products/cowmilkplasticbag.png' },
+  { id: 'buffalo', name: 'Premium Buffalo Milk', basePrice: 90, image: '/img/products/buffalomilk.webp' },
+  { id: 'cow', name: 'Pure Cow Milk', basePrice: 66, image: '/img/products/cowmilk.webp' },
+  { id: 'cow-pouch', name: 'Cow Milk (Pouch)', basePrice: 66, image: '/img/products/cowmilkplasticbag.png' },
   { id: 'buffalo-pouch', name: 'Buffalo Milk (Pouch)', basePrice: 72, image: '/img/products/buffalomilkplasticbag.png' },
 ];
 
@@ -39,8 +39,9 @@ const Subscription = () => {
   const [serverProducts, setServerProducts] = useState([]);
   const [serviceAreas, setServiceAreas] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadingProducts, setLoadingProducts] = useState(true);
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
-  const [selectedProduct, setSelectedProduct] = useState('a2');
+  const [selectedProduct, setSelectedProduct] = useState('cow-pouch');
   const [selectedUnit, setSelectedUnit] = useState('1 Litre');
   const [quantity, setQuantity] = useState(1);
   const [selectedFreq, setSelectedFreq] = useState('daily');
@@ -150,16 +151,28 @@ const Subscription = () => {
           setStockMap(map);
 
           // Dynamically synchronize basePrice from live database
-          setProducts(prev => prev.map(item => {
+          const updatedProducts = DEFAULT_PRODUCTS.map(item => {
             const serverProd = data.find(p => p.name.trim().toLowerCase() === item.name.trim().toLowerCase());
             if (serverProd && serverProd.price) {
               return { ...item, basePrice: serverProd.planPrice || serverProd.price };
             }
             return item;
-          }));
+          });
+          setProducts(updatedProducts);
+
+          // Automatically default to an in-stock product if current selection is out of stock
+          setSelectedProduct(curr => {
+            const currItem = updatedProducts.find(p => p.id === curr);
+            const currStock = currItem ? map[currItem.name] : 0;
+            if (currStock !== undefined && currStock > 0) return curr;
+            const firstInStock = updatedProducts.find(p => (map[p.name] ?? 0) > 0);
+            return firstInStock ? firstInStock.id : curr;
+          });
         }
       } catch (err) {
         console.error("Error fetching product data", err);
+      } finally {
+        setLoadingProducts(false);
       }
     };
     fetchStockAndPrices();
@@ -253,8 +266,8 @@ const Subscription = () => {
                       }`}
                     >
                       {isOutOfStock && (
-                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-red-500 text-white text-[9px] font-bold px-2 py-1 rounded shadow-lg z-20 whitespace-nowrap -rotate-12">
-                          UNAVAILABLE
+                        <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-bold px-2 py-0.5 rounded-full z-20 whitespace-nowrap">
+                          COMING SOON
                         </div>
                       )}
                       {!isOutOfStock && selectedProduct === product.id && (
@@ -265,8 +278,10 @@ const Subscription = () => {
                       <div className="h-16 sm:h-20 w-full flex items-center justify-center mb-2">
                         <img src={product.image} alt={product.name} className={`h-full object-contain drop-shadow-md transition-transform duration-300 ${!isOutOfStock ? 'group-hover:scale-110' : 'grayscale'}`} />
                       </div>
-                      <span className={`font-sans font-bold text-[10px] sm:text-xs mb-0.5 leading-tight ${isOutOfStock ? 'text-red-600' : 'text-milquu-dark'}`}>{product.name}</span>
-                      <span className="text-[9px] sm:text-xs font-sans font-medium text-gray-500">₹{currentPrice}/{selectedUnit === '500 ml' ? '500ml' : 'L'}</span>
+                      <span className={`font-sans font-bold text-[10px] sm:text-xs mb-0.5 leading-tight ${isOutOfStock ? 'text-gray-500' : 'text-milquu-dark'}`}>{product.name}</span>
+                      <span className="text-[9px] sm:text-xs font-sans font-medium text-gray-500">
+                        {loadingProducts ? '—' : `₹${currentPrice}/${selectedUnit === '500 ml' ? '500ml' : 'L'}`}
+                      </span>
                     </button>
                   );
                 })}
@@ -334,7 +349,7 @@ const Subscription = () => {
               {/* Price & Monthly Summary Preview */}
               {(() => {
                 const selectedProd = products.find(p => p.id === selectedProduct);
-                const unitRate = selectedUnit === '500 ml' ? Math.ceil((selectedProd?.basePrice || 64) / 2) : (selectedProd?.basePrice || 64);
+                const unitRate = selectedUnit === '500 ml' ? Math.ceil((selectedProd?.basePrice || 66) / 2) : (selectedProd?.basePrice || 66);
                 const dailyTotal = unitRate * quantity;
                 const monthlyTotal = dailyTotal * (RHYTHM[selectedFreq]?.perMonth || 30);
                 return (
@@ -343,15 +358,19 @@ const Subscription = () => {
                       <span className="text-[11px] font-bold text-[#856214] uppercase tracking-wider block">
                         Estimated Subscription Plan
                       </span>
-                      <p className="text-sm font-medium text-gray-700 mt-0.5">
-                        ₹{unitRate} × {quantity} {selectedUnit === '500 ml' ? 'pkt' : 'L'} = <strong className="text-milquu-dark font-bold">₹{dailyTotal} / morning</strong>
-                      </p>
+                      {loadingProducts ? (
+                        <p className="text-sm font-medium text-gray-500 mt-0.5">Loading live pricing...</p>
+                      ) : (
+                        <p className="text-sm font-medium text-gray-700 mt-0.5">
+                          ₹{unitRate} × {quantity} {selectedUnit === '500 ml' ? 'pkt' : 'L'} = <strong className="text-milquu-dark font-bold">₹{dailyTotal} / morning</strong>
+                        </p>
+                      )}
                     </div>
                     <div className="sm:text-right">
                       <span className="text-2xl font-bold text-[#856214] font-sans block">
-                        ₹{monthlyTotal.toLocaleString()}
+                        {loadingProducts ? '—' : `₹${monthlyTotal.toLocaleString()}`}
                       </span>
-                      <span className="text-[11px] text-gray-500 font-medium">approx. one month, added to your wallet</span>
+                      <span className="text-[11px] text-gray-500 font-medium">approx. one month · Free delivery · Pause by 9 PM IST</span>
                     </div>
                   </div>
                 );

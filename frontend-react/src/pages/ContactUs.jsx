@@ -52,9 +52,14 @@ const ContactUs = () => {
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-milquu-gold/20 to-transparent opacity-50 rounded-bl-[100px] pointer-events-none"></div>
             
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-milquu-dark mb-3 relative z-10">Contact MilQuuFresh</h1>
-            <p className="text-gray-600 font-sans mb-8 relative z-10">
+            <p className="text-gray-600 font-sans mb-4 relative z-10">
               Questions about milk delivery, subscriptions or our products? Call <a href={`tel:${PHONE_NUMBER}`} onClick={() => trackContact('phone', 'contact_page')} className="font-semibold text-milquu-blue hover:underline">+91 87670 67884</a>, email <a href={`mailto:${CONTACT_EMAIL}`} onClick={() => trackContact('email', 'contact_page')} className="font-semibold text-milquu-blue hover:underline">{CONTACT_EMAIL}</a>, or send your message below and we will continue on WhatsApp.
             </p>
+            <div className="inline-flex flex-wrap items-center gap-3 text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2 mb-8 relative z-10">
+              <span>FSSAI Reg. No.: <strong className="text-milquu-dark">21526024002768</strong></span>
+              <span className="text-gray-300">|</span>
+              <span>Morning Delivery: <strong className="text-milquu-dark">4:00 AM – 7:00 AM IST</strong></span>
+            </div>
 
             <form className="space-y-6" onSubmit={handleSubmit}>
               
@@ -85,7 +90,7 @@ const ContactUs = () => {
                   <input 
                     type="tel" 
                     id="phone" value={f.phone} onChange={set('phone')} 
-                    placeholder="+91 87670 67884"
+                    placeholder="Your 10-digit mobile number"
                     className="w-full bg-gray-50/50 border border-gray-200 rounded-2xl px-6 py-4 outline-none focus:bg-white focus:border-milquu-gold focus:ring-2 focus:ring-milquu-gold/20 transition-all font-sans"
                   />
                 </div>
