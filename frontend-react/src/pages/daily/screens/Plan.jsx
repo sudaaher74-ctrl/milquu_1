@@ -600,7 +600,7 @@ export default function Plan() {
                 gap: 4,
                 cursor: 'pointer',
               }}
-              onClick={() => flash('Deliveries are made every morning or evening directly to your door')}
+              onClick={() => flash('Deliveries are made every morning between 4:00 AM and 7:00 AM directly to your door')}
             >
               <Icon name="help" size={14} color="#856214" strokeWidth={2} />
               <span>How it works?</span>
@@ -631,34 +631,7 @@ export default function Plan() {
                 4:00 AM – 7:00 AM
               </span>
               <span style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
-                Orders close at 11:00 PM (previous day)
-              </span>
-            </div>
-
-            {/* Evening Card */}
-            <div className="mq-delivery-card">
-              <div
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 999,
-                  background: '#fef3c7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: 8,
-                }}
-              >
-                <Icon name="moon" size={19} color="#b45309" strokeWidth={2} />
-              </div>
-              <span style={{ fontSize: 12.5, fontWeight: 700, color: '#1e293b' }}>
-                Evening Delivery
-              </span>
-              <span style={{ fontSize: 14.5, fontWeight: 800, color: '#132819', marginTop: 2 }}>
-                5:00 PM – 7:00 PM
-              </span>
-              <span style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
-                Orders close at 4:00 PM (same day)
+                Orders &amp; pauses close at 9:00 PM IST
               </span>
             </div>
           </div>

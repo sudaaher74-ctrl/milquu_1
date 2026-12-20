@@ -299,15 +299,21 @@ export default function Shop() {
                   {/* Action / Stock state */}
                   {isOutOfStock ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 'auto' }}>
-                      <span className="mq-stock-pill">OUT OF STOCK</span>
+                      <span className="mq-stock-pill" style={{ background: '#fef3c7', color: '#92400e', borderColor: '#fde68a' }}>COMING SOON</span>
                       <button
                         type="button"
-                        disabled
                         className="mq-btn-soldout"
-                        style={{ width: '100%' }}
-                        onClick={(e) => e.stopPropagation()}
+                        style={{ width: '100%', background: '#fffbeb', color: '#92400e', border: '1px solid #fde68a', cursor: 'pointer' }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(
+                            `https://wa.me/918767067884?text=${encodeURIComponent(`Hi MilQuuFresh, please notify me when ${p.name} is back in stock.`)}`,
+                            '_blank',
+                            'noopener,noreferrer'
+                          );
+                        }}
                       >
-                        Sold out
+                        Notify Me
                       </button>
                     </div>
                   ) : (

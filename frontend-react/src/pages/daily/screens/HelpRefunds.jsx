@@ -10,11 +10,11 @@ import { PHONE, EMAIL } from '../../../data/schemas';
 const FAQS = [
   {
     q: 'What time is milk delivered every morning?',
-    a: 'Our delivery team delivers farm-fresh, chilled milk directly to your doorstep between 5:30 AM and 7:30 AM every morning. Your milk is fresh from the previous evening and kept strictly cold.',
+    a: 'Our delivery team delivers farm-fresh, chilled milk directly to your doorstep between 4:00 AM and 7:00 AM IST every morning. Your milk is kept strictly cold from farm to doorstep.',
   },
   {
     q: 'What is the cutoff time to pause, change or add items for tomorrow?',
-    a: 'You can pause, resume, or modify your subscription anytime before 10:00 PM tonight. Any updates saved before 10:00 PM automatically apply to tomorrow morning’s delivery.',
+    a: 'You can pause, resume, or modify your subscription anytime before 9:00 PM IST tonight. Any updates saved before 9:00 PM IST automatically apply to tomorrow morning’s delivery.',
   },
   {
     q: 'How does the pure glass bottle return/exchange work?',
@@ -34,7 +34,7 @@ const FAQS = [
   },
   {
     q: 'Which areas do you deliver to in Navi Mumbai?',
-    a: 'We currently serve New Panvel, Panvel, Khanda Colony, Kamothe, Kharghar, Belapur, Nerul, and nearby sectors. Enter your address in the delivery section to confirm your exact tower/street.',
+    a: 'We currently serve New Panvel, Panvel, Karanjade, Kharghar, CBD Belapur, and Nerul in Navi Mumbai. Enter your address in the delivery section to confirm your exact tower/street.',
   },
 ];
 
@@ -727,7 +727,7 @@ export default function HelpRefunds() {
 
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: '#475569', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <li>
-                  <strong style={{ color: '#1e293b' }}>Free Cancellation before 10:00 PM:</strong> Pause or cancel your scheduled morning delivery before 10:00 PM tonight with 0 penalty or charge.
+                  <strong style={{ color: '#1e293b' }}>Free Cancellation before 9:00 PM IST:</strong> Pause or cancel your scheduled morning delivery before 9:00 PM IST tonight with 0 penalty or charge.
                 </li>
                 <li>
                   <strong style={{ color: '#1e293b' }}>Damaged / Sour Bottle Guarantee:</strong> Because milk is a fresh perishable product, delivered bottles cannot be physically returned. However, if any bottle arrives broken, leaked, or curdled, simply send a photo on WhatsApp. We will immediately issue a full wallet credit or send a replacement.
