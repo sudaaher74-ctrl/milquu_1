@@ -111,6 +111,9 @@ export default function Checkout() {
             <span>{short > 0 ? 'Short by' : 'Covered by your wallet'}</span>
             <span>{short > 0 ? `₹${rupees(short)}` : '✓'}</span>
           </div>
+          <div style={{ fontSize: 11, color: '#64748b', paddingTop: 4, borderTop: '1px dashed #e2e8f0', textAlign: 'center' }}>
+            ₹0 Delivery · No Minimum Order · 0% GST · Pay via Wallet (UPI / Card / NetBanking)
+          </div>
         </div>
 
         {error && (

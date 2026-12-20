@@ -398,6 +398,11 @@ const Cart = () => {
                     </div>
                   </div>
 
+                  <div className="mb-4 bg-blue-50/70 border border-blue-100 rounded-xl px-3.5 py-2.5 text-[11px] text-gray-700 flex flex-wrap items-center justify-between gap-2">
+                    <span><strong className="text-milquu-dark">₹0 Delivery · No Minimum Order</strong> · 0% GST</span>
+                    <span className="text-milquu-blue font-semibold">UPI · Card · NetBanking · COD</span>
+                  </div>
+
                   <button 
                     onClick={() => {
                       trackBeginCheckout(cartItems);

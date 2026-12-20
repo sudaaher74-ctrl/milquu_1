@@ -93,7 +93,7 @@ const Footer = () => {
           </div>
           <div className="flex items-center space-x-3">
             <Mail size={18} className="text-milquu-gold flex-shrink-0" />
-            <a href="mailto:milquufresh@gmail.com" className="hover:text-milquu-gold transition-colors">milquufresh@gmail.com</a>
+            <a href="mailto:support@milquufresh.in" className="hover:text-milquu-gold transition-colors">support@milquufresh.in</a>
           </div>
         </div>
 

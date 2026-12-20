@@ -14,7 +14,7 @@ export const BASE_URL = 'https://milquufresh.in';
 export const BRAND_NAME = 'MilQuuFresh';
 export const PHONE = '+918767067884';
 export const WHATSAPP = '918767067884';
-export const EMAIL = 'milquufresh@gmail.com';
+export const EMAIL = 'support@milquufresh.in';
 export const LOGO_URL = `${BASE_URL}/brand-logo.jpg`;
 // TODO(owner): replace with a dedicated 1200x630 social-share image when one is
 // designed (see docs/seo/SEO_IMPLEMENTATION_REPORT.md). Until then the brand
