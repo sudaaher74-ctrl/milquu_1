@@ -378,7 +378,15 @@ const AdminProducts = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
-                  <input required type="text" name="unit" value={formData.unit} onChange={handleInputChange} className="w-full border rounded-lg p-2" />
+                  <input required type="text" name="unit" list="unit-presets" placeholder="e.g. 1 Litre, 500 ml, 250 g, 500 g, 1 kg" value={formData.unit} onChange={handleInputChange} className="w-full border rounded-lg p-2" />
+                  <datalist id="unit-presets">
+                    <option value="1 Litre" />
+                    <option value="500 ml" />
+                    <option value="250 ml" />
+                    <option value="250 g" />
+                    <option value="500 g" />
+                    <option value="1 kg" />
+                  </datalist>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
