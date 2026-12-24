@@ -63,6 +63,7 @@ const Footer = () => {
               <li><Link to="/product/cow-milk-pouch" className="hover:text-milquu-gold transition-colors">Cow Milk (Pouch)</Link></li>
               <li><Link to="/product/pure-buffalo-milk" className="hover:text-milquu-gold transition-colors">Premium Buffalo Milk</Link></li>
               <li><Link to="/product/desi-cow-ghee" className="hover:text-milquu-gold transition-colors">A2 Cow Ghee</Link></li>
+              <li><Link to="/buffalo-ghee" className="hover:text-milquu-gold transition-colors">Buffalo Ghee Guide</Link></li>
               <li><Link to="/product/fresh-paneer" className="hover:text-milquu-gold transition-colors">Soft Paneer</Link></li>
               <li><Link to="/products" className="text-milquu-gold hover:underline font-medium">View All Products &rarr;</Link></li>
             </ul>

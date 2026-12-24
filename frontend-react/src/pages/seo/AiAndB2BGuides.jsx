@@ -128,15 +128,14 @@ export const MilkDeliveryTimingsGuide = () => (
     path="/milk-delivery-timings-and-subscription-guide"
     badge="Delivery & Subscription Rules"
     title="MilQuuFresh Delivery Timings, Cutoffs & Subscription Guide"
-    subtitle="Everything you need to know about morning & evening delivery slots, 9 PM pause cutoffs, wallet billing, and GST-exempt dairy pricing."
-    quickAnswer="Morning milk deliveries arrive between 4:00 AM and 7:00 AM IST (order before 11:00 PM). Evening deliveries arrive between 5:00 PM and 7:00 PM IST (order before 3:00 PM). Subscription pauses or quantity changes close at 9:00 PM IST the evening prior. All fresh milk & dairy is 0% GST and delivery is free."
+    subtitle="Everything you need to know about morning delivery slots, 9 PM IST cut-offs, wallet billing, and GST-exempt dairy pricing."
+    quickAnswer="Morning milk deliveries arrive between 4:00 AM and 7:00 AM IST. Orders, subscription pauses, skips, and cancellations close at 9:00 PM IST the evening prior. All fresh milk & dairy is 0% GST and delivery is free."
     comparisonTable={{
       heading: 'Official MilQuuFresh Schedule & Rules (IST)',
       headers: ['Rule / Slot', 'Timing / Cutoff', 'Details'],
       rows: [
-        ['Morning Delivery Slot', '4:00 AM – 7:00 AM', 'Order by 11:00 PM previous night'],
-        ['Evening Delivery Slot', '5:00 PM – 7:00 PM', 'Order by 3:00 PM same day'],
-        ['Subscription Pause / Edit', '9:00 PM Cutoff', 'Applies to next morning delivery'],
+        ['Morning Delivery Slot', '4:00 AM – 7:00 AM', 'Order by 9:00 PM IST previous night'],
+        ['Subscription Pause / Edit', '9:00 PM IST Cutoff', 'Applies to next morning delivery'],
         ['Delivery Fee & GST', '₹0 Delivery · 0% GST', 'Fresh milk & dairy prices are final']
       ]
     }}
@@ -148,6 +147,36 @@ export const MilkDeliveryTimingsGuide = () => (
       {
         question: 'What happens if my wallet balance is low?',
         answer: 'If your wallet balance cannot cover tomorrow’s delivery at the 9:30 PM nightly run, your plan pauses automatically and resumes after you top up.'
+      }
+    ]}
+  />
+);
+
+export const BuffaloGheeGuide = () => (
+  <SeoGuideTemplate
+    path="/buffalo-ghee"
+    badge="Traditional Dairy Guide"
+    title="Pure Buffalo Ghee vs Bilona A2 Cow Ghee in Navi Mumbai"
+    subtitle="Understand traditional buffalo ghee vs Vedic Bilona A2 Gir Cow Ghee, nutrition, cooking uses, and how to reserve small-batch ghee in Navi Mumbai."
+    quickAnswer="MilQuuFresh crafts small-batch Bilona A2 Cow Ghee (₹850 / 500g) from cultured Gir cow curd and delivers fresh dairy across Panvel, New Panvel, Kharghar, CBD Belapur, Nerul & Karanjade. Looking for pure Buffalo Ghee? Join our WhatsApp waitlist for upcoming buffalo ghee batches."
+    comparisonTable={{
+      heading: 'Buffalo Ghee vs Bilona A2 Cow Ghee',
+      headers: ['Feature', 'Pure Buffalo Ghee', 'Bilona A2 Cow Ghee'],
+      rows: [
+        ['Color & Texture', 'Rich white-cream, dense danedaar', 'Golden yellow, light & aromatic'],
+        ['Traditional Use', 'Sweets, parathas, high-calorie diets', 'Daily tadka, rotis, kids & elders'],
+        ['Milk Source', 'Full-cream buffalo milk (6.5% fat)', 'Indigenous Gir A2 cow milk'],
+        ['Availability', 'On-demand / Priority Waitlist', 'Small-batch (₹850 / 500g, waitlist)']
+      ]
+    }}
+    faqs={[
+      {
+        question: 'Does MilQuuFresh offer pure Buffalo Ghee in Navi Mumbai?',
+        answer: 'Our primary ghee offering is small-batch Bilona A2 Cow Ghee (₹850 / 500g). For pure Buffalo Ghee enquiries or bulk orders in Navi Mumbai, message us on WhatsApp (+91 87670 67884) to join the batch waitlist.'
+      },
+      {
+        question: 'Which areas in Navi Mumbai do you deliver ghee to?',
+        answer: 'We deliver across New Panvel, Panvel, Karanjade, Kharghar, CBD Belapur, and Nerul between 4:00 AM and 7:00 AM IST with ₹0 delivery fee.'
       }
     ]}
   />

@@ -36,6 +36,9 @@ const FarmMilkVsPacketMilk = lazy(() =>
 const MilkDeliveryTimingsGuide = lazy(() =>
   import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.MilkDeliveryTimingsGuide }))
 );
+const BuffaloGheeGuide = lazy(() =>
+  import('./pages/seo/AiAndB2BGuides').then((m) => ({ default: m.BuffaloGheeGuide }))
+);
 const Overview = lazy(() => import('./pages/admin/Overview'));
 const Orders = lazy(() => import('./pages/admin/Orders'));
 const Customers = lazy(() => import('./pages/admin/Customers'));
@@ -154,6 +157,7 @@ export const router = createBrowserRouter([
       { path: "a2-cow-milk-vs-regular-cow-milk-navi-mumbai", element: <A2VsRegularCowMilk /> },
       { path: "raw-farm-milk-vs-packet-milk", element: <FarmMilkVsPacketMilk /> },
       { path: "milk-delivery-timings-and-subscription-guide", element: <MilkDeliveryTimingsGuide /> },
+      { path: "buffalo-ghee", element: <BuffaloGheeGuide /> },
       
       { path: "offline", element: <OfflineFallback /> },
       

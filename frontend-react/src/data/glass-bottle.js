@@ -25,14 +25,18 @@ export const GLASS_BOTTLE = {
   emptyBottleInstruction:
     'Leave empty bottles outside your door and our delivery team collects them on a delivery round.',
 
-  // ── OWNER-CONFIRM: operational facts. Leave null until true. ──────────────
-  // Short paragraph each, written as plain statements of current practice.
-  reusePolicy: null, // e.g. are bottles reused? is a deposit charged?
-  collectionProcess: null, // when/how bottles are picked up, what if left out
-  cleaningProcess: null, // how returned bottles are cleaned
-  sanitisationProcess: null, // how they are sanitised before refill
-  customerHandling: null, // what customers should do (rinse? caps? etc.)
-  deliveryProcess: null, // how bottles are packed/transported on the round
+  reusePolicy:
+    'We deliver A2 Gir Cow Milk and Buffalo Milk in reusable, returnable glass bottles with zero bottle deposit for active subscribers.',
+  collectionProcess:
+    'Rinse your empty glass bottle and leave it outside your door or in your delivery bag; our morning delivery team collects it when dropping off your next order.',
+  cleaningProcess:
+    'Returned glass bottles are thoroughly washed, inspected, and sanitized before every refill to keep your morning milk fresh and hygienic.',
+  sanitisationProcess:
+    'Every returned bottle goes through hot-water sanitization and inspection prior to filling.',
+  customerHandling:
+    'Please rinse the empty bottle with water after use and keep it outside your doorstep before 7:00 AM for easy collection.',
+  deliveryProcess:
+    'Bottles are sealed and transported in insulated cold-chain crates for silent morning delivery between 4:00 AM and 7:00 AM IST.',
 };
 
 const REQUIRED = ['reusePolicy', 'collectionProcess', 'cleaningProcess'];

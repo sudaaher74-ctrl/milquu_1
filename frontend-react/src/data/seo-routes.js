@@ -211,10 +211,10 @@ const staticEntries = () => [
     type: 'page',
     title: 'MilQuuFresh Delivery Timings, Cutoffs & Subscription Guide',
     description:
-      'Official MilQuuFresh IST schedule: 4–7 AM morning slot, 5–7 PM evening slot, 9 PM pause cutoff, free delivery, and 0% GST pricing.',
+      'Official MilQuuFresh IST schedule: 4:00 AM – 7:00 AM morning delivery, 9:00 PM IST cut-off, free delivery, and 0% GST pricing.',
     h1: 'MilQuuFresh Delivery Timings, Cutoffs & Subscription Guide',
-    summary: 'Official IST delivery windows, pause rules, and wallet subscription guide for Navi Mumbai.',
-    lastmod: '2026-12-18',
+    summary: 'Official IST delivery window, 9 PM pause rules, and wallet subscription guide for Navi Mumbai.',
+    lastmod: '2026-12-24',
     source: 'src/pages/seo/AiAndB2BGuides.jsx',
     schema: [
       buildBreadcrumbSchema([
@@ -229,6 +229,24 @@ const staticEntries = () => [
       ]),
     ],
     links: [link('/', 'Home'), link('/subscribe', 'Daily milk subscription')],
+  }),
+  base({
+    path: '/buffalo-ghee',
+    type: 'page',
+    title: 'Pure Buffalo Ghee vs Bilona A2 Cow Ghee | MilQuuFresh',
+    description:
+      'Compare pure Buffalo Ghee vs Bilona A2 Gir Cow Ghee (₹850/500g) in Navi Mumbai. Learn nutrition, texture, and join our waitlist.',
+    h1: 'Pure Buffalo Ghee vs Bilona A2 Cow Ghee in Navi Mumbai',
+    summary: 'Guide to pure buffalo ghee vs Bilona A2 Gir cow ghee delivered across Navi Mumbai.',
+    lastmod: '2026-12-24',
+    source: 'src/pages/seo/AiAndB2BGuides.jsx',
+    schema: [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: '/' },
+        { name: 'Buffalo Ghee', url: '/buffalo-ghee' },
+      ]),
+    ],
+    links: [link('/', 'Home'), link('/product/desi-cow-ghee', 'Bilona A2 Cow Ghee'), link('/products', 'All products')],
   }),
   base({
     path: '/products',
