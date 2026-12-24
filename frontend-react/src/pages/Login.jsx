@@ -164,7 +164,7 @@ const Login = () => {
           </div>
         </div>
       </div>
-    </div>}<Helmet><title>{"Sign In | MilQuu Fresh"}</title></Helmet></>);
+    </div>}</>);
 };
 
 export default Login;

@@ -591,7 +591,7 @@ const Subscription = () => {
         </motion.div>
 
       </div>
-    </div>}<Helmet><title>{"Milk Subscriptions | MilQuu Fresh"}</title></Helmet></>);
+    </div>}</>);
 };
 
 export default Subscription;

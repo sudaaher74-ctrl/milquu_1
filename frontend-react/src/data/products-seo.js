@@ -234,9 +234,9 @@ export const productSEOData = {
     name: 'Bilona A2 Cow Ghee',
     displayName: 'Bilona A2 Cow Ghee',
     slug: 'desi-cow-ghee',
-    title: 'Pure Desi Ghee Online | Best Trusted Bilona A2 Cow Ghee | MilQuuFresh',
+    title: 'Pure Desi Ghee Online | Best Bilona A2 Cow Ghee | MilQuuFresh',
     description:
-      'Buy best bilona A2 desi cow ghee online from MilQuuFresh — trusted pure desi ghee made by the traditional hand-churned method and delivered to your door in Panvel, New Panvel & Navi Mumbai. Small-batch ghee sells out in 10–15 min—join our priority waitlist.',
+      'Buy best bilona A2 desi cow ghee online in Panvel, New Panvel & Navi Mumbai. Hand-churned from A2 curd; small batches sell out in 10–15 min.',
     price: 850,
     image: '/img/products/A2ghee.webp',
     sku: 'MQ-GHEE-1L',

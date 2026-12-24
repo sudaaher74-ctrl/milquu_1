@@ -49,6 +49,9 @@ const Footer = () => {
               <li><Link to="/glass-bottle-milk-delivery" className="hover:text-milquu-gold transition-colors">Glass Bottle Delivery</Link></li>
               <li><Link to="/blog" className="hover:text-milquu-gold transition-colors">Dairy & Health Blog</Link></li>
               <li><Link to="/subscribe" className="hover:text-milquu-gold transition-colors">Milk Subscriptions</Link></li>
+              <li><Link to="/a2-cow-milk-vs-regular-cow-milk-navi-mumbai" className="hover:text-milquu-gold transition-colors">A2 vs Regular Cow Milk</Link></li>
+              <li><Link to="/raw-farm-milk-vs-packet-milk" className="hover:text-milquu-gold transition-colors">Farm Milk vs Packet Milk</Link></li>
+              <li><Link to="/bulk-milk-delivery-hotels-cafes-navi-mumbai" className="hover:text-milquu-gold transition-colors">Bulk HoReCa Supply</Link></li>
             </ul>
           </div>
 

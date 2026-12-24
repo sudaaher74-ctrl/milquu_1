@@ -62,10 +62,11 @@ const ProductPage = ({ slug }) => {
   const schema = useMemo(() => {
     if (!product) return [];
     const visiblePrice = currentPrice || basePrice || product.price;
+    const availability = dbProduct ? (isOutOfStock ? 'OutOfStock' : 'InStock') : 'InStock';
     return [
       ...product.buildSchema(
         visiblePrice
-          ? { price: visiblePrice, availability: isOutOfStock ? 'OutOfStock' : 'InStock' }
+          ? { price: visiblePrice, availability }
           : undefined
       ),
       buildBreadcrumbSchema([
@@ -74,7 +75,7 @@ const ProductPage = ({ slug }) => {
         { name: product.displayName, url: `/product/${slug}` }
       ])
     ];
-  }, [product, slug, currentPrice, basePrice, isOutOfStock]);
+  }, [product, slug, currentPrice, basePrice, dbProduct, isOutOfStock]);
 
   if (!product) {
     return <Navigate to="/products" replace />;

@@ -1,15 +1,15 @@
-import { Helmet } from 'react-helmet-async';
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ShieldCheck, Clock, CreditCard, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import SEOHead from '../components/seo/SEOHead';
 
 const RefundPolicy = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  return (<>{<div className="bg-gray-50 min-h-screen pt-28 pb-12">
+  return (<><SEOHead path="/refund-policy" />{<div className="bg-gray-50 min-h-screen pt-28 pb-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <Link to="/" className="inline-flex items-center text-gray-500 hover:text-milquu-blue transition mb-8 group">
@@ -116,7 +116,7 @@ const RefundPolicy = () => {
           </div>
         </motion.div>
       </div>
-    </div>}<Helmet><title>{"Refund and Cancellation Policy | MilQuuFresh Dairy"}</title></Helmet></>);
+    </div>}</>);
 };
 
 export default RefundPolicy;

@@ -112,6 +112,16 @@ const TrustShowcase = () => {
             Order Fresh Dairy &rarr;
           </Link>
         </div>
+
+        {/* Helpful Guides & Comparisons */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-500 font-sans">
+          <span className="font-semibold text-gray-700">Guides:</span>
+          <Link to="/blog/benefits-of-farm-fresh-milk" className="hover:text-milquu-blue underline-offset-2 hover:underline">Benefits of Farm-Fresh Milk</Link>
+          <Link to="/blog/cow-vs-buffalo-milk" className="hover:text-milquu-blue underline-offset-2 hover:underline">Cow Milk vs Buffalo Milk</Link>
+          <Link to="/blog/why-fresh-dairy-matters" className="hover:text-milquu-blue underline-offset-2 hover:underline">Why Fresh Dairy Matters</Link>
+          <Link to="/a2-cow-milk-vs-regular-cow-milk-navi-mumbai" className="hover:text-milquu-blue underline-offset-2 hover:underline">A2 vs Regular Cow Milk</Link>
+          <Link to="/raw-farm-milk-vs-packet-milk" className="hover:text-milquu-blue underline-offset-2 hover:underline">Farm Milk vs Packet Milk</Link>
+        </div>
       </div>
     </section>
   );

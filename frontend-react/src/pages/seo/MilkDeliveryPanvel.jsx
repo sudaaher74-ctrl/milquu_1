@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -89,9 +88,6 @@ const MilkDeliveryPanvel = () => {
           </>
         }
       />
-      <Helmet>
-        <title>{"Fresh Milk Delivery in Panvel | Best Trusted Cow Milk | MilQuuFresh"}</title>
-      </Helmet>
     </>
   );
 };

@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -13,23 +12,32 @@ const FarmFreshMilkNerul = () => {
       customFAQs={[
         {
           question: 'Do you deliver to both East and West Nerul?',
-          answer: 'Yes, our delivery fleet covers both Nerul East and Nerul West, ensuring all residents have access to fresh morning milk.'
+          answer: 'Yes, our delivery fleet covers both Nerul East and Nerul West between 4:00 AM and 7:00 AM IST, ensuring all residents receive fresh morning milk with ₹0 delivery fee.'
+        },
+        {
+          question: 'Can I pause my Buffalo Milk subscription when I am away from Nerul?',
+          answer: 'Yes! Log in to your MilQuuFresh account and pause or skip your Buffalo Milk (₹90/L) or Cow Milk (₹66/L) subscription anytime before 9:00 PM IST for next-morning deliveries, with zero cancellation charges.'
         }
       ]}
       mainContent={
         <>
-          <h2>Fresh Milk Delivery in Nerul</h2>
+          <h2>Fresh Milk Delivery in Nerul — Morning Schedule &amp; Pricing</h2>
           <p>
-            MilQuu Fresh provides <strong>fresh milk delivery in Nerul</strong>, sourced through trusted milk-processing partners and delivered to your door.
+            MilQuuFresh provides <strong>fresh milk delivery in Nerul</strong> between <strong>4:00 AM and 7:00 AM IST</strong>, sourced through trusted partners and delivered to your door with free delivery and 0% GST.
           </p>
+          <ul>
+            <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>
+            <li><strong>A2 Gir Cow Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
+            <li><strong>Premium Buffalo Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
+          </ul>
 
           <h3>Hassle-Free Daily Milk Subscription</h3>
           <p>
-            Managing your daily milk requirements has never been easier. With our user-friendly app and website, you can set up a <strong>fresh milk delivery in Nerul</strong> in just a few clicks — A2 Cow Milk or Buffalo Milk, on a daily subscription. Modify your requirements or pause deliveries when you travel out of town.
+            Managing your daily milk requirements has never been easier. Set up a <strong>fresh milk delivery in Nerul</strong> in just a few clicks, and pause or modify your subscription anytime before 9:00 PM IST when you travel out of town.
           </p>
         </>
       }
-    />}<Helmet><title>{"Farm Fresh Milk Delivery in Nerul, Navi Mumbai | MilQuu"}</title></Helmet></>);
+    />}</>);
 };
 
 export default FarmFreshMilkNerul;

@@ -101,9 +101,9 @@ const staticEntries = () => [
   base({
     path: '/corporate-milk-delivery-navi-mumbai',
     type: 'page',
-    title: 'Corporate Office Milk Delivery in Navi Mumbai | MilQuuFresh',
+    title: 'Corporate Milk Delivery in Navi Mumbai | MilQuuFresh',
     description:
-      'Bulk farm-fresh cow milk & buffalo milk delivery for corporate offices, IT parks & commercial towers in CBD Belapur, Vashi, Airoli, Kharghar & Nerul. Join our corporate waitlist.',
+      'Bulk farm-fresh cow & buffalo milk for corporate offices & IT parks in CBD Belapur, Vashi, Airoli, Kharghar & Nerul. Join our waitlist.',
     h1: 'Corporate Milk Delivery in Navi Mumbai',
     summary:
       'Morning bulk milk supply with Cash on Delivery (COD) and UPI for offices across Navi Mumbai and Mumbai.',
@@ -149,7 +149,7 @@ const staticEntries = () => [
   base({
     path: '/bulk-milk-delivery-hotels-cafes-navi-mumbai',
     type: 'page',
-    title: 'Bulk Milk Delivery for Hotels, Cafes & Bakeries in Navi Mumbai | MilQuuFresh',
+    title: 'Bulk Milk Delivery for Hotels & Cafes Navi Mumbai | MilQuuFresh',
     description:
       'Wholesale pure buffalo milk, cow milk, malai paneer and dahi delivered early morning for cafes, bakeries and hotels in Navi Mumbai.',
     h1: 'Bulk Milk Delivery for Hotels, Cafes & Bakeries in Navi Mumbai',
@@ -335,9 +335,9 @@ const staticEntries = () => [
   base({
     path: '/milk-delivery-navi-mumbai',
     type: 'areas-hub',
-    title: "Fresh Cow Milk & A2 Ghee Delivery in Navi Mumbai | Most Trusted Dairy | MilQuuFresh",
+    title: 'Fresh Cow Milk & A2 Ghee in Navi Mumbai | MilQuuFresh',
     description:
-      'Get trusted fresh cow milk, best cow milk, A2 Gir cow milk, buffalo milk, and bilona ghee delivered to your doorstep in Panvel, New Panvel, Kharghar, Nerul, CBD Belapur & Navi Mumbai. Check delivery availability and order online today—batches sell out in 10–15 min, join our priority waitlist.',
+      'Trusted fresh cow milk, A2 Gir milk, buffalo milk & bilona ghee in Panvel, New Panvel, Kharghar & Navi Mumbai. Batches sell out in 10–15 min.',
     h1: "Navi Mumbai's Most Trusted Fresh Milk Delivery & Best Cow Milk",
     summary: `MilQuuFresh currently delivers in ${SERVED_AREAS.map((a) => a.name).join(', ')}.`,
     lastmod: '2026-12-18',
@@ -477,7 +477,9 @@ const productEntries = (liveOffers = {}) =>
       inSitemap: p.indexable,
       robots: p.robots,
       schema: [
-        ...p.buildSchema(liveOffers[p.slug]),
+        ...p.buildSchema(
+          liveOffers[p.slug] || (p.price ? { price: p.price, availability: 'InStock' } : undefined)
+        ),
         buildBreadcrumbSchema([
           { name: 'Home', url: '/' },
           { name: 'Products', url: '/products' },

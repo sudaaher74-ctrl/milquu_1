@@ -24,7 +24,7 @@ for (const entry of entries) {
   let html = baseTemplate;
 
   // 1. Title replacement (matches <title> with or without data-rh="true")
-  const titleTag = `<title data-rh="true">${escapeHtml(entry.title)}</title>`;
+  const titleTag = `<title>${escapeHtml(entry.title)}</title>`;
   html = html.replace(/<title[^>]*>.*?<\/title>/i, titleTag);
 
   // Remove any fallback meta description before injecting the page-specific one
@@ -32,9 +32,9 @@ for (const entry of entries) {
 
   // 2. Head tags construction
   const metaTags = [
-    `<meta data-rh="true" name="description" content="${escapeHtml(entry.description)}" />`,
-    `<meta data-rh="true" name="robots" content="${escapeHtml(entry.robots || 'index, follow')}" />`,
-    `<link data-rh="true" rel="canonical" href="${escapeHtml(entry.canonical)}" />`,
+    `<meta name="description" content="${escapeHtml(entry.description)}" />`,
+    `<meta name="robots" content="${escapeHtml(entry.robots || 'index, follow')}" />`,
+    `<link rel="canonical" href="${escapeHtml(entry.canonical)}" />`,
     `<meta property="og:title" content="${escapeHtml(entry.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(entry.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(entry.canonical)}" />`,
@@ -51,7 +51,7 @@ for (const entry of entries) {
 
   // Schema tags
   const schemaTags = (entry.schema || [])
-    .map((s) => `<script data-rh="true" type="application/ld+json">${safeJsonLd(s)}</script>`)
+    .map((s) => `<script type="application/ld+json">${safeJsonLd(s)}</script>`)
     .join('\n    ');
 
   const headInject = `\n    ${metaTags.join('\n    ')}\n    ${schemaTags}\n  </head>`;

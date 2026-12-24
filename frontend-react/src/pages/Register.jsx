@@ -196,7 +196,7 @@ const Register = () => {
           </div>
         </div>
       </div>
-    </div>}<Helmet><title>{"Create an Account | MilQuu Fresh"}</title></Helmet></>);
+    </div>}</>);
 };
 
 export default Register;

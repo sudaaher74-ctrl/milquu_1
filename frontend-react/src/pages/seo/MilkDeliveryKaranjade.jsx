@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -13,23 +12,32 @@ const MilkDeliveryKaranjade = () => {
       customFAQs={[
         {
           question: 'What time do you deliver in Karanjade?',
-          answer: 'Our delivery executives complete all drops in Karanjade between 6:00 AM and 9:00 AM.'
+          answer: 'Our delivery executives complete all drops in Karanjade between 4:00 AM and 7:00 AM IST every morning with free delivery.'
+        },
+        {
+          question: 'What are the milk prices in Karanjade?',
+          answer: 'Pure Cow Milk is ₹66/L, A2 Gir Cow Milk is ₹90/L, and Premium Buffalo Milk is ₹90/L with ₹0 delivery charge and 0% GST.'
         }
       ]}
       mainContent={
         <>
-          <h2>Reliable Milk Delivery in Karanjade</h2>
+          <h2>Reliable Milk Delivery in Karanjade — Live Pricing</h2>
           <p>
-            As Karanjade grows, so does the need for high-quality, reliable daily services. MilQuu Fresh is proud to be a trusted choice for <strong>milk delivery in Karanjade</strong>. We understand that your morning routine depends on timely delivery, which is why our dedicated fleet works to get your milk to you fresh and on time.
+            As Karanjade grows, so does the need for high-quality, reliable daily services. MilQuuFresh is proud to be a trusted choice for <strong>milk delivery in Karanjade</strong> between <strong>4:00 AM and 7:00 AM IST</strong>.
           </p>
+          <ul>
+            <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>
+            <li><strong>A2 Gir Cow Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
+            <li><strong>Premium Buffalo Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
+          </ul>
 
           <h3>Quality Cow Milk in Karanjade</h3>
           <p>
-            Our A2 Cow Milk is sourced through trusted processing partners. If you have been searching for <strong>reliable cow milk delivery in Karanjade</strong>, MilQuu Fresh handles the ordering and delivery so you don't have to.
+            Our A2 Cow Milk is sourced through trusted processing partners. If you have been searching for <strong>reliable cow milk delivery in Karanjade</strong>, MilQuuFresh handles ordering, flexible 9:00 PM IST pauses, and morning delivery so you don&apos;t have to.
           </p>
         </>
       }
-    />}<Helmet><title>{"Milk Delivery in Karanjade: Fresh Dairy by MilQuuFresh"}</title></Helmet></>);
+    />}</>);
 };
 
 export default MilkDeliveryKaranjade;
