@@ -1,5 +1,5 @@
 import { scheduleRequest } from '../utils/scheduleRequest';
-import { Helmet } from 'react-helmet-async';
+import SEOHead from '../components/seo/SEOHead';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -885,7 +885,7 @@ const MyAccount = () => {
           </div>
         </div>
       </div>
-    </div>}<Helmet><title>{"Your Account | MilQuu Fresh"}</title></Helmet></>);
+    </div>}<SEOHead title="Your Account | MilQuuFresh" description="Manage your MilQuuFresh orders, subscription and wallet." robots="noindex, follow" /></>);
 };
 
 export default MyAccount;

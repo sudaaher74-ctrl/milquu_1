@@ -1,3 +1,4 @@
+import { perLitre, milkPrice, packPrice, A2, POUCH, BUFFALO, GHEE, PANEER } from '../../data/prices';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -17,7 +18,7 @@ const FreshCowMilkBelapur = () => {
         },
         {
           question: 'Do you deliver Fresh Malai Paneer and milk in CBD Belapur before 7:00 AM?',
-          answer: 'Yes! You can order Pure Cow Milk (₹66/L), A2 Gir Cow Milk (₹90/L), Buffalo Milk (₹90/L), and Soft Paneer (₹90 / 250g) delivered to your doorstep in CBD Belapur between 4:00 AM and 7:00 AM IST with ₹0 delivery fee.'
+          answer: `Yes! You can order Fresh Cow Milk (Pouch) (${perLitre(POUCH)}), A2 Gir Cow Milk (${perLitre(A2)}), Buffalo Milk (${perLitre(BUFFALO)}), and Soft Paneer (${packPrice(PANEER)}) delivered to your doorstep in CBD Belapur between 4:00 AM and 7:00 AM IST with ₹0 delivery fee.`
         }
       ]}
       mainContent={
@@ -27,10 +28,10 @@ const FreshCowMilkBelapur = () => {
               Looking for reliable Fresh Cow Milk (Pouch) delivery in CBD Belapur? Our <strong>Fresh Cow Milk (Pouch) in CBD Belapur</strong> is sourced through trusted partners and delivered between <strong>4:00 AM and 7:00 AM IST</strong> across all residential sectors with ₹0 delivery fee.
             </p>
           <ul>
-            <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>
-            <li><strong>A2 Gir Cow Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
-            <li><strong>Premium Buffalo Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
-            <li><strong>Soft Malai Paneer:</strong> ₹90 / 250 g &middot; <strong>Bilona A2 Cow Ghee:</strong> ₹850 / 500 g</li>
+            <li><strong>Fresh Cow Milk (Pouch):</strong> {milkPrice(POUCH)}</li>
+            <li><strong>A2 Gir Cow Milk:</strong> {milkPrice(A2)}</li>
+            <li><strong>Premium Buffalo Milk:</strong> {milkPrice(BUFFALO)}</li>
+            <li><strong>Soft Malai Paneer:</strong> {packPrice(PANEER)} &middot; <strong>Bilona A2 Cow Ghee:</strong> {packPrice(GHEE)}</li>
           </ul>
 
           <h3>Your Trusted Milk Delivery in Belapur</h3>

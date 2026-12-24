@@ -30,10 +30,7 @@ const AboutUs = () => {
   return (
     <div className="bg-gradient-to-br from-[#FDFBF7] to-white min-h-screen pb-16 md:pb-0 relative overflow-hidden">
       <SEOHead
-        title="About MilQuu Fresh | Fresh Essentials Delivered Daily"
-        description="MilQuu Fresh is building a convenient platform for ordering milk, dairy products and other everyday fresh essentials, delivered to your doorstep in Navi Mumbai."
-        keywords="about milquu fresh, fresh essentials delivery navi mumbai, milk and dairy delivery"
-        canonical="https://milquufresh.in/about-us"
+        path="/about-us"
         schema={schema}
       />
 

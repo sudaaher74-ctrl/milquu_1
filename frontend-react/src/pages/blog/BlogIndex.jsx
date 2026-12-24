@@ -20,11 +20,8 @@ const BlogIndex = () => {
         <div className="absolute top-40 -left-20 w-[400px] h-[400px] rounded-full blur-[100px] bg-milquu-blue/5 opacity-60"></div>
         <div className="absolute bottom-20 -right-20 w-[500px] h-[500px] rounded-full blur-[120px] bg-milquu-gold/10 opacity-50"></div>
       </div>
-      <SEOHead 
-        title="MilQuu Fresh Dairy Blog | Health Tips & Nutritional Info"
-        description="Read the latest articles from MilQuu Fresh on the health benefits of A2 milk, ghee, pure dairy, and tips on maintaining a healthy lifestyle."
-        keywords="dairy blog, health benefits of milk, A2 milk information, desi ghee benefits"
-        canonical="https://milquufresh.in/blog"
+      <SEOHead
+        path="/blog"
         schema={schema}
       />
 

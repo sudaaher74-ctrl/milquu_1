@@ -14,6 +14,7 @@
 
 import { buildProductSchema, buildFAQSchema, SITE_URL } from './schemas.js';
 import { SERVED_AREAS } from './locations.js';
+import { priceOf } from './prices.js';
 
 const servedNames = SERVED_AREAS.map((a) => a.name).join(', ');
 
@@ -46,7 +47,7 @@ const DB_MATCH = {
   'buffalo-milk-pouch': { names: ['Buffalo Milk (Pouch)'], images: ['buffalomilkplasticbag', 'buffalo-milk-pouch'] },
   'desi-cow-ghee': { names: ['A2 Cow Ghee', 'Bilona A2 Cow Ghee'], images: ['A2ghee'] },
   'fresh-paneer': { names: ['Soft Paneer', 'Fresh Malai Paneer'], images: ['panner'] },
-  'fresh-dahi': { names: ['Fresh Dahi'], images: ['Dahi'] },
+  'fresh-dahi': { names: ['Fresh Dahi', 'Dahi'], images: ['Dahi'] },
   'sweet-lassi': { names: ['Sweet Lassi'], images: ['lassi'] },
 };
 
@@ -71,9 +72,8 @@ const defineProduct = (p) => {
     url,
     /**
      * Product + FAQ structured data. `price` / `availability` are only passed
-     * when they are real (live API); the static `price` field below is a
-     * fallback for display and is NEVER asserted in markup, because catalogue
-     * prices are edited in the admin panel and this file is not.
+     * when they are real (live API); the `price` field below is the
+     * shop's price when the site was last built (src/data/prices.js).
      */
     buildSchema({ price, availability } = {}) {
       return [
@@ -103,7 +103,7 @@ export const productSEOData = {
     title: 'A2 Gir Cow Milk Delivery | MilQuuFresh',
     description:
       'Order A2 Gir cow milk from MilQuuFresh, delivered in glass bottles across Navi Mumbai. Choose 500 ml or 1 litre and start a daily subscription online.',
-    price: 90,
+    price: priceOf('farm-fresh-cow-milk'),
     image: '/img/products/A2milk.webp',
     sku: 'MQ-COW-1L',
     packaging: 'glass',
@@ -143,7 +143,7 @@ export const productSEOData = {
     title: 'Fresh Cow Milk Delivery | MilQuuFresh',
     description:
       'Fresh cow milk in pouches, delivered every morning across Navi Mumbai. Choose 500 ml or 1 litre and order online or subscribe to daily delivery.',
-    price: 66,
+    price: priceOf('cow-milk-pouch'),
     image: '/img/products/cow-milk-pouch.webp',
     sku: 'MQ-COW-POUCH',
     packaging: 'pouch',
@@ -177,7 +177,7 @@ export const productSEOData = {
     title: 'Fresh Buffalo Milk Delivery | MilQuuFresh',
     description:
       'Order thick, full-cream buffalo milk from MilQuuFresh, delivered in glass bottles across Navi Mumbai. Ideal for chai, curd and sweets — subscribe online.',
-    price: 90,
+    price: priceOf('pure-buffalo-milk'),
     image: '/img/products/buffalomilk.webp',
     sku: 'MQ-BUFF-1L',
     packaging: 'glass',
@@ -212,7 +212,7 @@ export const productSEOData = {
     title: 'Buffalo Milk Pouch Delivery | MilQuuFresh',
     description:
       'Buffalo milk in pouches, delivered every morning across Navi Mumbai. Choose 500 ml or 1 litre and order online.',
-    price: 90,
+    price: 72,
     image: '/img/products/buffalo-milk-pouch.webp',
     sku: 'MQ-BUFF-POUCH',
     packaging: 'pouch',
@@ -237,7 +237,7 @@ export const productSEOData = {
     title: 'Pure Desi Ghee Online | Best Bilona A2 Cow Ghee | MilQuuFresh',
     description:
       'Buy best bilona A2 desi cow ghee online in Panvel, New Panvel & Navi Mumbai. Hand-churned from A2 curd; small batches sell out in 10–15 min.',
-    price: 850,
+    price: priceOf('desi-cow-ghee'),
     image: '/img/products/A2ghee.webp',
     sku: 'MQ-GHEE-1L',
     packaging: 'jar',
@@ -285,7 +285,7 @@ export const productSEOData = {
     title: 'Fresh Paneer Delivery | MilQuuFresh',
     description:
       'Order fresh malai paneer from MilQuuFresh, made with lemon juice and delivered to your door in Navi Mumbai along with your daily milk.',
-    price: 90,
+    price: priceOf('fresh-paneer'),
     image: '/img/products/panner.webp',
     sku: 'MQ-PAN-250G',
     packaging: 'tub',
@@ -322,7 +322,7 @@ export const productSEOData = {
     title: 'Fresh Dahi Delivery | MilQuuFresh',
     description:
       'Thick, naturally set dahi from MilQuuFresh, delivered to your door in Navi Mumbai. Add it to your daily milk order online.',
-    price: 60,
+    price: priceOf('fresh-dahi'),
     image: '/img/products/Dahi.webp',
     sku: 'MQ-DAHI-500G',
     packaging: 'tub',
@@ -343,7 +343,7 @@ export const productSEOData = {
     title: 'Sweet Lassi Delivery | MilQuuFresh',
     description:
       'Traditional sweet lassi from MilQuuFresh, made from fresh dahi and delivered to your door in Navi Mumbai.',
-    price: 25,
+    price: priceOf('sweet-lassi'),
     image: '/img/products/lassi.webp',
     sku: 'MQ-LASSI-250ML',
     packaging: 'bottle',

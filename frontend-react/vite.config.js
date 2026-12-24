@@ -80,7 +80,10 @@ export default defineConfig({
         // up front; they are cached on first view by the images-cache rule below.
         globPatterns: ['**/*.{js,css,html,ico,svg}', 'pwa-*.png', 'brand-logo.jpg'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB (largest JS chunk is ~3 MB)
-        navigateFallback: '/index.html',
+        // The bare app, not index.html: that file is the homepage's own content.
+        navigateFallback: '/app-shell.html',
+        additionalManifestEntries: [{ url: '/app-shell.html', revision: String(Date.now()) }],
+        globIgnores: ['index.html'],
         navigateFallbackAllowlist: [/^(?!\/__).*/],
         runtimeCaching: [
           {

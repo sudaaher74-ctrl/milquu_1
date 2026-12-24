@@ -14,30 +14,31 @@ import {
 } from 'lucide-react';
 import api from '../utils/api';
 import toast from '../utils/toast';
+import { priceOf } from '../data/prices';
 
 const NEXT_BATCH_PRODUCTS = [
   {
-    name: 'Pure Cow Milk',
+    name: 'Cow Milk (Pouch)',
     size: '1 Litre',
-    price: '₹66',
+    price: `₹${priceOf('cow-milk-pouch')}`,
     image: '/img/products/cowmilk.webp'
   },
   {
     name: 'A2 Cow Milk',
     size: '1 Litre',
-    price: '₹90',
+    price: `₹${priceOf('farm-fresh-cow-milk')}`,
     image: '/img/products/A2milk.webp'
   },
   {
     name: 'Buffalo Milk',
     size: '1 Litre',
-    price: '₹90',
+    price: `₹${priceOf('pure-buffalo-milk')}`,
     image: '/img/products/buffalomilk.webp'
   },
   {
     name: 'A2 Cow Ghee',
-    size: '500 ml',
-    price: '₹850',
+    size: '1 kg',
+    price: `₹${priceOf('desi-cow-ghee')}`,
     image: '/img/products/A2ghee.webp'
   }
 ];
@@ -56,7 +57,7 @@ const RIGHT_BADGES = [
 
 const BatchSoldOut = ({ onExploreSite }) => {
   const [phone, setPhone] = useState('');
-  const [selectedProduct, setSelectedProduct] = useState('Pure Cow Milk');
+  const [selectedProduct, setSelectedProduct] = useState('Cow Milk (Pouch)');
   const [cardStartIndex, setCardStartIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submittedMessage, setSubmittedMessage] = useState('');

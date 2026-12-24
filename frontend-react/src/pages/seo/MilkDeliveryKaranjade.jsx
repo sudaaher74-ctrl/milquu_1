@@ -1,3 +1,4 @@
+import { perLitre, milkPrice, A2, POUCH, BUFFALO } from '../../data/prices';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -16,7 +17,7 @@ const MilkDeliveryKaranjade = () => {
         },
         {
           question: 'What are the milk prices in Karanjade?',
-          answer: 'Pure Cow Milk is ₹66/L, A2 Gir Cow Milk is ₹90/L, and Premium Buffalo Milk is ₹90/L with ₹0 delivery charge and 0% GST.'
+          answer: `Fresh Cow Milk (Pouch) is ${perLitre(POUCH)}, A2 Gir Cow Milk is ${perLitre(A2)}, and Premium Buffalo Milk is ${perLitre(BUFFALO)} with ₹0 delivery charge and 0% GST.`
         }
       ]}
       mainContent={
@@ -26,9 +27,9 @@ const MilkDeliveryKaranjade = () => {
             As Karanjade grows, so does the need for reliable daily dairy. MilQuuFresh is trusted for <strong>Fresh Cow Milk (Pouch) in Karanjade</strong> and <strong>Bilona A2 Cow Ghee</strong> delivered between <strong>4:00 AM and 7:00 AM IST</strong> across Karanjade sectors.
           </p>
           <ul>
-            <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>
-            <li><strong>A2 Gir Cow Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
-            <li><strong>Premium Buffalo Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
+            <li><strong>Fresh Cow Milk (Pouch):</strong> {milkPrice(POUCH)}</li>
+            <li><strong>A2 Gir Cow Milk:</strong> {milkPrice(A2)}</li>
+            <li><strong>Premium Buffalo Milk:</strong> {milkPrice(BUFFALO)}</li>
           </ul>
 
           <h3>Quality Cow Milk in Karanjade</h3>

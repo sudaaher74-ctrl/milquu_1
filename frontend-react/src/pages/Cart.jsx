@@ -200,7 +200,6 @@ const Cart = () => {
           title="Order Confirmed | MilQuuFresh"
           description="Your fresh dairy order has been confirmed."
           robots="noindex, nofollow"
-          canonical="https://milquufresh.in/cart"
         />
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] mix-blend-overlay pointer-events-none"></div>
         <motion.div 
@@ -251,7 +250,6 @@ const Cart = () => {
         title="Your Shopping Cart | MilQuuFresh"
         description="Review your fresh dairy order and checkout."
         robots="noindex, nofollow"
-        canonical="https://milquufresh.in/cart"
       />
       {/* Background Orbs */}
       <div className="absolute top-0 left-0 w-full h-[40vh] pointer-events-none bg-milquu-gold/5 rounded-b-[120px]"></div>

@@ -20,10 +20,7 @@ const QualityAssurance = () => {
         <div className="absolute bottom-1/4 -right-20 w-[500px] h-[500px] rounded-full blur-[120px] bg-milquu-gold/10 opacity-50"></div>
       </div>
       <SEOHead
-        title="Quality | MilQuu Fresh"
-        description="How MilQuu Fresh approaches quality — working with trusted processing partners and checking orders before they go out for delivery."
-        keywords="milk quality milquu fresh, trusted milk suppliers"
-        canonical="https://milquufresh.in/quality-assurance"
+        path="/quality-assurance"
         schema={schema}
       />
 

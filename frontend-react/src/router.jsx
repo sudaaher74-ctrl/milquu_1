@@ -1,9 +1,12 @@
-import { lazy } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { lazy as reactLazy } from 'react';
+import { Navigate } from 'react-router-dom';
 import AppLayout from './AppLayout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import MobileHomeGate from './components/layout/MobileHomeGate';
 import RequireAccount from './pages/daily/RequireAccount';
+
+// A lazy page that main.jsx can download before the first render (see preloadPage).
+const lazy = (load) => Object.assign(reactLazy(load), { preload: load });
 
 // Lazy load all pages to improve mobile load speed significantly
 const Home = lazy(() => import('./pages/Home'));
@@ -125,7 +128,7 @@ const DeliveryLayout = lazy(() => import('./pages/delivery/DeliveryLayout'));
 const DeliveryDashboard = lazy(() => import('./pages/delivery/DeliveryDashboard'));
 const DeliveryLogin = lazy(() => import('./pages/delivery/DeliveryLogin'));
 
-export const router = createBrowserRouter([
+export const routes = [
   {
     path: "/",
     element: <AppLayout />,
@@ -268,4 +271,19 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFound /> }
     ]
   }
-]);
+];
+
+/**
+ * Download the code of the page being opened. The static HTML already shows that
+ * page, so waiting for its code avoids replacing it with a loading spinner.
+ */
+export const preloadPage = (matches) => {
+  const loads = [];
+  const visit = (el) => {
+    if (!el?.type) return;
+    if (el.type.preload) loads.push(el.type.preload());
+    [].concat(el.props?.children ?? []).forEach(visit);
+  };
+  (matches || []).forEach((m) => visit(m.route.element));
+  return Promise.all(loads);
+};

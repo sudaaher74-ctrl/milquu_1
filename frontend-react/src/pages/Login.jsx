@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import SEOHead from '../components/seo/SEOHead';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -48,7 +48,7 @@ const Login = () => {
     }
   };
 
-  return (<>{<div className="min-h-screen bg-gradient-to-br from-[#FDFBF7] to-white flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans pt-32 pb-24 relative overflow-hidden">
+  return (<><SEOHead title="Sign In | MilQuuFresh" description="Sign in to manage your MilQuuFresh milk plan, wallet and orders." robots="noindex, follow" />{<div className="min-h-screen bg-gradient-to-br from-[#FDFBF7] to-white flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans pt-32 pb-24 relative overflow-hidden">
       
       {/* Background Orbs */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0">

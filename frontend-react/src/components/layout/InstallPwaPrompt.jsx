@@ -6,14 +6,15 @@ import { useLocation } from 'react-router-dom';
 export default function InstallPwaPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isIOS] = useState(() => {
+    if (typeof window === 'undefined') return false;
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
     const isSafari = /safari/.test(userAgent) && !/crios|fxios|chrome/.test(userAgent);
     return isIosDevice && isSafari;
   });
-  const [isStandalone] = useState(() =>
+  const [isStandalone] = useState(() => typeof window !== 'undefined' && (
     window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
-  );
+  ));
   const [showPrompt, setShowPrompt] = useState(false);
   const location = useLocation();
 

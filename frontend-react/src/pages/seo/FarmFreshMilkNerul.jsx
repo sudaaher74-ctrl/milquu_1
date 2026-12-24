@@ -1,3 +1,4 @@
+import { perLitre, milkPrice, A2, POUCH, BUFFALO } from '../../data/prices';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -16,7 +17,7 @@ const FarmFreshMilkNerul = () => {
         },
         {
           question: 'Can I pause my Buffalo Milk subscription when I am away from Nerul?',
-          answer: 'Yes! Log in to your MilQuuFresh account and pause or skip your Buffalo Milk (₹90/L) or Cow Milk (₹66/L) subscription anytime before 9:00 PM IST for next-morning deliveries, with zero cancellation charges.'
+          answer: `Yes! Log in to your MilQuuFresh account and pause or skip your Buffalo Milk (${perLitre(BUFFALO)}) or Cow Milk (${perLitre(POUCH)}) subscription anytime before 9:00 PM IST for next-morning deliveries, with zero cancellation charges.`
         }
       ]}
       mainContent={
@@ -26,9 +27,9 @@ const FarmFreshMilkNerul = () => {
             MilQuuFresh provides <strong>Fresh Cow Milk (Pouch) in Nerul</strong> (Nerul East &amp; Nerul West) and <strong>Bilona A2 Cow Ghee</strong> between <strong>4:00 AM and 7:00 AM IST</strong>, delivered fresh with ₹0 delivery fee and 0% GST.
           </p>
           <ul>
-            <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>
-            <li><strong>A2 Gir Cow Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
-            <li><strong>Premium Buffalo Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
+            <li><strong>Fresh Cow Milk (Pouch):</strong> {milkPrice(POUCH)}</li>
+            <li><strong>A2 Gir Cow Milk:</strong> {milkPrice(A2)}</li>
+            <li><strong>Premium Buffalo Milk:</strong> {milkPrice(BUFFALO)}</li>
           </ul>
 
           <h3>Hassle-Free Daily Milk Subscription</h3>

@@ -200,7 +200,7 @@ const servedAreaList = `${servedAreaNames.slice(0, -1).join(', ')} and ${servedA
 export const commonFAQs = [
   {
     question: 'What areas does MilQuuFresh deliver to?',
-    answer: 'MilQuuFresh currently delivers in New Panvel, Panvel, Karanjade, Kharghar, CBD Belapur and Nerul, all in Navi Mumbai.',
+    answer: `MilQuuFresh currently delivers in ${SERVED_AREAS.slice(0, -1).map((a) => a.name).join(', ')} and ${SERVED_AREAS.at(-1).name}, all in Navi Mumbai.`,
   },
   {
     question: 'What time is milk delivered?',

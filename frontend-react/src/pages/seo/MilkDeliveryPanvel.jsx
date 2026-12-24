@@ -1,3 +1,4 @@
+import { perLitre, A2, POUCH, BUFFALO } from '../../data/prices';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -15,7 +16,7 @@ const MilkDeliveryPanvel = () => {
           {
             question: 'Which is the best and most trusted fresh cow milk delivery in Panvel, Navi Mumbai?',
             answer:
-              'MilQuuFresh is trusted by families across Panvel, Navi Mumbai for 100% pure, unadulterated Cow Milk (₹66/L), A2 Gir Cow Milk (₹90/L), and Buffalo Milk (₹90/L) delivered between 4:00 AM and 7:00 AM with zero preservatives.'
+              `MilQuuFresh is trusted by families across Panvel, Navi Mumbai for 100% pure, unadulterated Cow Milk (${perLitre(POUCH)}), A2 Gir Cow Milk (${perLitre(A2)}), and Buffalo Milk (${perLitre(BUFFALO)}) delivered between 4:00 AM and 7:00 AM with zero preservatives.`
           },
           {
             question: 'Why do customers sometimes have to wait for MilQuuFresh milk in Panvel?',

@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { RouterProvider } from 'react-router-dom'
+import { RouterProvider, createBrowserRouter, matchRoutes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
-import { router } from './router.jsx'
+import { routes, preloadPage } from './router.jsx'
 import { CartProvider } from './context/CartProvider.jsx'
 import { AuthProvider } from './context/AuthProvider.jsx'
 import * as Sentry from '@sentry/react'
@@ -48,7 +48,9 @@ const updateSW = registerSW({
   },
 });
 
-createRoot(document.getElementById('root')).render(
+const router = createBrowserRouter(routes);
+
+const mount = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HelmetProvider>
       <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || '493263183371-900jeus48uso6k3fs997one5diooao35.apps.googleusercontent.com'}>
@@ -61,3 +63,13 @@ createRoot(document.getElementById('root')).render(
     </HelmetProvider>
   </StrictMode>,
 )
+
+// Keep the page's static HTML on screen until its code is ready. A failed or slow
+// download still mounts the app, which shows its own loading and error states.
+Promise.race([
+  preloadPage(matchRoutes(routes, window.location)).catch(() => {}),
+  new Promise((resolve) => setTimeout(resolve, 4000)),
+]).then(() => {
+  document.documentElement.classList.add('app-ready');
+  mount();
+});

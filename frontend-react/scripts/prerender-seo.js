@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSeoEntries } from '../src/data/seo-routes.js';
 import { appPageTitles } from '../src/data/app-page-titles.js';
 import { safeJsonLd, escapeHtml } from '../src/utils/seo.js';
+import { render } from '../dist-ssr/entry-server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -18,14 +19,39 @@ if (!fs.existsSync(BASE_HTML_PATH)) {
 const baseTemplate = fs.readFileSync(BASE_HTML_PATH, 'utf-8');
 const entries = buildSeoEntries();
 
+// Head tags get data-prerendered so SEOHead can swap them for its own copy
+// instead of leaving two of each in the page.
+const mark = (tag) => tag.replace(/^<(title|meta|link|script)\b/, '<$1 data-prerendered');
+
+const VOID_HEAD = /<(?:meta|link)\b[^>]*>/gi;
+
+/** The page's own markup, without the head tags React renders inline. */
+const bodyMarkup = (html) =>
+  html
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(VOID_HEAD, '')
+    // Entrance animations start hidden; the static copy must be readable.
+    .replace(/ style="([^"]*)"/gi, (whole, css) => {
+      const kept = css.split(';').filter((rule) => rule && !/^\s*(opacity|transform)\s*:/i.test(rule)).join(';');
+      return kept ? ` style="${kept}"` : '';
+    });
+
+const textOf = (html) => html.replace(/<(style|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+// On phones these addresses open the Milquu app (MobileHomeGate). Hide the
+// desktop copy so it doesn't flash first. Crawlers always keep the full page.
+const PHONE_GATED = new Set(['/', '/products', '/contact', '/subscribe', '/refund-policy']);
+const phoneGate = `<script>if(innerWidth>0&&innerWidth<=767&&!/[?&]site=web/.test(location.search)&&!/bot|crawl|spider|slurp|inspectiontool|mediapartners|facebookexternalhit|bingpreview|lighthouse/i.test(navigator.userAgent))document.documentElement.classList.add('to-app')</script><style>.to-app #root{display:none}.to-app.app-ready #root{display:block}</style>`;
+
 console.log(`Starting SEO prerender for ${entries.length} pages...`);
 
 for (const entry of entries) {
   let html = baseTemplate;
 
   // 1. Title replacement (matches <title> with or without data-rh="true")
-  const titleTag = `<title>${escapeHtml(entry.title)}</title>`;
-  html = html.replace(/<title[^>]*>.*?<\/title>/i, titleTag);
+  const titleTag = mark(`<title>${escapeHtml(entry.title)}</title>`);
+  html = html.replace(/<title[^>]*>.*?<\/title>/i, () => titleTag);
 
   // Remove any fallback meta description before injecting the page-specific one
   html = html.replace(/<meta[^>]*name=["']description["'][^>]*>\s*/gi, '');
@@ -47,30 +73,24 @@ for (const entry of entries) {
     entry.ogImage ? `<meta name="twitter:image" content="${escapeHtml(entry.ogImage)}" />` : '',
     `<meta name="geo.region" content="IN-MH" />`,
     `<meta name="geo.placename" content="Navi Mumbai" />`,
-  ].filter(Boolean);
+  ].filter(Boolean).map(mark);
 
   // Schema tags
   const schemaTags = (entry.schema || [])
-    .map((s) => `<script type="application/ld+json">${safeJsonLd(s)}</script>`)
+    .map((s) => mark(`<script type="application/ld+json">${safeJsonLd(s)}</script>`))
     .join('\n    ');
 
-  const headInject = `\n    ${metaTags.join('\n    ')}\n    ${schemaTags}\n  </head>`;
-  html = html.replace('</head>', headInject);
+  const gate = PHONE_GATED.has(entry.path) ? phoneGate : '';
+  const headInject = `\n    ${metaTags.join('\n    ')}\n    ${schemaTags}\n    ${gate}\n  </head>`;
+  html = html.replace('</head>', () => headInject);
 
-  // 3. Fallback semantic content inside #root for search engines and no-JS visitors
-  const linksList = (entry.links || [])
-    .map((l) => `<li><a href="${escapeHtml(l.href)}">${escapeHtml(l.text)}</a></li>`)
-    .join('\n        ');
-
-  const fallbackContent = `
-    <header>
-      <h1>${escapeHtml(entry.h1 || entry.title)}</h1>
-      <p>${escapeHtml(entry.summary || entry.description)}</p>
-    </header>
-    ${linksList ? `<nav aria-label="Page navigation"><ul>${linksList}</ul></nav>` : ''}
-  `;
-
-  html = html.replace('<div id="root"></div>', `<div id="root">${fallbackContent}</div>`);
+  // 3. The page itself, as visitors see it. A page that can't be rendered stops
+  // the build: publishing it empty would hide it from search engines again.
+  const body = bodyMarkup(await render(entry.path));
+  const words = textOf(body).split(' ').length;
+  if (words < 150) throw new Error(`${entry.path} rendered only ${words} words`);
+  if ((body.match(/<h1\b/gi) || []).length !== 1) throw new Error(`${entry.path} must have exactly one h1`);
+  html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
 
   // 4. Output target
   const targetDir = entry.path === '/' ? DIST_DIR : path.join(DIST_DIR, entry.path.replace(/^\//, ''));
@@ -81,10 +101,20 @@ for (const entry of entries) {
 
 console.log(`✅ SEO Prerender complete: ${entries.length} pages generated in dist/`);
 
+// The bare app, for everything that is not a public page. Served for private
+// routes (vercel.json) and offline (service worker). Never indexed.
+const bare = (title) =>
+  baseTemplate
+    .replace(/<title[^>]*>.*?<\/title>/i, () => mark(`<title>${escapeHtml(title)}</title>`))
+    .replace(/<meta[^>]*name=["']description["'][^>]*>/i, () => mark('<meta name="robots" content="noindex, follow" />'));
+fs.writeFileSync(path.join(DIST_DIR, 'app-shell.html'), bare('MilQuuFresh'), 'utf-8');
+// Vercel answers unknown addresses with this file and a real 404 status.
+fs.writeFileSync(path.join(DIST_DIR, '404.html'), bare('Page Not Found | MilQuuFresh'), 'utf-8');
+
 // App routes need distinct titles in the initial response as well as after
 // hydration. They stay outside the public SEO registry and sitemap.
 for (const [appPath, title] of Object.entries(appPageTitles)) {
-  const html = baseTemplate.replace(/<title[^>]*>.*?<\/title>/i, `<title data-rh="true">${escapeHtml(title)}</title>`);
+  const html = bare(title);
   const targetDir = path.join(DIST_DIR, appPath.slice(1));
   fs.mkdirSync(targetDir, { recursive: true });
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');

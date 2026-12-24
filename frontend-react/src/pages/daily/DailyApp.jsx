@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import SEOHead from '../../components/seo/SEOHead';
 import { getAppPageTitle } from '../../data/app-page-titles';
 import { DailyProvider } from './DailyProvider';
 import { useDaily } from './DailyContext';
@@ -48,9 +48,7 @@ export default function DailyApp() {
   const { pathname } = useLocation();
   return (
     <div className="mq-app">
-      <Helmet>
-        <title>{getAppPageTitle(pathname)}</title>
-      </Helmet>
+      <SEOHead title={getAppPageTitle(pathname)} description="Order milk and dairy, and manage your MilQuuFresh plan." robots="noindex, follow" />
       <DailyProvider>
         <Shell />
       </DailyProvider>

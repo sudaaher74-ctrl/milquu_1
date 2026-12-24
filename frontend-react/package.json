@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-sitemap.js",
-    "build": "vite build",
+    "prebuild": "node scripts/sync-prices.js && node scripts/generate-sitemap.js",
+    "build": "vite build && vite build --config vite.ssr.config.js",
     "postbuild": "node scripts/prerender-seo.js",
     "test:seo": "node scripts/test-seo.js",
     "lint": "eslint .",

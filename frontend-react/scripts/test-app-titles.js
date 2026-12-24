@@ -32,7 +32,7 @@ test('app routes remain outside the public sitemap', () => {
 test('built HTML includes the same distinct app titles before JavaScript runs', () => {
   for (const [appPath, title] of Object.entries(appPageTitles)) {
     const html = fs.readFileSync(path.join(root, 'dist', appPath.slice(1), 'index.html'), 'utf8');
-    const actual = html.match(/<title>(.*?)<\/title>/i)?.[1].replace(/&amp;/g, '&');
+    const actual = html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1].replace(/&amp;/g, '&');
     assert.equal(actual, title, appPath);
   }
 });

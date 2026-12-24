@@ -40,13 +40,8 @@ const BlogPost = () => {
         <div className="absolute top-1/4 -left-20 w-[400px] h-[400px] rounded-full blur-[100px] bg-milquu-blue/5 opacity-60"></div>
         <div className="absolute bottom-1/4 -right-20 w-[500px] h-[500px] rounded-full blur-[120px] bg-milquu-gold/10 opacity-50"></div>
       </div>
-      <SEOHead 
-        title={`${post.title} | MilQuu Fresh Blog`}
-        description={post.excerpt}
-        keywords={post.keywords}
-        canonical={`https://milquufresh.in/blog/${slug}`}
-        ogImage={`https://milquufresh.in${post.image}`}
-        ogType="article"
+      <SEOHead
+        path={`/blog/${slug}`}
         schema={schema}
       />
 

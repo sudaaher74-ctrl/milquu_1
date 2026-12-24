@@ -1,8 +1,8 @@
-import 'react';
+import { useLayoutEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { getSeoEntry } from '../../data/seo-routes.js';
 import { SITE_URL, DEFAULT_OG_IMAGE } from '../../data/schemas.js';
-import { safeJsonLd } from '../../utils/seo.js';
+import { safeJsonLd, dropPrerenderedHead } from '../../utils/seo.js';
 
 const FALLBACK_TITLE = 'MilQuuFresh | Fresh Milk Delivery in Navi Mumbai';
 const FALLBACK_DESCRIPTION =
@@ -48,6 +48,10 @@ const SEOHead = ({
 
   const twitterCard = finalImage === DEFAULT_OG_IMAGE ? 'summary' : 'summary_large_image';
   const ogUrl = finalCanonical || SITE_URL;
+
+  // The static HTML carries its own copy of these tags for crawlers that don't run
+  // JavaScript. Once ours are in the page, that copy would be a duplicate.
+  useLayoutEffect(dropPrerenderedHead, []);
 
   return (
     <Helmet>

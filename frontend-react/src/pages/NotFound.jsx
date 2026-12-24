@@ -9,8 +9,9 @@ export default function NotFound() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#FDFBF7] to-white flex items-center justify-center p-4 relative overflow-hidden">
       <SEOHead 
-        title="Page Not Found | MilQuu Fresh"
+        title="Page Not Found | MilQuuFresh"
         description="The page you are looking for does not exist."
+        robots="noindex, follow"
       />
       
       {/* Background Orbs */}

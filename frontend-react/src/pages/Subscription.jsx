@@ -1,6 +1,5 @@
-import { Helmet } from 'react-helmet-async';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../utils/api.js';
 import { useAuth } from '../context/AuthContext';
 import { rechargeWallet, RechargeError } from '../utils/razorpay';
@@ -8,13 +7,14 @@ import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, CalendarDays, Milk } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
 import { trackSubscribe } from '../utils/analytics';
+import { priceOf } from '../data/prices';
+import { SERVED_AREAS, LOCATION_PAGES } from '../data/locations';
 
 const DEFAULT_PRODUCTS = [
-  { id: 'a2', name: 'A2 Cow Milk', basePrice: 90, image: '/img/products/A2milk.webp' },
-  { id: 'buffalo', name: 'Premium Buffalo Milk', basePrice: 90, image: '/img/products/buffalomilk.webp' },
-  { id: 'cow', name: 'Pure Cow Milk', basePrice: 66, image: '/img/products/cowmilk.webp' },
-  { id: 'cow-pouch', name: 'Cow Milk (Pouch)', basePrice: 66, image: '/img/products/cowmilkplasticbag.png' },
-  { id: 'buffalo-pouch', name: 'Buffalo Milk (Pouch)', basePrice: 72, image: '/img/products/buffalomilkplasticbag.png' },
+  { id: 'a2', name: 'A2 Cow Milk', basePrice: priceOf('farm-fresh-cow-milk'), image: '/img/products/A2milk.webp' },
+  { id: 'buffalo', name: 'Premium Buffalo Milk', basePrice: priceOf('pure-buffalo-milk'), image: '/img/products/buffalomilk.webp' },
+  { id: 'cow', name: 'Premium Cow Milk', basePrice: priceOf('premium-cow-milk'), image: '/img/products/cowmilk.webp' },
+  { id: 'cow-pouch', name: 'Cow Milk (Pouch)', basePrice: priceOf('cow-milk-pouch'), image: '/img/products/cowmilkplasticbag.png' },
 ];
 
 const frequencies = [
@@ -248,7 +248,7 @@ const Subscription = () => {
                 <h3 className="text-2xl font-serif font-bold text-milquu-dark">Step 1: Choose Your Milk</h3>
               </div>
               
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 mb-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 mb-6">
                 {products.map(product => {
                   const currentPrice = selectedUnit === '500 ml' ? Math.ceil(product.basePrice / 2) : product.basePrice;
                   const isOutOfStock = stockMap[product.name] !== undefined && stockMap[product.name] <= 0;
@@ -575,16 +575,6 @@ const Subscription = () => {
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                onClick={() => {
-                  const sel = products.find(p => p.id === selectedProduct);
-                  if (sel) {
-                    trackSubscribe({
-                      frequency: selectedFreq,
-                      value: (selectedUnit === '500 ml' ? Math.ceil(sel.basePrice / 2) : sel.basePrice) * quantity,
-                      items: [{ id: sel.id, name: sel.name, price: sel.basePrice, quantity }],
-                    });
-                  }
-                }}
                 className="w-full relative group/btn overflow-hidden rounded-full p-[1px] disabled:opacity-60 disabled:cursor-wait"
               >
                 <span className="absolute inset-0 bg-gradient-to-r from-milquu-cream via-milquu-gold/40 to-milquu-cream rounded-full opacity-80 group-hover/btn:opacity-100 transition-opacity duration-300"></span>
@@ -599,6 +589,43 @@ const Subscription = () => {
 
           </form>
         </motion.div>
+
+        {/* What the plan includes — same facts as the delivery guide and refund policy */}
+        <section className="mt-12 grid md:grid-cols-2 gap-6" aria-label="About the subscription">
+          <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
+            <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-3">What you get</h2>
+            <p className="text-gray-600 leading-relaxed">
+              A regular milk round for homes that need milk every day, on alternate days or once a week. Choose cow milk, A2 cow milk or buffalo milk in 500 ml or 1 litre, and set how many packs you want.
+            </p>
+            <ul className="mt-4 space-y-2 text-gray-600 list-disc pl-5">
+              <li>Delivered between 4:00 AM and 7:00 AM IST</li>
+              <li>₹0 delivery fee and no minimum order</li>
+              <li>Pause, skip, resume or cancel before 9:00 PM IST for the next morning</li>
+              <li>Each delivery is paid from your MilQuuFresh wallet</li>
+            </ul>
+          </div>
+          <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
+            <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-3">How to start</h2>
+            <ol className="space-y-2 text-gray-600 list-decimal pl-5">
+              <li>Pick your milk, pack size, quantity and delivery days above.</li>
+              <li>Sign in and add your delivery address.</li>
+              <li>Top up your wallet. Your first delivery comes the next morning if you order before 9:00 PM IST.</li>
+            </ol>
+            <h3 className="text-lg font-bold text-milquu-dark mt-6 mb-2">Where we deliver</h3>
+            <p className="text-gray-600 leading-relaxed">
+              {SERVED_AREAS.map((area, i) => {
+                const page = LOCATION_PAGES.find((l) => l.areaSlug === area.slug);
+                return (
+                  <span key={area.slug}>
+                    {i > 0 && ', '}
+                    {page ? <Link to={page.path} className="text-milquu-blue font-semibold hover:underline">{area.name}</Link> : area.name}
+                  </span>
+                );
+              })}
+              . Read the <Link to="/milk-delivery-timings-and-subscription-guide" className="text-milquu-blue font-semibold hover:underline">delivery timings and subscription guide</Link>.
+            </p>
+          </div>
+        </section>
 
       </div>
     </div>}</>);

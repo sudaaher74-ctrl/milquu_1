@@ -10,6 +10,7 @@ import MobileNav from './components/layout/MobileNav';
 import InstallPwaPrompt from './components/layout/InstallPwaPrompt';
 import BatchSoldOut from './pages/BatchSoldOut';
 import { trackPageView } from './utils/analytics';
+import SEOHead from './components/seo/SEOHead';
 
 // Loading Fallback Component — minimal, non-blocking spinner so hero never looks stuck behind a heavy card
 const PageLoader = () => (
@@ -139,6 +140,7 @@ export default function AppLayout() {
   return (
     <div className="font-sans">
       <ScrollRestoration />
+      {(isAdmin || isDelivery || isChatbot) && <SEOHead title="MilQuuFresh Staff" description="MilQuuFresh staff area." robots="noindex, nofollow" />}
       {!hideLayout && <Navbar />}
       
       <div className={!hideLayout ? "pb-[90px] md:pb-0" : ""}>

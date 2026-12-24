@@ -7,8 +7,10 @@
 // A location landing page may only exist for an area in SERVED_AREAS.
 // Candidate areas that are NOT served (e.g. Vashi) must never get a page.
 //
-// Plain ESM with no JSX/imports so the build-time sitemap + prerender scripts
+// Plain ESM with no JSX so the build-time sitemap + prerender scripts
 // can load it in Node.
+
+import { perLitre, POUCH } from './prices.js';
 
 export const SERVED_AREAS = [
   { slug: 'new-panvel', name: 'New Panvel' },
@@ -32,7 +34,7 @@ export const LOCATION_PAGES = [
     path: '/milk-delivery-panvel',
     title: 'Fresh Cow Milk (Pouch) Delivery in Panvel | MilQuuFresh',
     description:
-      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near Panvel. Delivered 4–7 AM; batches sell out in 10–15 min—join waitlist.',
+      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near Panvel. Delivered 4–7 AM; batches sell out in 10–15 min—join waitlist.`,
     lastmod: '2026-12-24',
   },
   {
@@ -40,7 +42,7 @@ export const LOCATION_PAGES = [
     path: '/milk-delivery-new-panvel',
     title: 'Fresh Cow Milk (Pouch) in New Panvel | MilQuuFresh',
     description:
-      'Best Fresh Cow Milk (Pouch) ₹66/L & Bilona A2 Cow Ghee near New Panvel. Delivered 4–7 AM. Join our priority waitlist when batches sell out.',
+      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)} & Bilona A2 Cow Ghee near New Panvel. Delivered 4–7 AM. Join our priority waitlist when batches sell out.`,
     lastmod: '2026-12-24',
   },
   {
@@ -48,7 +50,7 @@ export const LOCATION_PAGES = [
     path: '/milk-delivery-karanjade',
     title: 'Fresh Cow Milk (Pouch) Delivery in Karanjade | MilQuuFresh',
     description:
-      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near Karanjade. Delivered 4–7 AM with ₹0 delivery fee—subscribe online.',
+      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near Karanjade. Delivered 4–7 AM with ₹0 delivery fee—subscribe online.`,
     lastmod: '2026-12-24',
   },
   {
@@ -56,7 +58,7 @@ export const LOCATION_PAGES = [
     path: '/organic-milk-kharghar',
     title: 'Fresh Cow Milk (Pouch) Delivery in Kharghar | MilQuuFresh',
     description:
-      'Best Fresh Cow Milk (Pouch) ₹66/L, buffalo milk & Bilona A2 ghee near Kharghar. Delivered 4–7 AM daily—subscribe or order online.',
+      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, buffalo milk & Bilona A2 ghee near Kharghar. Delivered 4–7 AM daily—subscribe or order online.`,
     lastmod: '2026-12-24',
   },
   {
@@ -64,7 +66,7 @@ export const LOCATION_PAGES = [
     path: '/fresh-cow-milk-belapur',
     title: 'Fresh Cow Milk (Pouch) in CBD Belapur | MilQuuFresh',
     description:
-      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near CBD Belapur. Delivered 4–7 AM daily—subscribe or order online.',
+      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near CBD Belapur. Delivered 4–7 AM daily—subscribe or order online.`,
     lastmod: '2026-12-24',
   },
   {
@@ -72,7 +74,7 @@ export const LOCATION_PAGES = [
     path: '/farm-fresh-milk-nerul',
     title: 'Fresh Cow Milk (Pouch) Delivery in Nerul | MilQuuFresh',
     description:
-      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near Nerul. Delivered 4–7 AM daily—start your subscription online.',
+      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near Nerul. Delivered 4–7 AM daily—start your subscription online.`,
     lastmod: '2026-12-24',
   },
   {
@@ -86,7 +88,7 @@ export const LOCATION_PAGES = [
   {
     areaSlug: 'kamothe',
     path: '/milk-delivery-kamothe',
-    title: 'Fresh Milk Delivery in Kamothe | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) Delivery in Kamothe | MilQuuFresh',
     description:
       'Daily cow milk, buffalo milk, paneer and desi ghee delivered across all sectors of Kamothe by MilQuuFresh.',
     lastmod: '2026-12-18',

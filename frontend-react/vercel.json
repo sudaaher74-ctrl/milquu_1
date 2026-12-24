@@ -8,6 +8,15 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/:area(admin|delivery|chatbot|app|login|register|account|cart|offline)/:rest*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -21,12 +30,17 @@
       ],
       "destination": "https://milquufresh.in/$1",
       "permanent": true
+    },
+    {
+      "source": "/free-sample",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:area(admin|delivery|chatbot|app|login|register|account|cart|offline)/:rest*",
+      "destination": "/app-shell.html"
     }
   ]
 }

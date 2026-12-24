@@ -1,3 +1,4 @@
+import { perLitre, packPrice, A2, POUCH, BUFFALO, GHEE } from '../../data/prices';
 import SeoGuideTemplate from '../../components/seo/SeoGuideTemplate';
 
 export const OfficeMilkSupplierNaviMumbai = () => (
@@ -6,7 +7,7 @@ export const OfficeMilkSupplierNaviMumbai = () => (
     badge="B2B Office Pantry Supply"
     title="Office Tea & Coffee Milk Supplier in Navi Mumbai"
     subtitle="Reliable 6:00 AM doorstep milk delivery for corporate offices, IT parks, coworking spaces, and commercial towers across CBD Belapur, Vashi, Airoli, Kharghar, and Panvel."
-    quickAnswer="MilQuuFresh supplies fresh, unadulterated Cow Milk (₹66/L) and Buffalo Milk (₹90/L) to corporate office pantries in Navi Mumbai before 7:00 AM with convenient Cash on Delivery (COD) and instant UPI payment on delivery."
+    quickAnswer={`MilQuuFresh supplies fresh, unadulterated Cow Milk (${perLitre(POUCH)}) and Buffalo Milk (${perLitre(BUFFALO)}) to corporate office pantries in Navi Mumbai before 7:00 AM with convenient Cash on Delivery (COD) and instant UPI payment on delivery.`}
     comparisonTable={{
       heading: 'Office Pantry Supply Plans',
       headers: ['Plan Tier', 'Recommended Office Size', 'Daily Volume', 'Payment Mode'],
@@ -54,8 +55,8 @@ export const BulkMilkHotelsCafesNaviMumbai = () => (
         heading: 'Why Cafes, Bakeries & Restaurants Choose MilQuuFresh',
         body: 'Consistent milk fat and zero water adulteration directly improve espresso microfoam, chai thickness, and homemade paneer/curd yield.',
         bullets: [
-          'Pure Buffalo Milk (₹90/L) for thick coffee froth, rabri, kheer, and mithai',
-          'Pure Cow Milk (₹66/L) for daily tea, bakery batters, and kitchen prep',
+          `Pure Buffalo Milk (${perLitre(BUFFALO)}) for thick coffee froth, rabri, kheer, and mithai`,
+          `Pure Cow Milk (${perLitre(POUCH)}) for daily tea, bakery batters, and kitchen prep`,
           'Fresh Malai Paneer & Dahi delivered on the same morning dispatch'
         ]
       }
@@ -77,12 +78,12 @@ export const A2VsRegularCowMilk = () => (
     badge="AI & Nutrition Guide"
     title="A2 Gir Cow Milk vs Regular Cow Milk: Which Is Better for Your Family?"
     subtitle="A clear, science-backed comparison of A2 beta-casein Gir cow milk vs regular cow milk, digestion, price in Navi Mumbai, and daily delivery."
-    quickAnswer="A2 Cow Milk (₹90/L at MilQuuFresh) comes from indigenous Gir cows carrying only the A2 beta-casein protein, which many people find gentler on digestion. Regular Pure Cow Milk (₹66/L) is a balanced, lighter everyday milk ideal for families, tea, and coffee."
+    quickAnswer={`A2 Cow Milk (${perLitre(A2)} at MilQuuFresh) comes from indigenous Gir cows carrying only the A2 beta-casein protein, which many people find gentler on digestion. Regular Pure Cow Milk (${perLitre(POUCH)}) is a balanced, lighter everyday milk ideal for families, tea, and coffee.`}
     comparisonTable={{
       heading: 'A2 Cow Milk vs Regular Cow Milk Comparison',
       headers: ['Feature', 'A2 Gir Cow Milk', 'Pure Cow Milk'],
       rows: [
-        ['Price (1 Litre)', '₹90 / Litre', '₹66 / Litre'],
+        ['Price (1 Litre)', perLitre(A2), perLitre(POUCH)],
         ['Beta-Casein Protein', '100% A2 protein (Gir cow)', 'Standard A1/A2 cow milk'],
         ['Best For', 'Children, seniors, sensitive digestion', 'Everyday family use, tea & coffee'],
         ['Delivery Window', '4:00 AM – 7:00 AM IST', '4:00 AM – 7:00 AM IST']
@@ -158,7 +159,7 @@ export const BuffaloGheeGuide = () => (
     badge="Traditional Dairy Guide"
     title="Pure Buffalo Ghee vs Bilona A2 Cow Ghee in Navi Mumbai"
     subtitle="Understand traditional buffalo ghee vs Vedic Bilona A2 Gir Cow Ghee, nutrition, cooking uses, and how to reserve small-batch ghee in Navi Mumbai."
-    quickAnswer="MilQuuFresh crafts small-batch Bilona A2 Cow Ghee (₹850 / 500g) from cultured Gir cow curd and delivers fresh dairy across Panvel, New Panvel, Kharghar, CBD Belapur, Nerul & Karanjade. Looking for pure Buffalo Ghee? Join our WhatsApp waitlist for upcoming buffalo ghee batches."
+    quickAnswer={`MilQuuFresh crafts small-batch Bilona A2 Cow Ghee (${packPrice(GHEE)}) from cultured Gir cow curd and delivers fresh dairy across Panvel, New Panvel, Kharghar, CBD Belapur, Nerul & Karanjade. Looking for pure Buffalo Ghee? Join our WhatsApp waitlist for upcoming buffalo ghee batches.`}
     comparisonTable={{
       heading: 'Buffalo Ghee vs Bilona A2 Cow Ghee',
       headers: ['Feature', 'Pure Buffalo Ghee', 'Bilona A2 Cow Ghee'],
@@ -166,13 +167,13 @@ export const BuffaloGheeGuide = () => (
         ['Color & Texture', 'Rich white-cream, dense danedaar', 'Golden yellow, light & aromatic'],
         ['Traditional Use', 'Sweets, parathas, high-calorie diets', 'Daily tadka, rotis, kids & elders'],
         ['Milk Source', 'Full-cream buffalo milk (6.5% fat)', 'Indigenous Gir A2 cow milk'],
-        ['Availability', 'On-demand / Priority Waitlist', 'Small-batch (₹850 / 500g, waitlist)']
+        ['Availability', 'On-demand / Priority Waitlist', `Small-batch (${packPrice(GHEE)}, waitlist)`]
       ]
     }}
     faqs={[
       {
         question: 'Does MilQuuFresh offer pure Buffalo Ghee in Navi Mumbai?',
-        answer: 'Our primary ghee offering is small-batch Bilona A2 Cow Ghee (₹850 / 500g). For pure Buffalo Ghee enquiries or bulk orders in Navi Mumbai, message us on WhatsApp (+91 87670 67884) to join the batch waitlist.'
+        answer: `Our primary ghee offering is small-batch Bilona A2 Cow Ghee (${packPrice(GHEE)}). For pure Buffalo Ghee enquiries or bulk orders in Navi Mumbai, message us on WhatsApp (+91 87670 67884) to join the batch waitlist.`
       },
       {
         question: 'Which areas in Navi Mumbai do you deliver ghee to?',

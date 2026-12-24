@@ -125,7 +125,7 @@ const LocationLandingTemplate = ({
               <Truck size={28} />
             </div>
             <h3 className="font-bold text-gray-900 text-lg">Free Daily Delivery</h3>
-            <p className="text-sm text-gray-500">Before 8:00 AM</p>
+            <p className="text-sm text-gray-500">4:00 AM – 7:00 AM</p>
           </motion.div>
           <motion.div variants={itemVariants} className="flex flex-col items-center group">
             <div className="w-16 h-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-green-100 transition-all shadow-sm">

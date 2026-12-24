@@ -20,10 +20,7 @@ const OurProcess = () => {
         <div className="absolute bottom-1/4 -right-20 w-[500px] h-[500px] rounded-full blur-[120px] bg-milquu-gold/10 opacity-50"></div>
       </div>
       <SEOHead
-        title="Our Process | MilQuu Fresh"
-        description="See how MilQuu Fresh takes an order from trusted suppliers to your doorstep — choose, order, prepare, deliver."
-        keywords="milk delivery process, dairy delivery process, MilQuu Fresh how it works"
-        canonical="https://milquufresh.in/our-process"
+        path="/our-process"
         schema={schema}
       />
 

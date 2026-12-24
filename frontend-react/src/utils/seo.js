@@ -32,3 +32,8 @@ export const isCrawlerUserAgent = (ua) => CRAWLER_RE.test(ua || '');
 
 export const isCrawler = () =>
   typeof navigator !== 'undefined' && isCrawlerUserAgent(navigator.userAgent);
+
+/** Remove the head tags written into the static HTML (scripts/prerender-seo.js). */
+export const dropPrerenderedHead = () => {
+  document.head.querySelectorAll('[data-prerendered]').forEach((tag) => tag.remove());
+};

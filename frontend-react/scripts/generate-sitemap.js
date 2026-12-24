@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sitemapEntries } from '../src/data/seo-routes.js';
+import { perLitre } from '../src/data/prices.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -46,3 +47,11 @@ ${xmlUrls}
 
 fs.writeFileSync(PUBLIC_SITEMAP, sitemapXml, 'utf-8');
 console.log(`✅ Generated valid sitemap with ${entries.length} indexable URLs at: ${PUBLIC_SITEMAP}`);
+
+// llms.txt quotes milk prices: keep them equal to the shop's.
+const LLMS = path.join(ROOT_DIR, 'public', 'llms.txt');
+const llms = fs.readFileSync(LLMS, 'utf-8').replace(
+  /\(₹[\d,]+\/L\)(: https:\/\/milquufresh\.in\/product\/([a-z0-9-]+))/g,
+  (_, rest, slug) => `(${perLitre(slug)})${rest}`
+);
+fs.writeFileSync(LLMS, llms, 'utf-8');

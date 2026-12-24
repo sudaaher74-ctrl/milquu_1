@@ -20,10 +20,7 @@ const OurFarm = () => {
         <div className="absolute bottom-1/4 -right-20 w-[500px] h-[500px] rounded-full blur-[120px] bg-milquu-gold/10 opacity-50"></div>
       </div>
       <SEOHead
-        title="Our Sourcing | MilQuu Fresh"
-        description="MilQuu Fresh works with trusted milk-processing partners and dairy suppliers to bring everyday fresh essentials to your doorstep."
-        keywords="trusted milk suppliers, fresh dairy suppliers, MilQuu Fresh sourcing"
-        canonical="https://milquufresh.in/our-farm"
+        path="/our-farm"
         schema={schema}
       />
 
