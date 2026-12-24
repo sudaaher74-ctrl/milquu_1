@@ -5,7 +5,11 @@ import { ArrowLeft, ShoppingCart } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import api from '../utils/api.js';
 import SEOHead from '../components/seo/SEOHead';
+import { productSEOData } from '../data/products-seo.js';
 import { trackSelectItem, trackAddToCart } from '../utils/analytics';
+
+// Pages Google may show, described in the same words as on the product page.
+const GUIDE = Object.values(productSEOData).filter((p) => !p.robots?.includes('noindex'));
 
 // Product category metadata
 const categoryMeta = {
@@ -283,6 +287,20 @@ const CategoryListing = () => {
             )
           ))
         )}
+
+        <section className="max-w-5xl mx-auto border-t border-gray-200 pt-12">
+          <h2 className="text-3xl font-serif font-bold text-gray-900 mb-8 text-center">Which one is right for you?</h2>
+          <div className="grid md:grid-cols-2 gap-x-12 gap-y-8">
+            {GUIDE.map((p) => (
+              <div key={p.slug}>
+                <h3 className="text-lg font-serif font-bold text-gray-900 mb-2">
+                  <Link to={`/product/${p.slug}`} className="hover:text-milquu-blue transition-colors">{p.displayName || p.name}</Link>
+                </h3>
+                <p className="text-gray-600 font-sans text-sm leading-relaxed">{p.guide || p.details}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
       </div>
     </div>

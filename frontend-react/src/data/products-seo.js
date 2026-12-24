@@ -251,6 +251,8 @@ export const productSEOData = {
       'Order with your daily milk or on its own across Panvel, New Panvel & Navi Mumbai',
       'Small-batch farm ghee — high demand batches sell out fast; priority waitlist available',
     ],
+    guide:
+      'Bilona ghee is made differently from ghee produced from cream: A2 milk is first set into curd, the curd is hand-churned to separate butter, and the butter is slowly heated to make ghee.',
     details:
       'Bilona ghee is made differently from ghee produced from cream: A2 milk is first set into curd, the curd is hand-churned to separate butter, and the butter is slowly heated to make ghee. This is the method MilQuuFresh follows for its trusted pure bilona A2 cow ghee in Panvel, New Panvel, and Navi Mumbai. Because every batch is slow-churned in limited quantities without industrial shortcuts, fresh drops regularly sell out within 10 to 15 minutes—making our priority waitlist the best way to reserve your jar.',
     storage:

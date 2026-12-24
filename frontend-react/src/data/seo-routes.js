@@ -258,7 +258,7 @@ const staticEntries = () => [
       'Browse MilQuuFresh A2 Gir cow milk, fresh cow milk, buffalo milk, desi ghee and paneer. See prices and order online or start a daily subscription.',
     h1: 'MilQuuFresh Products',
     summary: 'Milk, ghee, paneer and other dairy from MilQuuFresh, delivered across Navi Mumbai.',
-    lastmod: '2026-10-12',
+    lastmod: '2026-12-24',
     source: 'src/pages/CategoryListing.jsx',
     schema: [
       buildBreadcrumbSchema([
