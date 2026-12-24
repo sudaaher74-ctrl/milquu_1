@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import api from '../utils/api.js';
 import SEOHead from '../components/seo/SEOHead';
 import { productSEOData } from '../data/products-seo.js';
+import { SHOP } from '../data/shop.generated.js';
 import { trackSelectItem, trackAddToCart } from '../utils/analytics';
 
 // Pages Google may show, described in the same words as on the product page.
@@ -27,7 +28,21 @@ const categoryMeta = {
   }
 };
 
-const ProductCard = ({ product, index, category, getProductSlug, addToCart }) => {
+// Milk in "milk", other dairy in "by-products"; vegetables are not sold here.
+const groupProducts = (rows) => {
+  const grouped = {
+    'milk': { ...categoryMeta['milk'], products: [] },
+    'by-products': { ...categoryMeta['by-products'], products: [] }
+  };
+  rows.forEach(p => {
+    const cat = (p.category || '').toLowerCase().trim();
+    if (cat.includes('vegetable') || cat.includes('veggie')) return;
+    grouped[cat.includes('milk') ? 'milk' : 'by-products'].products.push(p);
+  });
+  return grouped;
+};
+
+const ProductCard = ({ product, index, category, getProductSlug, addToCart, live }) => {
   const isMilk = (product.name || '').toLowerCase().includes('milk');
   const [selectedUnit, setSelectedUnit] = useState('1 Litre');
 
@@ -82,7 +97,7 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart }) =>
           className="relative h-[110px] sm:h-[180px] lg:h-[240px] w-full flex justify-center items-center mb-4 sm:mb-6 cursor-pointer"
         >
           {/* Coming Soon Badge */}
-          {isOutOfStock && (
+          {live && isOutOfStock && (
             <div className="absolute top-2 right-2 z-30 bg-amber-100 text-amber-800 text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-amber-200">
               COMING SOON
             </div>
@@ -141,7 +156,9 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart }) =>
           {!isMilk && <div className="mb-4 sm:mb-6 h-[50px] sm:h-[34px]"></div>}
           
           {/* Premium CTA Button / Notify on WhatsApp when Coming Soon */}
-          {isOutOfStock ? (
+          {!live ? (
+            <div className="h-[32px] sm:h-[48px] w-full rounded-lg sm:rounded-xl bg-gray-50" aria-hidden="true"></div>
+          ) : isOutOfStock ? (
             <a
               href={`https://wa.me/918767067884?text=${encodeURIComponent(`Hi MilQuuFresh, please notify me when ${product.name} is back in stock.`)}`}
               target="_blank"
@@ -168,8 +185,9 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart }) =>
 
 const CategoryListing = () => {
   const { addToCart } = useCart();
-  const [categories, setCategories] = useState({});
-  const [loading, setLoading] = useState(true);
+  // Starts from the list saved at build time; stock and buying wait for the live one.
+  const [categories, setCategories] = useState(() => groupProducts(SHOP));
+  const [live, setLive] = useState(false);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const categoryFilter = searchParams.get('category'); // 'milk' or 'by-products'
@@ -192,29 +210,10 @@ const CategoryListing = () => {
       try {
         const { data } = await api.get('/api/products');
         
-        // Group by category — milk in "milk", other dairy in "by-products"
-        const grouped = {
-          'milk': { ...categoryMeta['milk'], products: [] },
-          'by-products': { ...categoryMeta['by-products'], products: [] }
-        };
-
-        data.forEach(p => {
-          const cat = (p.category || '').toLowerCase().trim();
-          if (cat === 'vegetables' || cat.includes('vegetable') || cat.includes('veggie')) {
-            return;
-          }
-          if (cat === 'milk' || cat.includes('milk')) {
-            grouped['milk'].products.push(p);
-          } else {
-            grouped['by-products'].products.push(p);
-          }
-        });
-        
-        setCategories(grouped);
+        setCategories(groupProducts(data));
+        setLive(true);
       } catch (error) {
         console.error('Error fetching products', error);
-      } finally {
-        setLoading(false);
       }
     };
     fetchProducts();
@@ -255,11 +254,7 @@ const CategoryListing = () => {
           </motion.div>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center items-center py-32">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-milquu-blue"></div>
-          </div>
-        ) : (
+        {
           Object.entries(categories)
             .filter(([key]) => !categoryFilter || key === categoryFilter)
             .map(([key, category]) => (
@@ -280,13 +275,14 @@ const CategoryListing = () => {
                       category={category}
                       getProductSlug={getProductSlug}
                       addToCart={addToCart}
+                      live={live}
                     />
                   ))}
                 </div>
               </div>
             )
           ))
-        )}
+        }
 
         <section className="max-w-5xl mx-auto border-t border-gray-200 pt-12">
           <h2 className="text-3xl font-serif font-bold text-gray-900 mb-8 text-center">Which one is right for you?</h2>
