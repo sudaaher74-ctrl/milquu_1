@@ -575,6 +575,16 @@ const Subscription = () => {
               <button 
                 type="submit" 
                 disabled={isSubmitting}
+                onClick={() => {
+                  const sel = products.find(p => p.id === selectedProduct);
+                  if (sel) {
+                    trackSubscribe({
+                      frequency: selectedFreq,
+                      value: (selectedUnit === '500 ml' ? Math.ceil(sel.basePrice / 2) : sel.basePrice) * quantity,
+                      items: [{ id: sel.id, name: sel.name, price: sel.basePrice, quantity }],
+                    });
+                  }
+                }}
                 className="w-full relative group/btn overflow-hidden rounded-full p-[1px] disabled:opacity-60 disabled:cursor-wait"
               >
                 <span className="absolute inset-0 bg-gradient-to-r from-milquu-cream via-milquu-gold/40 to-milquu-cream rounded-full opacity-80 group-hover/btn:opacity-100 transition-opacity duration-300"></span>

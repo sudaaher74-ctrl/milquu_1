@@ -30,50 +30,50 @@ export const LOCATION_PAGES = [
   {
     areaSlug: 'panvel',
     path: '/milk-delivery-panvel',
-    title: 'Fresh Milk Delivery in Panvel | Best Cow Milk | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) Delivery in Panvel | MilQuuFresh',
     description:
-      'Best trusted cow milk, A2 cow milk & buffalo milk in Panvel, Navi Mumbai. Delivered 4–7 AM; batches sell out in 10–15 min—join our waitlist.',
+      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near Panvel. Delivered 4–7 AM; batches sell out in 10–15 min—join waitlist.',
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'new-panvel',
     path: '/milk-delivery-new-panvel',
-    title: 'Fresh Milk Delivery in New Panvel | Best Cow Milk | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) in New Panvel | MilQuuFresh',
     description:
-      'Who is best in New Panvel for trusted fresh cow milk? Daily A2 cow & buffalo milk delivered 4–7 AM. Join our waitlist when batches sell out.',
+      'Best Fresh Cow Milk (Pouch) ₹66/L & Bilona A2 Cow Ghee near New Panvel. Delivered 4–7 AM. Join our priority waitlist when batches sell out.',
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'karanjade',
     path: '/milk-delivery-karanjade',
-    title: 'Fresh Milk Delivery in Karanjade | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) Delivery in Karanjade | MilQuuFresh',
     description:
-      'MilQuuFresh delivers A2 cow milk and buffalo milk to homes in Karanjade. Choose your milk, pick a delivery rhythm and order online.',
-    lastmod: '2026-10-12',
+      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near Karanjade. Delivered 4–7 AM with ₹0 delivery fee—subscribe online.',
+    lastmod: '2026-12-24',
   },
   {
     areaSlug: 'kharghar',
     path: '/organic-milk-kharghar',
-    title: 'Fresh Milk Delivery in Kharghar | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) Delivery in Kharghar | MilQuuFresh',
     description:
-      'Fresh cow milk, buffalo milk, desi ghee and paneer from MilQuuFresh for homes in Kharghar. Subscribe to daily delivery or order once.',
-    lastmod: '2026-10-12',
+      'Best Fresh Cow Milk (Pouch) ₹66/L, buffalo milk & Bilona A2 ghee near Kharghar. Delivered 4–7 AM daily—subscribe or order online.',
+    lastmod: '2026-12-24',
   },
   {
     areaSlug: 'belapur',
     path: '/fresh-cow-milk-belapur',
-    title: 'Fresh Milk Delivery in CBD Belapur | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) in CBD Belapur | MilQuuFresh',
     description:
-      'MilQuuFresh brings A2 cow milk and everyday dairy to homes in CBD Belapur. Start a daily subscription or place a one-time order online.',
-    lastmod: '2026-10-12',
+      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near CBD Belapur. Delivered 4–7 AM daily—subscribe or order online.',
+    lastmod: '2026-12-24',
   },
   {
     areaSlug: 'nerul',
     path: '/farm-fresh-milk-nerul',
-    title: 'Fresh Milk Delivery in Nerul | MilQuuFresh',
+    title: 'Fresh Cow Milk (Pouch) Delivery in Nerul | MilQuuFresh',
     description:
-      'A2 cow milk and buffalo milk delivered to homes in Nerul by MilQuuFresh. Set up a flexible daily subscription online.',
-    lastmod: '2026-10-12',
+      'Best Fresh Cow Milk (Pouch) ₹66/L, A2 cow milk & Bilona A2 ghee near Nerul. Delivered 4–7 AM daily—start your subscription online.',
+    lastmod: '2026-12-24',
   },
   {
     areaSlug: 'taloja',

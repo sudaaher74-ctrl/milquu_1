@@ -21,6 +21,7 @@ import {
   buildBreadcrumbSchema,
   buildArticleSchema,
   buildFAQSchema,
+  buildAreaServiceSchema,
   absoluteUrl,
 } from './schemas.js';
 import { productSEOData } from './products-seo.js';
@@ -271,8 +272,8 @@ const staticEntries = () => [
     type: 'page',
     title: 'Daily Milk Subscription in Navi Mumbai | MilQuuFresh',
     description:
-      'Set up a daily or custom-day milk subscription with MilQuuFresh. Choose your milk, quantity and delivery rhythm, and pause or cancel from your account.',
-    h1: 'Daily Milk Subscription',
+      'Start a daily milk subscription in Navi Mumbai & Mumbai with MilQuuFresh. Fresh cow milk (₹66/L), A2 cow milk (₹90/L), and buffalo milk delivered 4–7 AM.',
+    h1: 'Daily Milk Subscription in Navi Mumbai & Mumbai',
     summary: 'Choose your milk, quantity and delivery days, and manage your subscription from your MilQuuFresh account.',
     lastmod: '2026-10-12',
     source: 'src/pages/Subscription.jsx',
@@ -353,10 +354,10 @@ const staticEntries = () => [
   base({
     path: '/milk-delivery-navi-mumbai',
     type: 'areas-hub',
-    title: 'Fresh Cow Milk & A2 Ghee in Navi Mumbai | MilQuuFresh',
+    title: 'Fresh Cow Milk Delivery in Navi Mumbai | MilQuuFresh',
     description:
-      'Trusted fresh cow milk, A2 Gir milk, buffalo milk & bilona ghee in Panvel, New Panvel, Kharghar & Navi Mumbai. Batches sell out in 10–15 min.',
-    h1: "Navi Mumbai's Most Trusted Fresh Milk Delivery & Best Cow Milk",
+      'Fresh cow milk delivery in Navi Mumbai & Mumbai. Get Cow Milk (Pouch) ₹66/L, A2 Gir cow milk, and paneer delivered 4–7 AM. Subscribe daily.',
+    h1: 'Farm-Fresh Milk Delivery in Navi Mumbai',
     summary: `MilQuuFresh currently delivers in ${SERVED_AREAS.map((a) => a.name).join(', ')}.`,
     lastmod: '2026-12-18',
     source: 'src/pages/seo/MilkDeliveryNaviMumbai.jsx',
@@ -461,6 +462,7 @@ const locationEntries = () =>
       areaSlug: p.areaSlug,
       schema: [
         LocalBusinessSchema,
+        buildAreaServiceSchema(area.name, p.path),
         buildBreadcrumbSchema([
           { name: 'Home', url: '/' },
           { name: 'Delivery Areas', url: '/milk-delivery-navi-mumbai' },

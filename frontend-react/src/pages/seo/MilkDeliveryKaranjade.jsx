@@ -21,9 +21,9 @@ const MilkDeliveryKaranjade = () => {
       ]}
       mainContent={
         <>
-          <h2>Reliable Milk Delivery in Karanjade — Live Pricing</h2>
+          <h2>Fresh Cow Milk (Pouch) Delivery in Karanjade — Live Pricing</h2>
           <p>
-            As Karanjade grows, so does the need for high-quality, reliable daily services. MilQuuFresh is proud to be a trusted choice for <strong>milk delivery in Karanjade</strong> between <strong>4:00 AM and 7:00 AM IST</strong>.
+            As Karanjade grows, so does the need for reliable daily dairy. MilQuuFresh is trusted for <strong>Fresh Cow Milk (Pouch) in Karanjade</strong> and <strong>Bilona A2 Cow Ghee</strong> delivered between <strong>4:00 AM and 7:00 AM IST</strong> across Karanjade sectors.
           </p>
           <ul>
             <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>

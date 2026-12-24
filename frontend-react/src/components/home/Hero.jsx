@@ -1,7 +1,8 @@
 import 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { trackGenerateLead, trackContact } from '../../utils/analytics';
 
 const Hero = () => {
   const navigate = useNavigate();
@@ -70,20 +71,33 @@ const Hero = () => {
               Fresh milk and dairy essentials sourced from trusted partners, delivered to your doorstep with the convenience your everyday routine deserves.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => navigate('/products')}
-                className="w-full sm:w-auto px-8 py-4 bg-milquu-blue hover:bg-blue-900 text-white rounded-full font-sans font-bold transition-all duration-300 shadow-lg hover:shadow-2xl hover:-translate-y-1 flex items-center justify-center group text-base"
+                className="w-full sm:w-auto px-7 py-4 bg-milquu-blue hover:bg-blue-900 text-white rounded-full font-sans font-bold transition-all duration-300 shadow-lg hover:shadow-2xl hover:-translate-y-1 flex items-center justify-center group text-base"
               >
                 Shop Fresh
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
               <button 
                 onClick={() => navigate('/subscribe')}
-                className="w-full sm:w-auto px-8 py-4 bg-white/80 hover:bg-white text-milquu-dark border border-gray-200 rounded-full font-sans font-bold transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-1 text-center text-base"
+                className="w-full sm:w-auto px-7 py-4 bg-white/80 hover:bg-white text-milquu-dark border border-gray-200 rounded-full font-sans font-bold transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-1 text-center text-base"
               >
                 Start Subscription
               </button>
+              <a
+                href="https://wa.me/918767067884?text=Hi%20MilQuuFresh%2C%20I%20would%20like%20to%20order%20fresh%20milk."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  trackGenerateLead('hero_whatsapp_order');
+                  trackContact('whatsapp', 'hero');
+                }}
+                className="w-full sm:w-auto px-6 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-sans font-bold transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-1 flex items-center justify-center gap-2 text-base"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Order on WhatsApp
+              </a>
             </div>
           </motion.div>
         </div>

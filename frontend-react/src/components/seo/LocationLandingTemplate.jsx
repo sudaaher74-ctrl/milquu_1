@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { MapPin, Truck, ShieldCheck, Clock, CheckCircle2, ChevronRight } from 'lucide-react';
 import SEOHead from '../seo/SEOHead';
 import StickyMobileCTA from '../seo/StickyMobileCTA';
-import { LocalBusinessSchema, buildFAQSchema, buildBreadcrumbSchema, commonFAQs } from '../../data/schemas';
+import { LocalBusinessSchema, buildFAQSchema, buildBreadcrumbSchema, buildAreaServiceSchema, commonFAQs } from '../../data/schemas';
 import { LOCATION_PAGES, areaBySlug } from '../../data/locations';
 
 const containerVariants = {
@@ -32,6 +32,7 @@ const LocationLandingTemplate = ({
   // (src/data/seo-routes.js) so they match the prerendered HTML and sitemap.
   const schema = [
     LocalBusinessSchema,
+    buildAreaServiceSchema(locationName, path),
     buildFAQSchema(combinedFAQs),
     buildBreadcrumbSchema([
       { name: 'Home', url: '/' },
@@ -82,7 +83,7 @@ const LocationLandingTemplate = ({
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl md:text-7xl font-bold font-serif mb-8 leading-tight drop-shadow-lg"
           >
-            Premium Fresh Milk Delivery in <span className="text-yellow-400">{locationName}</span>
+            Fresh Cow Milk (Pouch) &amp; Dairy Delivery in <span className="text-yellow-400">{locationName}</span>
           </motion.h1>
           
           <motion.p 

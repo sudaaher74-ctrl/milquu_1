@@ -21,9 +21,9 @@ const FarmFreshMilkNerul = () => {
       ]}
       mainContent={
         <>
-          <h2>Fresh Milk Delivery in Nerul — Morning Schedule &amp; Pricing</h2>
+          <h2>Fresh Cow Milk (Pouch) Delivery in Nerul — Morning Schedule &amp; Pricing</h2>
           <p>
-            MilQuuFresh provides <strong>fresh milk delivery in Nerul</strong> between <strong>4:00 AM and 7:00 AM IST</strong>, sourced through trusted partners and delivered to your door with free delivery and 0% GST.
+            MilQuuFresh provides <strong>Fresh Cow Milk (Pouch) in Nerul</strong> (Nerul East &amp; Nerul West) and <strong>Bilona A2 Cow Ghee</strong> between <strong>4:00 AM and 7:00 AM IST</strong>, delivered fresh with ₹0 delivery fee and 0% GST.
           </p>
           <ul>
             <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>

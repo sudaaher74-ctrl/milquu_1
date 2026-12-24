@@ -3,6 +3,7 @@ import { RHYTHMS, DELIVERY_SLOTS, FALLBACK_AREAS, decorate, DEFAULT_POPULAR_PROD
 import { addDays, dayKey, startOfDay, fromKey } from './dates';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
+import { trackAddToCart, trackSubscribe, trackPurchase } from '../../utils/analytics';
 
 import { DailyContext, countItems, SAVINGS_PERCENT } from './DailyContext';
 
@@ -318,6 +319,9 @@ export function DailyProvider({ children }) {
       return;
     }
     bumpCart(id, 1);
+    if (p) {
+      trackAddToCart({ id: p.id || id, name: p.name, price: p.price, category: p.cat });
+    }
     flash(`${products[id]?.name ?? 'Item'} added to tomorrow`);
   };
 
@@ -401,6 +405,16 @@ export function DailyProvider({ children }) {
     });
 
     setSubscriptions((subs) => [...subs, data]);
+    trackSubscribe({
+      frequency: draft.rhythm,
+      value: Object.entries(draft.crate).reduce((t, [pid, q]) => t + (Number(products[pid]?.price || 0) * q), 0),
+      items: Object.entries(draft.crate).map(([pid, q]) => ({
+        id: pid,
+        name: products[pid]?.name || pid,
+        price: products[pid]?.price || 0,
+        quantity: q,
+      })),
+    });
     // The draft has become a real plan; there is nothing left to keep locally.
     setDraft((d) => ({ ...EMPTY_DRAFT, cart: d.cart, wishlist: d.wishlist }));
     flash('Your plan starts tomorrow morning');
@@ -441,6 +455,18 @@ export function DailyProvider({ children }) {
     const { data } = await api.post('/api/users/orders', { items });
     setOrders((list) => [data.order, ...list]);
     setWallet(data.walletBalance);
+    if (data?.order?._id) {
+      trackPurchase({
+        transactionId: data.order._id,
+        value: data.order.totalAmount || items.reduce((t, i) => t + (Number(products[i.product]?.price || 0) * i.quantity), 0),
+        items: items.map((i) => ({
+          id: i.product,
+          name: products[i.product]?.name || i.product,
+          price: products[i.product]?.price || 0,
+          quantity: i.quantity,
+        })),
+      });
+    }
     return data.order;
   };
 

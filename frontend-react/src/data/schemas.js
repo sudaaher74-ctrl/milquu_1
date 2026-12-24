@@ -35,7 +35,7 @@ export const LocalBusinessSchema = {
   '@id': `${BASE_URL}/#localbusiness`,
   name: BRAND_NAME,
   description:
-    'Fresh milk and dairy products delivered to homes in Navi Mumbai, including A2 cow milk, buffalo milk, desi ghee and paneer.',
+    'Fresh milk and dairy products delivered to homes in Navi Mumbai, including Fresh Cow Milk (Pouch), A2 cow milk, buffalo milk, Bilona A2 cow ghee and paneer.',
   url: BASE_URL,
   telephone: PHONE,
   email: EMAIL,
@@ -53,6 +53,19 @@ export const LocalBusinessSchema = {
   areaServed: SERVED_AREAS.map((a) => ({ '@type': 'Place', name: `${a.name}, Navi Mumbai` })),
   sameAs: SOCIAL_PROFILES,
 };
+
+export const buildAreaServiceSchema = (areaName, path) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `Fresh Cow Milk (Pouch) & Dairy Delivery in ${areaName}`,
+  serviceType: 'Daily Fresh Milk & Dairy Delivery',
+  provider: { '@id': `${BASE_URL}/#localbusiness` },
+  areaServed: {
+    '@type': 'Place',
+    name: `${areaName}, Navi Mumbai`,
+  },
+  url: `${BASE_URL}${path}`,
+});
 
 // ─── Organization Schema ─────────────────────────────────────────────────────
 export const OrganizationSchema = {

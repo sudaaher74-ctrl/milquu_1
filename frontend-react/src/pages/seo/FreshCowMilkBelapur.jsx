@@ -22,10 +22,10 @@ const FreshCowMilkBelapur = () => {
       ]}
       mainContent={
         <>
-          <h2>Fresh Cow Milk Delivery in CBD Belapur — Pricing &amp; Schedule</h2>
-          <p>
-            Looking for reliable milk delivery in CBD Belapur? Our <strong>fresh cow milk delivery in Belapur</strong> is sourced through trusted milk-processing partners and delivered between <strong>4:00 AM and 7:00 AM IST</strong> with free doorstep delivery.
-          </p>
+            <h2>Fresh Cow Milk (Pouch) Delivery in CBD Belapur — Pricing &amp; Schedule</h2>
+            <p>
+              Looking for reliable Fresh Cow Milk (Pouch) delivery in CBD Belapur? Our <strong>Fresh Cow Milk (Pouch) in CBD Belapur</strong> is sourced through trusted partners and delivered between <strong>4:00 AM and 7:00 AM IST</strong> across all residential sectors with ₹0 delivery fee.
+            </p>
           <ul>
             <li><strong>Pure Cow Milk:</strong> ₹66 / 1 Litre (₹33 / 500 ml)</li>
             <li><strong>A2 Gir Cow Milk:</strong> ₹90 / 1 Litre (₹45 / 500 ml)</li>
