@@ -1,5 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
+import './fonts.css'
 import './index.css'
 import { RouterProvider, createBrowserRouter, matchRoutes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
@@ -69,11 +71,19 @@ const mount = () => createRoot(document.getElementById('root')).render(
 
 // Keep the page's static HTML on screen until its code is ready. A failed or slow
 // download still mounts the app, which shows its own loading and error states.
+// Phones that go straight to the app have no page on screen to keep, so they
+// start at once.
 Promise.race([
-  preloadPage(matchRoutes(routes, window.location)).catch(() => {}),
+  document.documentElement.classList.contains('to-app') ? undefined : preloadPage(matchRoutes(routes, window.location)).catch(() => {}),
   new Promise((resolve) => setTimeout(resolve, 4000)),
 ]).then(() => {
   document.documentElement.classList.add('app-ready');
-  mount();
+  const copy = document.getElementById('sold-out-first');
+  if (copy) {
+    flushSync(mount); // draw the working screen first, so the swap can't be seen
+    copy.remove();
+  } else {
+    mount();
+  }
   firstPageShown();
 });

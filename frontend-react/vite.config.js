@@ -76,7 +76,7 @@ export default defineConfig({
         // up front; they are cached on first view by the images-cache rule below.
         // Icons come from includeAssets above. Listing a file twice stops the
         // whole service worker, so nothing would be saved for offline use.
-        globPatterns: ['**/*.{js,css,html,ico,svg}'],
+        globPatterns: ['**/*.{js,css,html,ico,svg}', 'assets/{outfit,playfair-display}-latin*.woff2'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB per file
         // The bare app, not index.html: that file is the homepage's own content.
         navigateFallback: '/app-shell.html',

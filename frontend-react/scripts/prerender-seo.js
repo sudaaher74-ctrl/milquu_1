@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSeoEntries } from '../src/data/seo-routes.js';
 import { appPageTitles } from '../src/data/app-page-titles.js';
 import { safeJsonLd, escapeHtml } from '../src/utils/seo.js';
-import { render } from '../dist-ssr/entry-server.js';
+import { render, renderSoldOut } from '../dist-ssr/entry-server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -16,7 +16,13 @@ if (!fs.existsSync(BASE_HTML_PATH)) {
   process.exit(1);
 }
 
-const baseTemplate = fs.readFileSync(BASE_HTML_PATH, 'utf-8');
+// The two fonts nearly all text uses, loaded together with the page.
+const fontLinks = ['outfit-latin-wght-normal', 'playfair-display-latin-wght-normal'].map((name) => {
+  const file = fs.readdirSync(path.join(DIST_DIR, 'assets')).find((f) => f.startsWith(name) && f.endsWith('.woff2'));
+  if (!file) throw new Error(`Font ${name} is not in the build`);
+  return `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${file}">`;
+});
+const baseTemplate = fs.readFileSync(BASE_HTML_PATH, 'utf-8').replace('<title', () => `${fontLinks.join('\n    ')}\n    <title`);
 const entries = buildSeoEntries();
 
 // Head tags get data-prerendered so SEOHead can swap them for its own copy
@@ -55,10 +61,10 @@ const lazyPictures = (html, eager) => {
 // otherwise only ask for once it has started.
 const PHONE = '(max-width: 767px)';
 const DESKTOP = '(min-width: 768px)';
-const preload = (href, media) => `<link rel="preload" as="image" href="${href}" media="${media}" fetchpriority="high">`;
+const preload = (href, media, extra = '') => `<link rel="preload" as="image" href="${href}" media="${media}"${extra}>`;
 const BOTTLE = preload('/img/custom/hero_milk_bottle.webp', PHONE);
 const TOP_PICTURES = {
-  '/': [BOTTLE, preload('/img/hero/home2.webp', DESKTOP)],
+  '/': [BOTTLE, preload('/img/hero/home2.webp', DESKTOP, ' fetchpriority="high"')],
   '/products': [BOTTLE],
 };
 
@@ -87,6 +93,11 @@ const phoneFiles = (screen) => {
     ...css.filter((f) => !baseTemplate.includes(f)).map((f) => `<link rel="preload" as="style" crossorigin href="/${f}" media="${PHONE}">`),
   ];
 };
+
+// Phones see the sold-out screen before the app (AppLayout). This shows it at
+// once instead of a blank page; main.jsx swaps in the working one. It stays in a
+// <template>, so it is not part of the page that search engines read.
+const soldOutFirst = `<template id="sold-out-copy"><div id="sold-out-first" inert>${renderSoldOut()}</div></template><script>try{if(document.documentElement.classList.contains('to-app')&&sessionStorage.getItem('milquu_explore_site')!=='1')document.body.appendChild(document.getElementById('sold-out-copy').content.cloneNode(true))}catch(e){}</script>`;
 
 console.log(`Starting SEO prerender for ${entries.length} pages...`);
 
@@ -135,7 +146,7 @@ for (const entry of entries) {
   const words = textOf(body).split(' ').length;
   if (words < 150) throw new Error(`${entry.path} rendered only ${words} words`);
   if ((body.match(/<h1\b/gi) || []).length !== 1) throw new Error(`${entry.path} must have exactly one h1`);
-  html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>${gate ? soldOutFirst : ''}`);
 
   // 4. Output target
   const targetDir = entry.path === '/' ? DIST_DIR : path.join(DIST_DIR, entry.path.replace(/^\//, ''));

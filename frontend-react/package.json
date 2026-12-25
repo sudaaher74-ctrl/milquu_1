@@ -13,6 +13,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
     "@react-oauth/google": "^0.13.5",
     "@sentry/browser": "^10.58.0",
     "@sentry/react": "^10.58.0",
