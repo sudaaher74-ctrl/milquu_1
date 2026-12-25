@@ -87,7 +87,7 @@ export default function AppLayout() {
   // global one would otherwise render on top of it at the same position.
   const isHome = location.pathname === '/';
 
-  const [soldOutMode, setSoldOutMode] = useState(false);
+  const [soldOutMode, setSoldOutMode] = useState(true);
   const [exploringSite, setExploringSite] = useState(() => {
     try {
       return sessionStorage.getItem('milquu_explore_site') === '1';
@@ -104,6 +104,24 @@ export default function AppLayout() {
       // ignore storage errors
     }
   };
+
+  useEffect(() => {
+    if (!isPublicStorefront) return;
+    let active = true;
+    api
+      .get('/api/waitlist/status')
+      .then((res) => {
+        if (active && typeof res.data?.soldOutMode === 'boolean') {
+          setSoldOutMode(res.data.soldOutMode);
+        }
+      })
+      .catch(() => {
+        // Keep BatchSoldOut visible if API is waking up
+      });
+    return () => {
+      active = false;
+    };
+  }, [isPublicStorefront, location.pathname]);
 
   useEffect(() => {
     const handleUnauthorized = () => {
