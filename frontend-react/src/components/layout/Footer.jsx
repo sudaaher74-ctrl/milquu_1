@@ -22,7 +22,7 @@ const Footer = () => {
           {/* Brand Column */}
           <div className="space-y-5 lg:col-span-2">
             <Link to="/" className="inline-block" aria-label="MilQuuFresh Home">
-              <img src="/brand-logo.jpg" alt="MilQuuFresh" className="h-16 w-auto object-contain rounded-full shadow-md" />
+              <img src="/brand-logo-small.webp" alt="MilQuuFresh" className="h-16 w-auto object-contain rounded-full shadow-md" />
             </Link>
             <p className="text-gray-300 font-sans text-sm leading-relaxed max-w-sm">
               MilQuuFresh delivers farm-fresh, chemical-free A2 Cow Milk, Pure Cow Milk, Buffalo Milk, Bilona A2 Cow Ghee, and Soft Paneer across Navi Mumbai every morning between 4:00 AM and 7:00 AM.

@@ -5,6 +5,7 @@ import SEOHead from '../components/seo/SEOHead';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { trackContact, trackGenerateLead } from '../utils/analytics';
 import { PHONE_NUMBER, CONTACT_EMAIL } from '../data/schemas';
+import { enter } from '../utils/firstPage';
 
 const ContactUs = () => {
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '' });
@@ -44,7 +45,7 @@ const ContactUs = () => {
       <div className="max-w-3xl w-full mx-auto px-6 lg:px-12 relative z-10">
         
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={enter({ opacity: 0, y: 40 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >

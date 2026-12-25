@@ -6,6 +6,7 @@ import SEOHead from '../seo/SEOHead';
 import StickyMobileCTA from '../seo/StickyMobileCTA';
 import { LocalBusinessSchema, buildFAQSchema, buildBreadcrumbSchema, buildAreaServiceSchema, commonFAQs } from '../../data/schemas';
 import { LOCATION_PAGES, areaBySlug } from '../../data/locations';
+import { enter } from '../../utils/firstPage';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -68,7 +69,7 @@ const LocationLandingTemplate = ({
             </ol>
           </nav>
           <motion.div 
-            initial={{ opacity: 0, y: -20 }}
+            initial={enter({ opacity: 0, y: -20 })}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-5 py-2 rounded-full mb-8 shadow-lg"
@@ -78,7 +79,7 @@ const LocationLandingTemplate = ({
           </motion.div>
           
           <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+            initial={enter({ opacity: 0, y: 20 })}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl md:text-7xl font-bold font-serif mb-8 leading-tight drop-shadow-lg"
@@ -87,7 +88,7 @@ const LocationLandingTemplate = ({
           </motion.h1>
           
           <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+            initial={enter({ opacity: 0, y: 20 })}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="text-xl md:text-2xl opacity-90 mb-12 max-w-3xl mx-auto font-light leading-relaxed"
@@ -96,7 +97,7 @@ const LocationLandingTemplate = ({
           </motion.p>
           
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={enter({ opacity: 0, scale: 0.9 })}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.6 }}
             className="flex flex-col sm:flex-row justify-center gap-6"

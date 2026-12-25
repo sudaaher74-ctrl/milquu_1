@@ -44,6 +44,50 @@ const textOf = (html) => html.replace(/<(style|svg)\b[\s\S]*?<\/\1>/gi, ' ').rep
 const PHONE_GATED = new Set(['/', '/products', '/contact', '/subscribe', '/refund-policy']);
 const phoneGate = `<script>if(innerWidth>0&&innerWidth<=767&&!/[?&]site=web/.test(location.search)&&!/bot|crawl|spider|slurp|inspectiontool|mediapartners|facebookexternalhit|bingpreview|lighthouse/i.test(navigator.userAgent))document.documentElement.classList.add('to-app')</script><style>.to-app #root{display:none}.to-app.app-ready #root{display:block}</style>`;
 
+// Pictures load when they are about to be seen. On phones the desktop copy is
+// hidden, so its pictures are never downloaded.
+const lazyPictures = (html, eager) => {
+  let seen = 0;
+  return html.replace(/<img\b(?![^>]*\bloading=)/gi, (tag) => (seen++ < eager ? tag : `${tag} loading="lazy"`));
+};
+
+// The large picture at the top of these pages, which the page's code would
+// otherwise only ask for once it has started.
+const PHONE = '(max-width: 767px)';
+const DESKTOP = '(min-width: 768px)';
+const preload = (href, media) => `<link rel="preload" as="image" href="${href}" media="${media}" fetchpriority="high">`;
+const BOTTLE = preload('/img/custom/hero_milk_bottle.webp', PHONE);
+const TOP_PICTURES = {
+  '/': [BOTTLE, preload('/img/hero/home2.webp', DESKTOP)],
+  '/products': [BOTTLE],
+};
+
+// Phones open the app from these addresses (MobileHomeGate). Naming the app's
+// files here lets them download together instead of one after another.
+const PHONE_SCREENS = { '/': 'Home', '/products': 'Shop', '/contact': 'HelpRefunds', '/subscribe': 'Plan', '/refund-policy': 'HelpRefunds' };
+const MANIFEST_PATH = path.join(DIST_DIR, '.vite/manifest.json');
+const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
+const phoneFiles = (screen) => {
+  const seen = new Set();
+  const js = [];
+  const css = [];
+  const add = (key) => {
+    const file = manifest[key];
+    if (!file) throw new Error(`${key} is not in the build`);
+    if (seen.has(key)) return;
+    seen.add(key);
+    js.push(file.file);
+    css.push(...(file.css || []));
+    (file.imports || []).forEach(add);
+  };
+  add('src/pages/daily/DailyApp.jsx');
+  add(`src/pages/daily/screens/${screen}.jsx`);
+  return [
+    ...js.filter((f) => !baseTemplate.includes(f)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}" media="${PHONE}">`),
+    ...css.filter((f) => !baseTemplate.includes(f)).map((f) => `<link rel="preload" as="style" crossorigin href="/${f}" media="${PHONE}">`),
+  ];
+};
+
 console.log(`Starting SEO prerender for ${entries.length} pages...`);
 
 for (const entry of entries) {
@@ -81,12 +125,13 @@ for (const entry of entries) {
     .join('\n    ');
 
   const gate = PHONE_GATED.has(entry.path) ? phoneGate : '';
-  const headInject = `\n    ${metaTags.join('\n    ')}\n    ${schemaTags}\n    ${gate}\n  </head>`;
+  const pictures = [...(TOP_PICTURES[entry.path] || []), ...(PHONE_SCREENS[entry.path] ? phoneFiles(PHONE_SCREENS[entry.path]) : [])].join('\n    ');
+  const headInject = `\n    ${metaTags.join('\n    ')}\n    ${pictures}\n    ${schemaTags}\n    ${gate}\n  </head>`;
   html = html.replace('</head>', () => headInject);
 
   // 3. The page itself, as visitors see it. A page that can't be rendered stops
   // the build: publishing it empty would hide it from search engines again.
-  const body = bodyMarkup(await render(entry.path));
+  const body = lazyPictures(bodyMarkup(await render(entry.path)), PHONE_GATED.has(entry.path) ? 0 : 2);
   const words = textOf(body).split(' ').length;
   if (words < 150) throw new Error(`${entry.path} rendered only ${words} words`);
   if ((body.match(/<h1\b/gi) || []).length !== 1) throw new Error(`${entry.path} must have exactly one h1`);
@@ -119,4 +164,5 @@ for (const [appPath, title] of Object.entries(appPageTitles)) {
   fs.mkdirSync(targetDir, { recursive: true });
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
 }
+fs.rmSync(path.dirname(MANIFEST_PATH), { recursive: true, force: true });
 console.log(`✅ App titles generated for ${Object.keys(appPageTitles).length} routes.`);

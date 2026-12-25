@@ -5,7 +5,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Phone, Lock, LogIn, ArrowRight } from 'lucide-react';
 import api from '../utils/api';
-import { GoogleLogin } from '@react-oauth/google';
+import GoogleSignIn from '../components/auth/GoogleSignIn';
 
 const Login = () => {
   const [error, setError] = useState('');
@@ -78,7 +78,7 @@ const Login = () => {
           )}
 
           <div className="mb-6 flex justify-center">
-            <GoogleLogin
+            <GoogleSignIn
               onSuccess={handleGoogleSuccess}
               onError={() => setError('Google Login Failed')}
               useOneTap

@@ -8,6 +8,7 @@ import SEOHead from '../components/seo/SEOHead';
 import { productSEOData } from '../data/products-seo.js';
 import { SHOP } from '../data/shop.generated.js';
 import { trackSelectItem, trackAddToCart } from '../utils/analytics';
+import { enter } from '../utils/firstPage';
 
 // Pages Google may show, described in the same words as on the product page.
 const GUIDE = Object.values(productSEOData).filter((p) => !p.robots?.includes('noindex'));
@@ -111,6 +112,8 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart, live
             <img 
               src={product.image} 
               alt={product.name} 
+              loading="lazy"
+              decoding="async"
               className="h-full object-contain drop-shadow-xl group-hover:scale-110 transition-transform duration-500 origin-bottom"
             />
           </motion.div>
@@ -240,7 +243,7 @@ const CategoryListing = () => {
           </Link>
           
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={enter({ opacity: 0, y: -20 })}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >

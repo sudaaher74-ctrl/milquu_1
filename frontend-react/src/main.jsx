@@ -6,15 +6,14 @@ import { HelmetProvider } from 'react-helmet-async'
 import { routes, preloadPage } from './router.jsx'
 import { CartProvider } from './context/CartProvider.jsx'
 import { AuthProvider } from './context/AuthProvider.jsx'
-import * as Sentry from '@sentry/react'
 import './i18n'
 import { initGA } from './utils/analytics'
-import { GoogleOAuthProvider } from '@react-oauth/google'
+import { firstPageShown } from './utils/firstPage'
 
 initGA();
 
 if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({
+  import('@sentry/react').then((Sentry) => Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     integrations: [
       Sentry.browserTracingIntegration(),
@@ -27,39 +26,43 @@ if (import.meta.env.VITE_SENTRY_DSN) {
     // Session Replay
     replaysSessionSampleRate: 0.1, // This sets the sample rate at 10%. You may want to change it to 100% while in development and then sample at a lower rate in production.
     replaysOnErrorSampleRate: 1.0, // If you're not already sampling the entire session, change the sample rate to 100% when sampling sessions where errors occur.
-  });
+  })).catch(() => {});
 }
 
 import { registerSW } from 'virtual:pwa-register'
 
-// Register PWA service worker with auto-update and offline capability
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    console.log('[PWA] New version detected, updating cache and refreshing...');
-    updateSW(true).then(() => {
-      window.location.reload();
-    }).catch(() => {
-      window.location.reload();
-    });
-  },
-  onOfflineReady() {
-    console.log('[PWA] MilQuu is ready for offline usage.');
-  },
-});
+// Offline support and automatic updates. It downloads the app's files, so it
+// waits until the first page has loaded.
+const setUpOffline = () => {
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      console.log('[PWA] New version detected, updating cache and refreshing...');
+      updateSW(true).then(() => {
+        window.location.reload();
+      }).catch(() => {
+        window.location.reload();
+      });
+    },
+    onOfflineReady() {
+      console.log('[PWA] MilQuu is ready for offline usage.');
+    },
+  });
+};
+const afterLoad = () => setTimeout(setUpOffline, 3000);
+if (document.readyState === 'complete') afterLoad();
+else window.addEventListener('load', afterLoad, { once: true });
 
 const router = createBrowserRouter(routes);
 
 const mount = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HelmetProvider>
-      <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || '493263183371-900jeus48uso6k3fs997one5diooao35.apps.googleusercontent.com'}>
         <AuthProvider>
         <CartProvider>
           <RouterProvider router={router} />
         </CartProvider>
       </AuthProvider>
-      </GoogleOAuthProvider>
     </HelmetProvider>
   </StrictMode>,
 )
@@ -72,4 +75,5 @@ Promise.race([
 ]).then(() => {
   document.documentElement.classList.add('app-ready');
   mount();
+  firstPageShown();
 });

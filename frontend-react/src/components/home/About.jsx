@@ -46,7 +46,7 @@ const About = () => {
           >
             <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/60 group">
               <img 
-                src="/img/custom/hero_milk_bottle.jpg" 
+                src="/img/custom/hero_milk_bottle.webp" 
                 alt="Farm Fresh Pure Milk Quality" 
                 className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" 
               />

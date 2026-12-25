@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { trackGenerateLead, trackContact } from '../../utils/analytics';
+import { enter } from '../../utils/firstPage';
 
 const Hero = () => {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const Hero = () => {
         {/* Left Side: Split Image (home3.png) */}
         <div className="relative w-full flex-grow lg:h-full flex items-center justify-center order-1 lg:order-1 px-4 lg:pl-12 lg:pr-4 xl:pl-20 xl:pr-8 mt-4 lg:mt-0">
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9, y: 50 }}
+            initial={enter({ opacity: 0, scale: 0.9, y: 50 })}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
             className="w-full"
@@ -47,13 +48,13 @@ const Hero = () => {
         {/* Right Side: Content */}
         <div className="flex flex-col justify-center px-6 lg:pl-8 lg:pr-12 xl:pl-12 xl:pr-24 pt-8 pb-12 lg:py-0 order-2 lg:order-2 flex-shrink-0">
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={enter({ opacity: 0, x: 30 })}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="glass p-8 md:p-12 rounded-[2rem] border border-white/40 shadow-xl bg-white/40"
           >
             <motion.span 
-              initial={{ opacity: 0, y: 10 }}
+              initial={enter({ opacity: 0, y: 10 })}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
               className="inline-flex items-center py-1.5 px-4 rounded-full bg-green-100/80 backdrop-blur-sm border border-green-200/50 text-green-700 font-sans text-xs md:text-sm font-bold tracking-widest mb-4 lg:mb-6 mt-2 lg:mt-0 shadow-sm"

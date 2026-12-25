@@ -212,7 +212,7 @@ export const DEFAULT_POPULAR_PRODUCTS = [
     plan: priceOf('cow-milk-pouch'),
     stock: 0,
     isOutOfStock: true,
-    img: '/img/products/cowmilkplasticbag.png',
+    img: '/img/products/cowmilkplasticbag.webp',
     cat: 'milk',
   },
   {
@@ -224,7 +224,7 @@ export const DEFAULT_POPULAR_PRODUCTS = [
     plan: 72,
     stock: 0,
     isOutOfStock: true,
-    img: '/img/products/buffalomilkplasticbag.png',
+    img: '/img/products/buffalomilkplasticbag.webp',
     cat: 'milk',
   },
   {
@@ -403,7 +403,7 @@ export const FALLBACK_AREAS = [
 ];
 
 /** Farm photography, reused from the storefront. */
-export const FARM_HERO = '/img/hero/home1.png';
-export const FARM_THUMB = '/img/process/process2.png';
+export const FARM_HERO = '/img/hero/home1.webp';
+export const FARM_THUMB = '/img/process/process2.webp';
 
 export const rupees = (n) => Math.round(n || 0).toLocaleString('en-IN');

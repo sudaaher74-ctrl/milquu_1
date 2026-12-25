@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700;800&display=swap');
-
 /* Organic design-system tokens, scoped to the Milquu app shell so they never
    reach the Tailwind theme the rest of the site is built on. The app runs the
    sage tuning of the system: green is the action colour, the page is a washed

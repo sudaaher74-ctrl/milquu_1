@@ -1,12 +1,25 @@
-import { lazy as reactLazy } from 'react';
-import { Navigate } from 'react-router-dom';
+import { lazy as reactLazy, useState } from 'react';
+import { Navigate, matchRoutes } from 'react-router-dom';
 import AppLayout from './AppLayout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import MobileHomeGate from './components/layout/MobileHomeGate';
+import { opensPhoneApp } from './utils/phoneApp';
 import RequireAccount from './pages/daily/RequireAccount';
 
 // A lazy page that main.jsx can download before the first render (see preloadPage).
-const lazy = (load) => Object.assign(reactLazy(load), { preload: load });
+// Once its code is here, the page renders at once, without the loading spinner
+// that would push the footer up and down again.
+const lazy = (load) => {
+  let loaded = null;
+  const get = () => load().then((m) => { loaded = m.default; return m; });
+  const Later = reactLazy(get);
+  function Page(props) {
+    const [View] = useState(() => loaded || Later); // fixed per visit, so a page never remounts
+    return <View {...props} />;
+  }
+  Page.preload = get;
+  return Page;
+};
 
 // Lazy load all pages to improve mobile load speed significantly
 const Home = lazy(() => import('./pages/Home'));
@@ -281,6 +294,11 @@ export const preloadPage = (matches) => {
   const loads = [];
   const visit = (el) => {
     if (!el?.type) return;
+    // Phones go straight to the app, so they need its code and not this page's.
+    if (el.type === MobileHomeGate && opensPhoneApp()) {
+      matchRoutes(routes, el.props.to || '/app')?.forEach((m) => visit(m.route.element));
+      return;
+    }
     if (el.type.preload) loads.push(el.type.preload());
     [].concat(el.props?.children ?? []).forEach(visit);
   };

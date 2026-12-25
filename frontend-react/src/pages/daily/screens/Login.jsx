@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Screen, TopBar } from '../ui';
 import { useAuth } from '../../../context/AuthContext';
 import api from '../../../utils/api';
-import { GoogleLogin } from '@react-oauth/google';
+import GoogleSignIn from '../../../components/auth/GoogleSignIn';
 
 export default function AppLogin() {
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ export default function AppLogin() {
         {error && <span className="mq-err">{error}</span>}
 
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}>
-          <GoogleLogin
+          <GoogleSignIn
             onSuccess={handleGoogleSuccess}
             onError={() => setError('Google Login Failed')}
             useOneTap

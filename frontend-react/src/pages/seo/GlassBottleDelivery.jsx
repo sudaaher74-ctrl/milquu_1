@@ -6,6 +6,7 @@ import SEOHead from '../../components/seo/SEOHead';
 import { GLASS_BOTTLE } from '../../data/glass-bottle';
 import { productSEOData } from '../../data/products-seo';
 import { SERVED_AREAS } from '../../data/locations';
+import { enter } from '../../utils/firstPage';
 
 const GlassBottleDelivery = () => {
   const cowMilk = productSEOData['farm-fresh-cow-milk'];
@@ -34,7 +35,7 @@ const GlassBottleDelivery = () => {
           </nav>
 
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={enter({ opacity: 0, y: -20 })}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-5 py-2 rounded-full mb-8 shadow-lg"

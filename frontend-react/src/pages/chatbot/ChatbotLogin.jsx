@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { GoogleLogin } from '@react-oauth/google';
+import GoogleSignIn from '../../components/auth/GoogleSignIn';
 import api from '../../utils/api.js';
 import { Mail, Lock, LogIn, Bot, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -119,7 +119,7 @@ const ChatbotLogin = () => {
 
         {/* Google 1-Click Sign In */}
         <div className="mb-4 flex flex-col items-center justify-center w-full">
-          <GoogleLogin
+          <GoogleSignIn
             onSuccess={handleGoogleSuccess}
             onError={() => setError('Google sign-in was cancelled or failed.')}
             useOneTap

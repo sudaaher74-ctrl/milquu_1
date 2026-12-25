@@ -50,7 +50,7 @@ const Navbar = () => {
           {/* Logo */}
           <div className="flex-shrink-0 cursor-pointer">
             <Link to="/">
-              <img src="/brand-logo.jpg" alt="Milquu Fresh" className="h-16 md:h-20 w-auto object-contain rounded-full shadow-sm" />
+              <img src="/brand-logo-small.webp" alt="Milquu Fresh" className="h-16 md:h-20 w-auto object-contain rounded-full shadow-sm" />
             </Link>
           </div>
 

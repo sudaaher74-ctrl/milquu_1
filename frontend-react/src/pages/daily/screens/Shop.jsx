@@ -122,7 +122,7 @@ export default function Shop() {
               right: 0,
               bottom: 0,
               width: '55%',
-              backgroundImage: 'url(/img/custom/hero_milk_bottle.jpg)',
+              backgroundImage: 'url(/img/custom/hero_milk_bottle.webp)',
               backgroundSize: 'cover',
               backgroundPosition: 'center right',
               pointerEvents: 'none',
@@ -259,6 +259,8 @@ export default function Shop() {
                     <img
                       src={p.img}
                       alt={p.name}
+                      loading="lazy"
+                      decoding="async"
                       style={{
                         maxHeight: 105,
                         maxWidth: '90%',

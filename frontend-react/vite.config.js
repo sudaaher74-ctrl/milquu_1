@@ -9,17 +9,13 @@ export default defineConfig({
     react(),
     tailwindcss(),
     ViteImageOptimizer({
+      // The WebP pictures are already compressed (see docs/pictures.md).
+      exclude: /\.webp$/i,
       jpg: {
         quality: 80,
       },
       png: {
         quality: 80,
-      },
-      webp: {
-        lossless: true,
-      },
-      avif: {
-        lossless: true,
       },
     }),
     VitePWA({
@@ -79,13 +75,24 @@ export default defineConfig({
         // to be precached too, so installing the app downloaded all of them
         // up front; they are cached on first view by the images-cache rule below.
         globPatterns: ['**/*.{js,css,html,ico,svg}', 'pwa-*.png', 'brand-logo.jpg'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB (largest JS chunk is ~3 MB)
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MB per file
         // The bare app, not index.html: that file is the homepage's own content.
         navigateFallback: '/app-shell.html',
         additionalManifestEntries: [{ url: '/app-shell.html', revision: String(Date.now()) }],
-        globIgnores: ['index.html'],
+        // Large tools only staff screens use. They are saved after first use
+        // (see 'app-files' below) instead of on every customer's phone.
+        globIgnores: ['index.html', 'assets/{exportUtils,jspdf,html2canvas,CartesianChart,Deliveries,AIChatDashboard}*.js', 'assets/index.es-*.js'],
         navigateFallbackAllowlist: [/^(?!\/__).*/],
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'app-files',
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',
@@ -227,15 +234,16 @@ export default defineConfig({
     })
   ],
   build: {
+    manifest: true, // read by scripts/prerender-seo.js, then removed
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react')) return 'vendor-react';
-            if (id.includes('recharts')) return 'vendor-charts';
-            if (id.includes('jspdf') || id.includes('html2canvas')) return 'vendor-pdf';
-            if (id.includes('tailwindcss') || id.includes('framer-motion') || id.includes('lucide-react')) return 'vendor-ui';
-            return 'vendor-core';
+            // Match the package, not the path: this folder is itself called
+            // "frontend-react". Only what every page needs is named here; the
+            // rest (charts, PDF, maps) stays with the admin pages that use it.
+            const name = id.split('node_modules/').pop();
+            if (/^(react|react-dom|react-router|react-router-dom|scheduler)\//.test(name)) return 'vendor-react';
           }
         }
       }

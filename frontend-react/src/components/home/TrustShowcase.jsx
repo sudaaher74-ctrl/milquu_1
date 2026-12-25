@@ -4,19 +4,19 @@ import { Link } from 'react-router-dom';
 
 const highlights = [
   {
-    image: '/img/banners/morning.png',
+    image: '/img/banners/morning.webp',
     badge: '4:00 AM – 7:00 AM IST',
     title: 'Silent Morning Doorstep Drop',
     caption: 'Placed neatly outside your door before you wake up — zero delivery fees, no minimum order.',
   },
   {
-    image: '/img/custom/hero_milk_bottle.jpg',
+    image: '/img/custom/hero_milk_bottle.webp',
     badge: 'Lab Tested · Pure',
     title: 'Farm-Direct & Chemical-Free',
     caption: 'Sourced fresh from trusted partner farms, chilled immediately, and delivered with 0% GST.',
   },
   {
-    image: '/img/banners/ghee.png',
+    image: '/img/banners/ghee.webp',
     badge: 'Small-Batch Craft',
     title: 'Traditional Bilona & Fresh Dairy',
     caption: 'Pure Cow Milk, A2 Gir Cow Milk, Buffalo Milk, Bilona Ghee, Dahi, Lassi, and Paneer.',

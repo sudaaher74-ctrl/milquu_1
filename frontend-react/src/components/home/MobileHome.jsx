@@ -22,9 +22,9 @@ const MobileHome = () => {
   };
 
   const banners = [
-    '/img/banners/subcription.png',
-    '/img/banners/morning.png',
-    '/img/banners/ghee.png'
+    '/img/banners/subcription.webp',
+    '/img/banners/morning.webp',
+    '/img/banners/ghee.webp'
   ];
 
   const bannerScrollRef = useRef(null);

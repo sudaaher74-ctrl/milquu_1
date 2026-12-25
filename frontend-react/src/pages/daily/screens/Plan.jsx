@@ -230,7 +230,7 @@ export default function Plan() {
                 right: 0,
                 bottom: 0,
                 width: '58%',
-                backgroundImage: 'url(/img/custom/hero_milk_bottle.jpg)',
+                backgroundImage: 'url(/img/custom/hero_milk_bottle.webp)',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center right',
                 pointerEvents: 'none',
@@ -365,7 +365,7 @@ export default function Plan() {
                       borderRadius: 14,
                       marginTop: isPopular ? 14 : 0,
                       marginBottom: 10,
-                      backgroundImage: 'url(/img/custom/milk_splash.jpg)',
+                      backgroundImage: 'url(/img/custom/milk_splash.webp)',
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                     }}

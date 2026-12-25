@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ShieldCheck, Clock, CreditCard, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEOHead from '../components/seo/SEOHead';
+import { enter } from '../utils/firstPage';
 
 const RefundPolicy = () => {
   useEffect(() => {
@@ -18,7 +19,7 @@ const RefundPolicy = () => {
         </Link>
 
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={enter({ opacity: 0, y: 20 })}
           animate={{ opacity: 1, y: 0 }}
           className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100"
         >
