@@ -107,6 +107,13 @@ if (fs.existsSync(sitemapPath)) {
   assert(!sitemapXml.includes('<loc>https://milquufresh.in/register</loc>'), 'sitemap.xml excludes /register');
 }
 
+// A file listed twice stops the whole service worker, so offline use fails silently.
+const swPath = path.resolve(path.dirname(sitemapPath), '../dist/sw.js');
+if (fs.existsSync(swPath)) {
+  const urls = [...fs.readFileSync(swPath, 'utf-8').matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert(urls.length > 0 && new Set(urls).size === urls.length, 'service worker lists every offline file once');
+}
+
 console.log('\n========================================');
 console.log(` SEO TEST SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
 console.log('========================================\n');
