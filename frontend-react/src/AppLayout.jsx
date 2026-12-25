@@ -87,7 +87,9 @@ export default function AppLayout() {
   // global one would otherwise render on top of it at the same position.
   const isHome = location.pathname === '/';
 
-  const [soldOutMode, setSoldOutMode] = useState(true);
+  // The static copy of each page (scripts/prerender-seo.js) keeps its full text:
+  // built with the sold-out screen, every page would be nearly empty.
+  const [soldOutMode, setSoldOutMode] = useState(typeof window !== 'undefined');
   const [exploringSite, setExploringSite] = useState(() => {
     try {
       return sessionStorage.getItem('milquu_explore_site') === '1';
