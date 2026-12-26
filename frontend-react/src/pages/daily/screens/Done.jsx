@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { Screen, Icon } from '../ui';
 import { useDaily } from '../DailyContext';
+import { dayKey, fmtDay } from '../dates';
 
 export default function Done() {
   const navigate = useNavigate();
-  const { crate, rhythmDef, slotDef, areaName, itemRows } = useDaily();
+  const { crate, rhythmDef, slotDef, areaName, itemRows, milkAmount, planStart, tomorrowKey } = useDaily();
+  const startsTomorrow = dayKey(planStart) === tomorrowKey;
   // The milk the plan was built around, straight off the confirmed crate.
   const milk = itemRows(crate).find((row) => row.cat === 'milk') ?? null;
   const startsAt = slotDef.label.split(' – ')[0].replace(':00', '');
@@ -30,11 +32,11 @@ export default function Done() {
           </div>
 
           <h2 style={{ fontSize: 38, color: 'var(--mq-green-100)' }}>
-            See you at<br />{startsAt} tomorrow
+            See you at<br />{startsAt} {startsTomorrow ? 'tomorrow' : `on ${fmtDay(planStart)}`}
           </h2>
 
           <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--mq-green-200)' }}>
-            {milk ? `${milk.qty} L of ${milk.name.toLowerCase()}, ` : ''}{rhythmDef.long.toLowerCase()}
+            {milk ? `${milkAmount(milk.key, milk.qty)} of ${milk.name.toLowerCase()}, ` : ''}{rhythmDef.long.toLowerCase()}
             {areaName ? `, delivered in ${areaName}` : ''}, left where you asked us to leave it.
           </p>
 
@@ -44,7 +46,7 @@ export default function Done() {
           >
             <span className="mq-label" style={{ color: 'var(--mq-green-200)' }}>Two things worth knowing</span>
             <span style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--mq-green-100)' }}>
-              Edit or skip tomorrow until 9 pm tonight.
+              Edit or skip a delivery until 9 pm the night before.
             </span>
             <span style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--mq-green-100)' }}>
               Leave the empty bottle out — we collect it next morning.

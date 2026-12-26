@@ -2,47 +2,21 @@ import { scheduleRequest } from '../../utils/scheduleRequest';
 import React, { useEffectEvent, useState } from 'react';
 import api from '../../utils/api.js';
 import { 
-   TrendingUp, TrendingDown, IndianRupee,
+   TrendingUp, IndianRupee,
   CalendarDays, Calendar, PieChart as PieChartIcon
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Legend, PieChart, Pie, Cell
 } from 'recharts';
-import { motion } from 'framer-motion';
 import ExportButton from '../../components/admin/ExportButton';
-import { ChartGradients, GlassTooltip, GlowingDot } from '../../components/admin/charts/PremiumChart.jsx';
+import { GlassTooltip } from '../../components/admin/charts/PremiumChart.jsx';
 
 // Mock Data
 
 
 
 
-const StatCard = ({ title, value, icon, trend, colorClass, subtitle }) => (
-  <motion.div 
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col relative overflow-hidden group"
-  >
-    <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${colorClass} opacity-5 rounded-bl-[100px] transition-transform duration-500 group-hover:scale-110 pointer-events-none`}></div>
-    <div className="flex justify-between items-start mb-4">
-      <div className={`p-3 rounded-xl ${colorClass.replace('from-', 'bg-').split(' ')[0]} bg-opacity-10 text-gray-700`}>
-        {icon}
-      </div>
-      {trend > 0 && (
-        <div className={`flex items-center text-xs font-bold px-2.5 py-1 rounded-full ${trend > 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
-          {trend > 0 ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
-          {Math.abs(trend)}%
-        </div>
-      )}
-    </div>
-    <h3 className="text-gray-500 text-sm font-medium mb-1">{title}</h3>
-    <div className="flex items-baseline space-x-2">
-      <p className="text-3xl font-bold text-milquu-dark">{value}</p>
-      {subtitle && <span className="text-xs text-gray-400 font-medium">{subtitle}</span>}
-    </div>
-  </motion.div>
-);
 
 // Initial state variables and components stay the same up to Revenue component
 

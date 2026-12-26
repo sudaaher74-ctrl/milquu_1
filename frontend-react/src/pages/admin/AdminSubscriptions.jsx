@@ -5,19 +5,6 @@ import { Users, CalendarCheck, AlertCircle, Search, Filter, IndianRupee, Clock, 
 import ExportButton from '../../components/admin/ExportButton';
 import toast from '../../utils/toast';
 
-const StatCard = ({ title, value, subtitle, icon, color }) => (
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4 relative overflow-hidden">
-    <div className={`p-4 rounded-xl ${color} bg-opacity-10`}>
-      {icon}
-    </div>
-    <div>
-      <h3 className="text-gray-500 text-sm font-medium mb-1">{title}</h3>
-      <p className="text-2xl font-bold text-milquu-dark">{value}</p>
-      {subtitle && <p className="text-xs text-gray-400 mt-1">{subtitle}</p>}
-    </div>
-  </div>
-);
-
 const PAGE_SIZE = 25;
 const STATUSES = ['Active', 'Pending', 'Paused', 'Cancelled'];
 

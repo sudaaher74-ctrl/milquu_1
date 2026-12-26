@@ -137,13 +137,20 @@ const DeliveryDashboard = () => {
         }, 1000);
       } catch (error) {
         console.error("Failed to mark delivered", error);
+        // Put the real status back: it must not look delivered when it is not.
+        alert(error.response?.data?.message || 'Could not mark this order delivered. Check your connection and try again.');
+        fetchTasks();
       }
     } else if (newStatus === 'Failed') {
       try {
         await api.put(`/api/delivery/orders/${id}/fail`, { reason: proofNote });
         
         setTimeout(() => setSelectedTask(null), 1000);
-      } catch(e) { console.error(e) }
+      } catch (e) {
+        console.error(e);
+        alert(e.response?.data?.message || 'Could not save this. Check your connection and try again.');
+        fetchTasks();
+      }
     }
   };
 

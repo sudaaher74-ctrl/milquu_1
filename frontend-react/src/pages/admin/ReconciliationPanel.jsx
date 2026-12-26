@@ -1,3 +1,4 @@
+import { scheduleRequest } from '../../utils/scheduleRequest';
 import { useEffect, useState } from 'react';
 import api from '../../utils/api.js';
 import { RefreshCw, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
@@ -36,9 +37,7 @@ const ReconciliationPanel = () => {
     }
   };
 
-  useEffect(() => {
-    load();
-  }, []);
+  useEffect(() => scheduleRequest(load), []);
 
   if (loading) {
     return (

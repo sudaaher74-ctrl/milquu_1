@@ -26,6 +26,15 @@ export const fromKey = (key) => {
   return new Date(y, m - 1, d);
 };
 
+/**
+ * The first morning a new plan can be delivered: tomorrow, or the day after once
+ * tomorrow's round has closed at 9 pm IST. Mirrors the server's own rule.
+ */
+export const firstDeliveryDay = (now = new Date()) => {
+  const istHour = new Date(now.getTime() + 330 * 60000).getUTCHours();
+  return addDays(now, istHour >= 21 ? 2 : 1);
+};
+
 /** "30 Jul" */
 export const fmtShort = (date) => `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 

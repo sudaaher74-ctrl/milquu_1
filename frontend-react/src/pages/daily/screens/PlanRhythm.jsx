@@ -6,7 +6,7 @@ import { useDaily } from '../DailyContext';
 
 export default function PlanRhythm() {
   const navigate = useNavigate();
-  const { rhythm, setRhythm, rhythmDef, slot, setSlot, slotDef, planActive, address } = useDaily();
+  const { rhythm, setRhythm, rhythmDef, rhythmDays, slot, setSlot, slotDef, planActive, address } = useDaily();
 
   const handleContinue = () => {
     if (planActive) {
@@ -54,7 +54,8 @@ export default function PlanRhythm() {
           {/* The week strip reads out the rhythm rather than being set directly. */}
           <div className="mq-row" style={{ gap: 7, marginTop: 4 }} aria-label={`Delivering ${rhythmDef?.long || 'plan'}`}>
             {WEEKDAY_INITIALS.map((initial, i) => {
-              const on = rhythmDef?.days ? rhythmDef.days.includes(i) : (rhythm === 'alternate' ? i % 2 === 0 : true);
+              // The strip starts on Monday; the days are numbered from Sunday.
+              const on = rhythmDays ? rhythmDays.includes((i + 1) % 7) : i % 2 === 0;
               return (
                 <span
                   key={`${initial}-${i}`}

@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Screen, TabBar, MobileHeader, Icon } from '../ui';
-import { rupees } from '../catalogue';
+import { DELIVERY_SLOTS, rupees } from '../catalogue';
 import { useDaily } from '../DailyContext';
 import { useAuth } from '../../../context/AuthContext';
 
 export default function Account() {
   const navigate = useNavigate();
-  const { wallet, orders, planActive, areaName, savedCount, flash } = useDaily();
+  const { wallet, orders, planActive, areaName, savedCount, flash, slot, setSlot } = useDaily();
   const { user, logout } = useAuth();
 
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [slotPref, setSlotPref] = useState('early');
+  const [slotChoice, setSlotChoice] = useState(null);
+  const slotPref = slotChoice ?? slot;
   const [doorbellPref, setDoorbellPref] = useState('ring');
   const [whatsappAlerts, setWhatsappAlerts] = useState(true);
 
@@ -539,43 +540,31 @@ export default function Account() {
                 Preferred Morning Delivery Window
               </span>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setSlotPref('early')}
-                  style={{
-                    padding: '10px 12px',
-                    borderRadius: 14,
-                    border: slotPref === 'early' ? '2px solid #bba362' : '1px solid #e2e8f0',
-                    background: slotPref === 'early' ? '#faf3e1' : '#f8fafc',
-                    color: slotPref === 'early' ? '#785a15' : '#475569',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span style={{ display: 'block', fontWeight: 700 }}>5:30 AM – 7:30 AM</span>
-                  <span style={{ fontSize: 10.5, color: '#64748b' }}>Early Round (Default)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSlotPref('standard')}
-                  style={{
-                    padding: '10px 12px',
-                    borderRadius: 14,
-                    border: slotPref === 'standard' ? '2px solid #bba362' : '1px solid #e2e8f0',
-                    background: slotPref === 'standard' ? '#faf3e1' : '#f8fafc',
-                    color: slotPref === 'standard' ? '#785a15' : '#475569',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span style={{ display: 'block', fontWeight: 700 }}>7:00 AM – 8:30 AM</span>
-                  <span style={{ fontSize: 10.5, color: '#64748b' }}>Standard Morning</span>
-                </button>
+                {DELIVERY_SLOTS.map((s) => {
+                  const on = slotPref === s.key;
+                  return (
+                    <button
+                      key={s.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setSlotChoice(s.key)}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: 14,
+                        border: on ? '2px solid #bba362' : '1px solid #e2e8f0',
+                        background: on ? '#faf3e1' : '#f8fafc',
+                        color: on ? '#785a15' : '#475569',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span style={{ display: 'block', fontWeight: 700 }}>{s.label}</span>
+                      <span style={{ fontSize: 10.5, color: '#64748b' }}>{s.note}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -658,8 +647,11 @@ export default function Account() {
                 fontWeight: 700,
                 marginTop: 6,
               }}
-              onClick={() => {
-                flash('Preferences saved successfully');
+              onClick={async () => {
+                // A refused change has already told the customer why.
+                if (!(await setSlot(slotPref))) return;
+                setSlotChoice(null);
+                flash('Delivery window saved');
                 setShowSettingsModal(false);
               }}
             >

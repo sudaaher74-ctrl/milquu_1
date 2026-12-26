@@ -10,19 +10,23 @@ import Order from '../models/Order.js';
 import { priceBasket, PricingError } from '../services/subscriptionPricing.js';
 import { toRupees } from '../utils/money.js';
 import { normalisePhone } from '../utils/phone.js';
-import { istStartOfDay, istTomorrow, istHour } from '../utils/ist.js';
+import { istStartOfDay, istTomorrow, istHour, isLockedForChanges } from '../utils/ist.js';
 import { isGatewayConfigured, isValidPaymentSignature, razorpayClient } from '../utils/razorpay.js';
 
 // Matches the cut-offs the storefront's slot picker shows the customer.
-const MORNING_CUTOFF_HOUR_IST = 23; // tomorrow 4–7 am, order before 11 pm
 const EVENING_CUTOFF_HOUR_IST = 15; // today 5–7 pm, order before 3 pm
 
-/** The delivery date for a slot, decided here in IST rather than by the browser. */
+/**
+ * The delivery date for a slot, decided here in IST rather than by the browser.
+ * A morning order placed after the 9 pm cut-off goes out the morning after next,
+ * which is the date the slot picker shows.
+ */
 const deliveryDateFor = (slot, now = new Date()) => {
   if (slot === 'Evening') {
     return istHour(now) < EVENING_CUTOFF_HOUR_IST ? istStartOfDay(now) : istTomorrow(now);
   }
-  return istHour(now) < MORNING_CUTOFF_HOUR_IST ? istTomorrow(now) : null;
+  const tomorrow = istTomorrow(now);
+  return isLockedForChanges(tomorrow, now) ? istTomorrow(tomorrow) : tomorrow;
 };
 
 const SLOT_WINDOWS = { Morning: '4:00 AM – 7:00 AM', Evening: '5:00 PM – 7:00 PM' };
@@ -38,15 +42,7 @@ export const placeWebOrder = async (req, res) => {
 
     const isOnline = paymentMethod === 'ONLINE';
 
-    // A paid order is never refused for timing: one paid seconds after the
-    // morning cut-off goes out the morning after instead.
-    let scheduledDeliveryDate = deliveryDateFor(deliverySlot);
-    if (!scheduledDeliveryDate && isOnline) {
-      scheduledDeliveryDate = new Date(istTomorrow().getTime() + 24 * 60 * 60 * 1000);
-    }
-    if (!scheduledDeliveryDate) {
-      return res.status(409).json({ message: 'Tomorrow morning’s slot has closed for tonight. Please choose the evening slot.' });
-    }
+    const scheduledDeliveryDate = deliveryDateFor(deliverySlot);
 
     const basket = await priceBasket(items);
     if (basket.totalPaise <= 0) {

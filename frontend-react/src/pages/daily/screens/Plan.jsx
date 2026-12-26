@@ -12,7 +12,7 @@ export default function Plan() {
   const {
     flash, patch, bumpCrate, milks, crate,
     planActive, plan, planStartedOn, isSkipped, toggleSkip, inRhythm,
-    today, rhythmDef, slotDef, itemRows,
+    today, rhythmDef, slotDef, itemRows, milkAmount,
   } = useDaily();
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [planQuantities, setPlanQuantities] = useState({});
@@ -134,7 +134,7 @@ export default function Plan() {
                   <img src={row.img} alt="" style={{ width: 34, height: 48, objectFit: 'contain' }} />
                   <div style={{ flex: 1 }}>
                     <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#1e293b' }}>
-                      {row.name} ({row.qty} L)
+                      {row.name} ({milkAmount(row.key, row.qty)})
                     </span>
                     <span style={{ fontSize: 11.5, color: '#64748b' }}>
                       {rhythmDef.long} · {slotDef.label}

@@ -1,6 +1,6 @@
 import { scheduleRequest } from '../../utils/scheduleRequest';
 import { useState, useEffect, useRef } from 'react';
-import { Barcode, Search, Plus, Minus, Trash2, Printer, CreditCard, Banknote, Smartphone, Store, Calculator, User, Phone, UserPlus, X, FileText, BookOpen, Clock, RefreshCw, Edit3 } from 'lucide-react';
+import { Barcode, Search, Plus, Minus, Trash2, Printer, CreditCard, Banknote, Smartphone, Calculator, User, Phone, UserPlus, X, FileText, BookOpen, Clock, RefreshCw, Edit3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../utils/api';
 import CreditCustomersTab from './pos/CreditCustomersTab';

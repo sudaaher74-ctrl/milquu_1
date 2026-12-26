@@ -1,5 +1,5 @@
 import { useBusinessSettings } from '../../../utils/useBusinessSettings';
-import { DAIRY_KHATA_BANK_DETAILS, getBankDetails } from '../../../utils/khataPaymentConfig';
+import { getBankDetails } from '../../../utils/khataPaymentConfig';
 import { Printer, X } from 'lucide-react';
 
 // Extracted from POS.jsx. Receives the page state and

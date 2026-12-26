@@ -101,43 +101,68 @@ export const issueOrderRefund = async (req, res) => {
     const { numAmount, paidAmount, alreadyRefunded } = check;
     let razorpayRefundId = '';
 
+    if (method === 'Razorpay' && !isGatewayConfigured()) {
+      return res.status(400).json({ message: 'Razorpay gateway keys are not configured on this server.' });
+    }
+
+    // Claim the amount on the order before any money moves, and only if nobody
+    // else has refunded it since it was read. Two clicks cannot both pay out.
+    const nextRefundedTotal = roundMoney(alreadyRefunded + numAmount);
+    const previous = { refundedAmount: order.refundedAmount || 0, refundStatus: order.refundStatus || 'None' };
+    const claimed = await Order.findOneAndUpdate(
+      { _id: order._id, refundedAmount: order.refundedAmount ? order.refundedAmount : { $in: [0, null] } },
+      { $set: { refundedAmount: nextRefundedTotal, refundStatus: nextRefundedTotal >= paidAmount ? 'Full' : 'Partial' } }
+    );
+    if (!claimed) {
+      return res.status(409).json({ message: 'This order was just refunded. Reload the page to see the latest amount.' });
+    }
+    const releaseClaim = () => Order.updateOne({ _id: order._id, refundedAmount: nextRefundedTotal }, { $set: previous });
+
     if (method === 'Razorpay') {
-      if (!isGatewayConfigured()) {
-        return res.status(400).json({ message: 'Razorpay gateway keys are not configured on this server.' });
+      try {
+        const rzpRefund = await razorpayClient().payments.refund(order.razorpayPaymentId, {
+          amount: Math.round(numAmount * 100),
+          notes: {
+            orderId: String(order._id),
+            reason: cleanReason
+          }
+        });
+        razorpayRefundId = rzpRefund.id;
+      } catch (error) {
+        await releaseClaim();
+        throw new Error(error?.error?.description || error?.message || 'Razorpay refused the refund');
       }
-      const rzpRefund = await razorpayClient().payments.refund(order.razorpayPaymentId, {
-        amount: Math.round(numAmount * 100),
-        notes: {
-          orderId: String(order._id),
-          reason: cleanReason
-        }
-      });
-      razorpayRefundId = rzpRefund.id;
     }
 
     if (method === 'Wallet Credit') {
-      const updatedUser = await User.findByIdAndUpdate(
-        order.user,
-        { $inc: { walletBalance: numAmount } },
-        { new: true }
-      );
-      if (!updatedUser) {
+      let credited = null;
+      try {
+        credited = await User.findByIdAndUpdate(
+          order.user,
+          { $inc: { walletBalance: numAmount } },
+          { returnDocument: 'after' }
+        );
+        if (credited) {
+          await WalletTransaction.create({
+            user: order.user,
+            amount: numAmount,
+            type: 'credit',
+            description: `Order Refund (#${String(order._id).slice(-6)}): ${cleanReason}`,
+            balanceAfter: credited.walletBalance,
+            performedBy: req.user?._id
+          });
+        }
+      } catch (error) {
+        // Never leave a credit that the wallet history does not show.
+        if (credited) await User.updateOne({ _id: order.user }, { $inc: { walletBalance: -numAmount } });
+        await releaseClaim();
+        throw error;
+      }
+      if (!credited) {
+        await releaseClaim();
         return res.status(404).json({ message: 'Customer user account not found' });
       }
-      await WalletTransaction.create({
-        user: order.user,
-        amount: numAmount,
-        type: 'Credit',
-        description: `Order Refund (#${String(order._id).slice(-6)}): ${cleanReason}`,
-        balanceAfter: updatedUser.walletBalance,
-        status: 'Completed'
-      });
     }
-
-    const nextRefundedTotal = roundMoney(alreadyRefunded + numAmount);
-    order.refundedAmount = nextRefundedTotal;
-    order.refundStatus = nextRefundedTotal >= paidAmount ? 'Full' : 'Partial';
-    await order.save();
 
     const customerName =
       order.name || order.customerName || 'Customer';

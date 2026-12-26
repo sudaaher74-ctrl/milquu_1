@@ -8,8 +8,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
   Landmark, Plus, Search, RefreshCw, Download, Share2, 
-  CheckCircle2, Clock, IndianRupee, ArrowDownLeft, ArrowUpRight,
-  TrendingUp, Users, Phone, FileText, Trash2, Edit2,
+  CheckCircle2, IndianRupee, ArrowDownLeft, ArrowUpRight,
+  Users, Phone, FileText, Trash2, Edit2,
   X, Printer, Building2, CreditCard,
   Droplets, Sparkles, ShieldCheck
 } from 'lucide-react';

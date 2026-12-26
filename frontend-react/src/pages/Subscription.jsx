@@ -35,7 +35,7 @@ const RHYTHM = {
 };
 
 const Subscription = () => {
-  const { user } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const [serverProducts, setServerProducts] = useState([]);
   const [serviceAreas, setServiceAreas] = useState([]);
@@ -95,7 +95,7 @@ const Subscription = () => {
     setIsSubmitting(true);
     try {
       // 1. Delivery address on the account — the plan is delivered there.
-      await api.put('/api/users/profile', {
+      const { data: profile } = await api.put('/api/users/profile', {
         name: formData.name,
         phone: formData.phone,
         deliveryAddress: {
@@ -104,6 +104,7 @@ const Subscription = () => {
           area: formData.city
         }
       });
+      login({ ...user, ...profile });
 
       // 2. Top the wallet up to cover about a month, if it doesn't already.
       const { data: wallet } = await api.get('/api/users/wallet');
@@ -114,7 +115,7 @@ const Subscription = () => {
       }
 
       // 3. The plan itself, priced by the server.
-      await api.post('/api/users/subscriptions', {
+      const { data: plan } = await api.post('/api/users/subscriptions', {
         items: [{ product: serverProduct._id, quantity, unit: selectedUnit }],
         frequency: rhythm.frequency,
         weekdays: rhythm.weekdays
@@ -127,7 +128,10 @@ const Subscription = () => {
         product: serverProduct.name,
       });
 
-      alert('Your subscription is active! Deliveries start tomorrow morning and are paid from your wallet.');
+      const firstDay = plan?.startDate
+        ? new Date(plan.startDate).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
+        : 'your next delivery day';
+      alert(`Your subscription is active from ${firstDay}. Each delivery is paid from your wallet.`);
       setFormData({ name: '', phone: '', address: '', city: '', pincode: '' });
       navigate('/account');
     } catch (err) {

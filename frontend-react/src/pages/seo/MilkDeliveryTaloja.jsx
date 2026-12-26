@@ -17,7 +17,7 @@ const MilkDeliveryTaloja = () => {
         },
         {
           question: 'What is the cutoff time for next-morning delivery in Taloja?',
-          answer: 'Place or modify your order before 11:00 PM IST for next-morning 4:00 AM – 7:00 AM doorstep delivery.'
+          answer: 'Place or modify your order before 9:00 PM IST for next-morning 4:00 AM – 7:00 AM doorstep delivery.'
         }
       ]}
       mainContent={

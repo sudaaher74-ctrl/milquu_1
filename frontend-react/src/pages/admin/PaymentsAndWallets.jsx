@@ -1,7 +1,7 @@
+import { scheduleRequest } from '../../utils/scheduleRequest';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Wallet,
-  CreditCard,
   Search,
   RefreshCw,
   ArrowUpRight,
@@ -60,9 +60,7 @@ const PaymentsAndWallets = () => {
     }
   }, [search, typeFilter, onlyRazorpay]);
 
-  useEffect(() => {
-    fetchAll();
-  }, [fetchAll]);
+  useEffect(() => scheduleRequest(fetchAll), [fetchAll]);
 
   const openStatement = async (userId) => {
     if (!userId) return;

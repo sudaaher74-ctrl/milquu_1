@@ -1,3 +1,4 @@
+import { scheduleRequest } from '../../utils/scheduleRequest';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import api from '../../utils/api.js';
@@ -18,7 +19,6 @@ import {
   Wallet
 } from 'lucide-react';
 import { getAdminSession, isManagerRole } from '../../utils/adminAccess';
-import { useToday } from '../../utils/useToday.js';
 
 const RANGE_OPTIONS = [
   { label: 'Today', value: 'Today' },
@@ -44,7 +44,6 @@ const Overview = () => {
   const adminSession = getAdminSession();
   const showBusiness = isManagerRole(adminSession?.role);
   const firstName = (adminSession?.name || 'Sudarshan').split(' ')[0];
-  const { today } = useToday();
 
   const [dateRange, setDateRange] = useState('This Month');
   const [loading, setLoading] = useState(true);
@@ -113,9 +112,7 @@ const Overview = () => {
     }
   }, [dateRange, workspace, showBusiness]);
 
-  useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
+  useEffect(() => scheduleRequest(fetchDashboard), [fetchDashboard]);
 
   // Calendar Grid Calculations
   const calendarDays = useMemo(() => {

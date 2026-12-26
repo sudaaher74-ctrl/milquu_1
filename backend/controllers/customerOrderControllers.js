@@ -31,7 +31,7 @@ export const createMyOrder = async (req, res) => {
     const deliveryDate = istTomorrow();
     if (isLockedForChanges(deliveryDate)) {
       return res.status(409).json({
-        message: 'Tomorrow’s round is already with the dairy. Anything ordered now arrives the morning after.'
+        message: 'Tomorrow’s round is already with the dairy. Please order again after midnight for the morning after.'
       });
     }
 

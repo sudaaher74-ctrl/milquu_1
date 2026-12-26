@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import KhataBill from '../models/KhataBill.js';
 import Purchase from '../models/Purchase.js';
 import { recordAudit } from '../utils/audit.js';
+import { escapeRegex } from '../utils/regex.js';
 
 // @desc    Get all deleted items in Recycle Bin
 // @route   GET /api/recycle-bin
@@ -23,7 +24,7 @@ export const getRecycleBinItems = async (req, res) => {
     }
 
     if (search && search.trim()) {
-      const q = search.trim();
+      const q = escapeRegex(search.trim());
       filter.$or = [
         { name: { $regex: q, $options: 'i' } },
         { summary: { $regex: q, $options: 'i' } },

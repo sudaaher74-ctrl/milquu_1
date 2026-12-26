@@ -40,7 +40,11 @@ const open = async (url, options = {}) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/*', (route) => {
     const u = new URL(route.request().url());
-    if (u.pathname.startsWith('/api/')) return route.fulfill({ json: u.pathname === '/api/products' ? catalogue : [] });
+    if (u.pathname.startsWith('/api/')) {
+      // The sold-out screen would otherwise cover every public page.
+      const fixtures = { '/api/products': catalogue, '/api/waitlist/status': { soldOutMode: false } };
+      return route.fulfill({ json: fixtures[u.pathname] ?? [] });
+    }
     return u.origin === origin ? route.continue() : route.abort();
   });
   const response = await page.goto(origin + url, { waitUntil: 'load' });

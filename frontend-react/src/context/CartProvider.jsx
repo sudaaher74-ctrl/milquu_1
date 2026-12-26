@@ -12,9 +12,9 @@ export const CartProvider = ({ children }) => {
       
       if (existingItemIndex >= 0) {
         // Increase quantity
-        const newItems = [...prevItems];
-        newItems[existingItemIndex].quantity += 1;
-        return newItems;
+        return prevItems.map((item, i) => (
+          i === existingItemIndex ? { ...item, quantity: item.quantity + 1 } : item
+        ));
       }
       
       // Add new item

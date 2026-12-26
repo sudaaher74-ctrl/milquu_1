@@ -83,10 +83,12 @@ export const createMySubscription = async (req, res) => {
       });
     }
 
-    // A plan starts tomorrow by default. A start date of today would promise a
-    // delivery on a round that has already left.
+    // A plan starts tomorrow by default, or the day after once tomorrow's round
+    // has closed for the night. Anything earlier would promise a delivery on a
+    // round that has already been made up.
     const requestedStart = startDate ? parseDate(startDate) : null;
-    const earliest = istTomorrow();
+    const tomorrow = istTomorrow();
+    const earliest = isLockedForChanges(tomorrow) ? istTomorrow(tomorrow) : tomorrow;
     const start = requestedStart && requestedStart > earliest ? requestedStart : earliest;
 
     const subscription = await Subscription.create({

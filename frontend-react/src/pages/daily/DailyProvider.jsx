@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RHYTHMS, DELIVERY_SLOTS, FALLBACK_AREAS, decorate, DEFAULT_POPULAR_PRODUCTS } from './catalogue';
-import { addDays, dayKey, startOfDay, fromKey } from './dates';
+import { addDays, dayKey, startOfDay, fromKey, firstDeliveryDay, fmtDay } from './dates';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
 import { trackAddToCart, trackSubscribe, trackPurchase } from '../../utils/analytics';
@@ -215,6 +215,13 @@ export function DailyProvider({ children }) {
       .filter((id) => products[id])
       .map((id) => ({ ...products[id], qty: items[id] }));
 
+  /** Is this milk on the saved plan as a 500 ml pouch rather than a litre? */
+  const isHalfLitre = (id) =>
+    Boolean(plan?.items.some((i) => String(i.product?._id ?? i.product) === String(id) && i.unit === '500 ml'));
+
+  /** "2 L", or "2 × 500 ml" for a pouch plan. */
+  const milkAmount = (id, qty) => (isHalfLitre(id) ? `${qty} × 500 ml` : `${qty} L`);
+
   const milks = productList.filter((p) => p.cat === 'milk' && (p.plan || p.price));
   /** Add-ons offered next to the plan: everything that is not milk. */
   const suggested = productList.filter((p) => p.cat !== 'milk').slice(0, 3);
@@ -249,7 +256,9 @@ export function DailyProvider({ children }) {
    * do. Alternate days are counted from the plan's start date, which is why
    * this cannot be answered from a fixed weekday list.
    */
-  const planStart = plan?.startDate ? startOfDay(new Date(plan.startDate)) : tomorrow;
+  const planStart = plan?.startDate ? startOfDay(new Date(plan.startDate)) : firstDeliveryDay();
+  /** Weekdays (0 = Sunday) the rhythm delivers on; null when it alternates. */
+  const rhythmDays = plan?.weekdays?.length ? plan.weekdays : rhythmDef.days;
   const inRhythm = (date) => {
     const day = startOfDay(date);
     if (day < planStart) return false;
@@ -258,8 +267,7 @@ export function DailyProvider({ children }) {
       const days = Math.round((day - planStart) / 86400000);
       return days % 2 === 0;
     }
-    const chosen = plan?.weekdays?.length ? plan.weekdays : rhythmDef.days ?? [];
-    return chosen.includes(day.getDay());
+    return (rhythmDays ?? []).includes(day.getDay());
   };
 
   /** Days the customer has skipped, as `YYYY-MM-DD` keys. */
@@ -271,7 +279,8 @@ export function DailyProvider({ children }) {
   /** The customer's locality, as shown on the "deliver to" line. */
   const areaName = areas.find((a) => a.slug === address.area)?.name ?? '';
 
-  const crateTotal = sumItems(crate);
+  // The server priced the saved plan, 500 ml pouches included.
+  const crateTotal = plan?.dailyTotal || sumItems(crate);
   const cartTotal = sumItems(cart, false);
   const cartCount = countItems(cart);
 
@@ -294,8 +303,16 @@ export function DailyProvider({ children }) {
       setDraft((d) => ({ ...d, crate: bumped(d.crate, id, delta) }));
       return;
     }
-    const next = bumped(crate, id, delta);
-    const items = Object.entries(next).map(([product, quantity]) => ({ product, quantity }));
+    // Each line keeps its unit: without it a 500 ml plan would become 1 litre.
+    const items = plan.items.map((i) => ({
+      product: String(i.product?._id ?? i.product),
+      quantity: i.quantity,
+      ...(i.unit ? { unit: i.unit } : {}),
+    }));
+    const line = items.find((i) => i.product === String(id));
+    if (line) line.quantity += delta;
+    else if (delta > 0) items.push({ product: String(id), quantity: delta });
+    for (let i = items.length - 1; i >= 0; i -= 1) if (items[i].quantity < 1) items.splice(i, 1);
     if (!items.length) {
       flash('A plan needs at least one item');
       return;
@@ -346,10 +363,25 @@ export function DailyProvider({ children }) {
 
   const toggleSkip = async (key) => {
     if (!plan) return;
-    const { data } = await api.post(`/api/users/subscriptions/${plan._id}/skip`, {
-      date: fromKey(key).toISOString(),
-    });
-    setSubscriptions((subs) => subs.map((s) => (s._id === data.subscription._id ? data.subscription : s)));
+    try {
+      const { data } = await api.post(`/api/users/subscriptions/${plan._id}/skip`, {
+        date: fromKey(key).toISOString(),
+      });
+      setSubscriptions((subs) => subs.map((s) => (s._id === data.subscription._id ? data.subscription : s)));
+    } catch (err) {
+      flash(err.response?.data?.message || 'Could not change that day');
+    }
+  };
+
+  /** Save a change and say so if the server refuses it (after 9 pm, say). */
+  const trySavePlan = async (changes) => {
+    try {
+      await savePlan(changes);
+      return true;
+    } catch (err) {
+      flash(err.response?.data?.message || 'Could not update your plan');
+      return false;
+    }
   };
 
   const toggleSkipTomorrow = () => toggleSkip(tomorrowKey);
@@ -370,14 +402,16 @@ export function DailyProvider({ children }) {
   };
 
   const setRhythm = async (value) => {
-    if (!plan) { patch({ rhythm: value }); return; }
+    if (!plan) { patch({ rhythm: value }); return true; }
+    if (value === rhythm) return true;
     const def = RHYTHMS.find((r) => r.key === value);
-    await savePlan({ frequency: value, weekdays: value === 'custom' ? def?.days : undefined });
+    return trySavePlan({ frequency: value, weekdays: value === 'custom' ? def?.days : undefined });
   };
 
   const setSlot = async (value) => {
-    if (!plan) { patch({ slot: value }); return; }
-    await savePlan({ slotWindow: value });
+    if (!plan) { patch({ slot: value }); return true; }
+    if (value === slot) return true;
+    return trySavePlan({ slotWindow: value });
   };
 
   /**
@@ -417,7 +451,7 @@ export function DailyProvider({ children }) {
     });
     // The draft has become a real plan; there is nothing left to keep locally.
     setDraft((d) => ({ ...EMPTY_DRAFT, cart: d.cart, wishlist: d.wishlist }));
-    flash('Your plan starts tomorrow morning');
+    flash(data.startDate ? `Your plan starts on ${fmtDay(new Date(data.startDate))}` : 'Your plan has started');
     try {
       await refresh();
     } catch {
@@ -528,6 +562,9 @@ export function DailyProvider({ children }) {
     rhythm,
     setRhythm,
     rhythmDef,
+    rhythmDays,
+    planStart,
+    milkAmount,
     slot,
     setSlot,
     slotDef,

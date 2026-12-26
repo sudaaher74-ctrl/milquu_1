@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Printer, Download, Share2, FileText, MapPin, Phone, Calendar, Copy, QrCode, Filter } from 'lucide-react';
 import { useBusinessSettings } from '../../../utils/useBusinessSettings';
-import { DAIRY_KHATA_BANK_DETAILS, getBankDetails, getDateKey, getOrderDateKey, formatKhataDate } from '../../../utils/khataPaymentConfig';
+import { getBankDetails, getDateKey, getOrderDateKey, formatKhataDate } from '../../../utils/khataPaymentConfig';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas-pro';
 import api from '../../../utils/api';

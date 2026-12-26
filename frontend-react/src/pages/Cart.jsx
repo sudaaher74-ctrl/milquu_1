@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
@@ -16,6 +16,8 @@ const Cart = () => {
   });
   const [paymentMethod, setPaymentMethod] = useState('COD');
   const [allProducts, setAllProducts] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [selectedSlot, setSelectedSlot] = useState(null); // { id, deliveryDate, window }
 
   useEffect(() => {
@@ -48,8 +50,27 @@ const Cart = () => {
     });
   };
 
+  // One order at a time: a second tap while the first is on its way (or while
+  // the payment sheet is open) would place, or charge for, a second order.
+  const setBusy = (busy) => {
+    submittingRef.current = busy;
+    setSubmitting(busy);
+  };
+
   const handleCheckoutSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    setBusy(true);
+    let sheetOpen = false;
+    try {
+      sheetOpen = await submitCheckout();
+    } finally {
+      if (!sheetOpen) setBusy(false);
+    }
+  };
+
+  /** Resolves true when the payment sheet is open and will finish the order. */
+  const submitCheckout = async () => {
 
     if (!selectedSlot) {
       alert('Please choose a delivery slot before placing your order.');
@@ -117,7 +138,9 @@ const Cart = () => {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature
             });
+            setBusy(false);
           },
+          modal: { ondismiss: () => setBusy(false) },
           prefill: {
             name: formData.name,
             contact: formData.phone,
@@ -133,10 +156,11 @@ const Cart = () => {
           alert("Payment Failed: " + response.error.description);
         });
         paymentObject.open();
+        return true;
 
       } catch (error) {
         console.error(error);
-        alert('Error connecting to payment gateway.');
+        alert(error.response?.data?.message || 'Error connecting to payment gateway.');
       }
     }
   };
@@ -607,9 +631,10 @@ const Cart = () => {
 
                     <button 
                       type="submit"
-                      className="w-full bg-milquu-dark hover:bg-milquu-gold text-white px-4 py-3.5 rounded-full font-sans font-bold text-sm transition-colors shadow-md mt-6"
+                      disabled={submitting}
+                      className="disabled:opacity-60 disabled:cursor-not-allowed w-full bg-milquu-dark hover:bg-milquu-gold text-white px-4 py-3.5 rounded-full font-sans font-bold text-sm transition-colors shadow-md mt-6"
                     >
-                      {paymentMethod === 'COD' ? `Place Order (Pay ₹${total} on Delivery)` : `Pay ₹${total} Now`}
+                      {submitting ? 'Placing your order…' : paymentMethod === 'COD' ? `Place Order (Pay ₹${total} on Delivery)` : `Pay ₹${total} Now`}
                     </button>
                   </form>
                 </motion.div>

@@ -114,8 +114,6 @@ const Orders = () => {
     'Date': new Date(order.createdAt).toLocaleDateString('en-IN')
   }));
 
-  const selectClass = 'bg-transparent outline-none text-sm font-medium text-gray-600 appearance-none pr-6 cursor-pointer w-full';
-
   return (
     <div className="w-full pb-10 font-sans">
       

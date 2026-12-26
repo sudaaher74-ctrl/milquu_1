@@ -44,4 +44,5 @@ jobs:
         node scripts/test-app-titles.js
         npx playwright-core install --with-deps chromium
         node --test scripts/test-pause.js
+        node --test scripts/test-plan-edits.js
         node --test scripts/test-pages.js

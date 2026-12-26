@@ -6,6 +6,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LogOut, User, Package, Calendar, Settings, Play, Pause, XCircle, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../utils/api';
+import { rechargeWallet, RechargeError } from '../utils/razorpay';
+import { FALLBACK_AREAS } from './daily/catalogue';
 
 const MyAccount = () => {
   const { user, login, logout } = useAuth();
@@ -34,6 +36,17 @@ const MyAccount = () => {
   const [wallet, setWallet] = useState({ walletBalance: 0, reservedBalance: 0, withdrawableBalance: 0, transactions: [], withdrawalRequests: [] });
   const [loadingWallet, setLoadingWallet] = useState(false);
   const [rechargeAmount, setRechargeAmount] = useState('');
+  const [recharging, setRecharging] = useState(false);
+  const [areas, setAreas] = useState(FALLBACK_AREAS);
+  const areaName = areas.find((a) => a.slug === user?.deliveryAddress?.area)?.name || user?.deliveryAddress?.area;
+
+  useEffect(() => {
+    let live = true;
+    api.get('/api/service-areas')
+      .then(({ data }) => { if (live && data?.length) setAreas(data); })
+      .catch(() => { /* keep FALLBACK_AREAS so the picker still works */ });
+    return () => { live = false; };
+  }, []);
   
   // Withdrawal Modal States
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
@@ -116,86 +129,21 @@ const MyAccount = () => {
     }
   }), [user, activeTab]);
 
-  const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  };
-
   const handleRecharge = async (e) => {
     e.preventDefault();
+    if (recharging) return;
+    setRecharging(true);
     try {
-      const userInfoStr = localStorage.getItem('userInfo');
-      if (!userInfoStr) return;
-      const userObj = JSON.parse(userInfoStr);
-
-      // 1. Load Razorpay Script
-      const resLoad = await loadRazorpayScript();
-      if (!resLoad) {
-        alert('Razorpay SDK failed to load. Are you online?');
-        return;
-      }
-
-      // 2. Create Razorpay Order on Backend
-      let orderData;
-      try {
-        const { data } = await api.post('/api/users/wallet/create-recharge-order', { amount: rechargeAmount });
-        orderData = data;
-      } catch {
-        alert('Server is still deploying or returned an invalid response. Please try again in 2 minutes.');
-        return;
-      }
-
-      if (!orderData.id) {
-        alert(`Server Error: ${orderData.message || 'Could not create Razorpay Order.'}`);
-        return;
-      }
-
-      // 3. Open Razorpay Checkout
-      const options = {
-        key: orderData.key_id || 'rzp_test_mock',
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: 'MilQuu Fresh',
-        description: 'Wallet Recharge',
-        order_id: orderData.id,
-        handler: async function (response) {
-          // 4. Verify Payment on Backend
-          try {
-            await api.post('/api/users/wallet/recharge', {
-              amount: rechargeAmount,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
-            });
-            setRechargeAmount('');
-            fetchWallet();
-            alert('Wallet Recharged Successfully via Razorpay!');
-          } catch (err) {
-            console.error('Verification Error', err);
-            alert(err.response?.data?.message || 'Error verifying payment.');
-          }
-        },
-        prefill: {
-          name: userObj.name,
-          email: userObj.email,
-          contact: userObj.phone || '9999999999'
-        },
-        theme: {
-          color: '#3B82F6'
-        }
-      };
-
-      const paymentObject = new window.Razorpay(options);
-      paymentObject.open();
-
+      const paid = await rechargeWallet({ amount: rechargeAmount, user });
+      if (!paid) return; // customer closed the payment sheet
+      setRechargeAmount('');
+      fetchWallet();
+      alert('Your wallet has been topped up.');
     } catch (err) {
       console.error(err);
-      alert(`Error initiating recharge: ${err.message}`);
+      alert(err instanceof RechargeError ? err.message : 'Could not start the payment. Please try again.');
+    } finally {
+      setRecharging(false);
     }
   };
 
@@ -388,14 +336,16 @@ const MyAccount = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 mb-1">Delivery Area</label>
-                          <input
-                            type="text"
+                          <label htmlFor="profile-area" className="block text-sm font-medium text-gray-500 mb-1">Delivery Area</label>
+                          <select
+                            id="profile-area"
                             value={profileForm.area}
                             onChange={(e) => setProfileForm({ ...profileForm, area: e.target.value })}
-                            placeholder="e.g., Kharghar, Panvel"
                             className="w-full bg-white px-4 py-3 rounded-xl border border-gray-200 text-gray-800 font-medium focus:outline-none focus:border-milquu-blue"
-                          />
+                          >
+                            <option value="">Select your area</option>
+                            {areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}
+                          </select>
                         </div>
                       </div>
                       <div className="mt-8 flex justify-end gap-3">
@@ -439,7 +389,7 @@ const MyAccount = () => {
                         <div>
                           <label className="block text-sm font-medium text-gray-500 mb-1">Delivery Address</label>
                           <div className="bg-gray-50 px-4 py-3 rounded-xl border border-gray-100 text-gray-800 font-medium">
-                            {[user?.deliveryAddress?.line1, user?.deliveryAddress?.line2, user?.deliveryAddress?.area].filter(Boolean).join(', ') || user?.address || 'Not provided'}
+                            {[user?.deliveryAddress?.line1, user?.deliveryAddress?.line2, areaName].filter(Boolean).join(', ') || user?.address || 'Not provided'}
                           </div>
                         </div>
                       </div>
@@ -704,7 +654,8 @@ const MyAccount = () => {
                           </div>
                           <button 
                             type="submit" 
-                            className="bg-milquu-blue text-white px-7 py-3 rounded-xl font-bold hover:bg-blue-700 active:scale-98 transition-all shadow-md shadow-blue-600/20 whitespace-nowrap text-sm"
+                            disabled={recharging}
+                            className="disabled:opacity-60 bg-milquu-blue text-white px-7 py-3 rounded-xl font-bold hover:bg-blue-700 active:scale-98 transition-all shadow-md shadow-blue-600/20 whitespace-nowrap text-sm"
                           >
                             Recharge Now
                           </button>

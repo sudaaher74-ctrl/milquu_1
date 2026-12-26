@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Screen, StepBar, ActionBar, Icon } from '../ui';
 import { rupees } from '../catalogue';
-import { fmtDay } from '../dates';
+import { dayKey, fmtDay } from '../dates';
 import { useDaily } from '../DailyContext';
 import { rechargeWallet } from '../../../utils/razorpay';
 
 export default function PlanReview() {
   const navigate = useNavigate();
   const {
-    crate, rhythmDef, slotDef, tomorrow, planDaily, planMonthly,
+    crate, rhythmDef, slotDef, planStart, tomorrowKey, planDaily, planMonthly,
     savingsMonthly, savingsPercent, startPlan, itemRows, priceOf, wallet,
     refresh, user, address, areaName, ensurePlanMilk,
   } = useDaily();
@@ -86,7 +86,7 @@ export default function PlanReview() {
 
           <div className="mq-line" style={{ padding: '13px 0', borderTop: '1px solid var(--mq-divider)' }}>
             <span style={{ color: 'var(--mq-neutral-700)' }}>Starts</span>
-            <span className="mq-strong">Tomorrow, {fmtDay(tomorrow)}</span>
+            <span className="mq-strong">{dayKey(planStart) === tomorrowKey ? 'Tomorrow, ' : ''}{fmtDay(planStart)}</span>
           </div>
           <div className="mq-line" style={{ padding: '13px 0', borderTop: '1px solid var(--mq-divider)' }}>
             <span style={{ color: 'var(--mq-neutral-700)' }}>Slot</span>
@@ -188,7 +188,7 @@ export default function PlanReview() {
           </div>
           {short > 0 && (
             <span style={{ fontSize: 13, color: 'var(--mq-clay-700, #8a5a3b)' }}>
-              Add ₹{rupees(short)} to cover tomorrow's first crate before starting.
+              Add ₹{rupees(short)} to cover your first crate before starting.
             </span>
           )}
         </div>
@@ -229,7 +229,7 @@ export default function PlanReview() {
               disabled={saving}
               style={saving ? { opacity: 0.6, cursor: 'progress' } : undefined}
             >
-              {saving ? 'Starting your plan…' : `Start tomorrow morning · ₹${rupees(planDaily)}/day`}
+              {saving ? 'Starting your plan…' : `Start ${fmtDay(planStart)} · ₹${rupees(planDaily)}/day`}
             </button>
           )}
         </div>

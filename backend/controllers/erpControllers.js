@@ -15,7 +15,7 @@ import FinancierTransaction from '../models/FinancierTransaction.js';
 import crypto from 'crypto';
 import { exactCaseInsensitive, escapeRegex as escapeRegexText } from '../utils/regex.js';
 import { normalisePhone, isValidPhone } from '../utils/phone.js';
-import { istStartOfDay, istStartOfMonth, istStartOfYear, IST_TIMEZONE } from '../utils/ist.js';
+import { istStartOfDay, istTomorrow, istDateKey, istStartOfMonth, istStartOfYear, IST_TIMEZONE } from '../utils/ist.js';
 import { recordAudit } from '../utils/audit.js';
 import {
   computeCustomerKhataStats,
@@ -25,6 +25,19 @@ import {
 } from '../services/financialService.js';
 
 // --- PURCHASES ---
+/** Milk is bought and sold the same day, so its purchases never touch stock. */
+const isSameDayMilk = (purchase) =>
+  (purchase.category || '').toLowerCase().includes('milk') ||
+  (purchase.productName || '').toLowerCase().includes('milk');
+
+/** Take a purchase's batch off a product. Stock is recounted only if it had one. */
+const removePurchaseBatch = (product, purchaseId) => {
+  const kept = product.stockBatches.filter((b) => String(b.purchaseId) !== String(purchaseId));
+  if (kept.length === product.stockBatches.length) return;
+  product.stockBatches = kept;
+  recalcStockTotals(product);
+};
+
 export const getPurchases = async (req, res) => {
   try {
     const purchases = await Purchase.find({}).sort({ createdAt: -1 });
@@ -146,9 +159,7 @@ export const createPurchase = async (req, res) => {
         }
       }
       
-      const isSameDayMilk = (purchaseData.category || '').toLowerCase().includes('milk') ||
-        (purchaseData.productName || '').toLowerCase().includes('milk');
-      if (!isSameDayMilk) {
+      if (!isSameDayMilk(purchaseData)) {
         product.stock += quantity;
         product.currentStockQty += quantity;
         
@@ -203,10 +214,7 @@ export const updatePurchase = async (req, res) => {
     if (oldProductName !== newProductName) {
       const oldProduct = await Product.findOne({ name: oldProductName });
       if (oldProduct) {
-        oldProduct.stockBatches = oldProduct.stockBatches.filter(
-          (b) => String(b.purchaseId) !== String(purchase._id)
-        );
-        recalcStockTotals(oldProduct);
+        removePurchaseBatch(oldProduct, purchase._id);
         await oldProduct.save();
       }
     }
@@ -218,15 +226,16 @@ export const updatePurchase = async (req, res) => {
         batch.qty = quantity;
         batch.costPerUnit = rate;
         batch.date = purchaseData.date || batch.date;
-      } else {
+        recalcStockTotals(product);
+      } else if (!isSameDayMilk({ category: purchaseData.category ?? purchase.category, productName: newProductName })) {
         product.stockBatches.push({
           qty: quantity,
           costPerUnit: rate,
           date: purchaseData.date || Date.now(),
           purchaseId: purchase._id
         });
+        recalcStockTotals(product);
       }
-      recalcStockTotals(product);
       product.purchasePrice = rate;
       if (sellingPrice !== undefined && sellingPrice !== '') {
         const sp = Number(sellingPrice);
@@ -331,10 +340,7 @@ export const deletePurchase = async (req, res) => {
 
     const product = await Product.findOne({ name: purchase.productName });
     if (product) {
-      product.stockBatches = product.stockBatches.filter(
-        (b) => String(b.purchaseId) !== String(purchase._id)
-      );
-      recalcStockTotals(product);
+      removePurchaseBatch(product, purchase._id);
       await product.save();
     }
 
@@ -1411,7 +1417,6 @@ export const deleteOrder = async (req, res) => {
 
     if (order.khataBill) {
       try {
-        const KhataBill = mongoose.model('KhataBill');
         await KhataBill.findByIdAndUpdate(order.khataBill, {
           $pull: { orders: order._id }
         });

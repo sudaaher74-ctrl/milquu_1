@@ -194,8 +194,6 @@ export const buildArticleSchema = ({ title, description, slug, datePublished, da
 });
 
 // ─── Common FAQs (used on homepage and landing pages) ────────────────────────
-const servedAreaNames = SERVED_AREAS.map((a) => a.name);
-const servedAreaList = `${servedAreaNames.slice(0, -1).join(', ')} and ${servedAreaNames[servedAreaNames.length - 1]}`;
 
 export const commonFAQs = [
   {
