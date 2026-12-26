@@ -112,8 +112,17 @@ const Cart = () => {
 
       try {
         // Create Razorpay order on backend. The server prices the cart itself;
-        // only the items are sent, never an amount.
-        const { data: orderData } = await api.post('/api/payment/orders', { items: cartPayload() });
+        // never an amount. The delivery details go too, so the order is placed
+        // even if this page is closed right after paying.
+        const { data: orderData } = await api.post('/api/payment/orders', {
+          items: cartPayload(),
+          checkout: {
+            name: formData.name,
+            phone: formData.phone,
+            shippingAddress: shippingAddress(),
+            deliverySlot: selectedSlot.id
+          }
+        });
 
         if (!orderData || !orderData.id) {
           alert('Failed to initialize payment. Please try again.');
@@ -175,17 +184,19 @@ const Cart = () => {
     name: item.name
   }));
 
+  const shippingAddress = () => ({
+    address: formData.address,
+    city: formData.city,
+    postalCode: formData.pincode
+  });
+
   const saveOrder = async (method, razorpayDetails = {}) => {
     try {
       const orderData = {
         name: formData.name,
         phone: formData.phone,
         items: cartPayload(),
-        shippingAddress: {
-          address: formData.address,
-          city: formData.city,
-          postalCode: formData.pincode
-        },
+        shippingAddress: shippingAddress(),
         paymentMethod: method,
         deliverySlot: selectedSlot?.id || 'Morning',
         ...razorpayDetails

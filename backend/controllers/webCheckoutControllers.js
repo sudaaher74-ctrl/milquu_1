@@ -7,29 +7,11 @@
 // proves the money actually arrived, for this amount, before recording anything.
 
 import Order from '../models/Order.js';
+import PendingCheckout from '../models/PendingCheckout.js';
+import { createWebOrder, recordSavedCheckout, PaymentBusyError } from '../services/razorpayPayments.js';
 import { priceBasket, PricingError } from '../services/subscriptionPricing.js';
-import { toRupees } from '../utils/money.js';
 import { normalisePhone } from '../utils/phone.js';
-import { istStartOfDay, istTomorrow, istHour, isLockedForChanges } from '../utils/ist.js';
 import { isGatewayConfigured, isValidPaymentSignature, razorpayClient } from '../utils/razorpay.js';
-
-// Matches the cut-offs the storefront's slot picker shows the customer.
-const EVENING_CUTOFF_HOUR_IST = 15; // today 5–7 pm, order before 3 pm
-
-/**
- * The delivery date for a slot, decided here in IST rather than by the browser.
- * A morning order placed after the 9 pm cut-off goes out the morning after next,
- * which is the date the slot picker shows.
- */
-const deliveryDateFor = (slot, now = new Date()) => {
-  if (slot === 'Evening') {
-    return istHour(now) < EVENING_CUTOFF_HOUR_IST ? istStartOfDay(now) : istTomorrow(now);
-  }
-  const tomorrow = istTomorrow(now);
-  return isLockedForChanges(tomorrow, now) ? istTomorrow(tomorrow) : tomorrow;
-};
-
-const SLOT_WINDOWS = { Morning: '4:00 AM – 7:00 AM', Evening: '5:00 PM – 7:00 PM' };
 
 // @route  POST /api/orders/checkout
 // @access Public (a signed-in customer's order is linked to their account)
@@ -42,13 +24,6 @@ export const placeWebOrder = async (req, res) => {
 
     const isOnline = paymentMethod === 'ONLINE';
 
-    const scheduledDeliveryDate = deliveryDateFor(deliverySlot);
-
-    const basket = await priceBasket(items);
-    if (basket.totalPaise <= 0) {
-      return res.status(400).json({ message: 'Your cart is empty' });
-    }
-
     if (isOnline) {
       if (!isGatewayConfigured()) {
         return res.status(500).json({ message: 'Payment gateway is not configured' });
@@ -56,10 +31,28 @@ export const placeWebOrder = async (req, res) => {
       if (!isValidPaymentSignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
         return res.status(400).json({ message: 'Payment verification failed' });
       }
-      if (await Order.exists({ razorpayPaymentId: razorpay_payment_id })) {
+    }
+    const payment = isOnline
+      ? { orderId: razorpay_order_id, paymentId: razorpay_payment_id, signature: razorpay_signature }
+      : undefined;
+
+    // The details saved before payment are what was paid for. The webhook may
+    // already have placed this order; the customer still sees it succeed.
+    if (payment && await PendingCheckout.exists({ razorpayOrderId: payment.orderId })) {
+      const { order, created } = await recordSavedCheckout(payment);
+      return res.status(created ? 201 : 200).json(order);
+    }
+
+    const basket = await priceBasket(items);
+    if (basket.totalPaise <= 0) {
+      return res.status(400).json({ message: 'Your cart is empty' });
+    }
+
+    if (payment) {
+      if (await Order.exists({ razorpayPaymentId: payment.paymentId })) {
         return res.status(400).json({ message: 'This payment has already been used for an order' });
       }
-      const rzpOrder = await razorpayClient().orders.fetch(razorpay_order_id);
+      const rzpOrder = await razorpayClient().orders.fetch(payment.orderId);
       if (rzpOrder?.notes?.purpose && rzpOrder.notes.purpose !== 'order') {
         return res.status(400).json({ message: 'This payment was not made for an order' });
       }
@@ -67,51 +60,28 @@ export const placeWebOrder = async (req, res) => {
         // The amount paid must be exactly what this cart costs now.
         return res.status(400).json({
           message: 'The amount paid does not match your cart. Please contact us with your payment ID for a refund.',
-          paymentId: razorpay_payment_id
+          paymentId: payment.paymentId
         });
       }
     }
 
-    const customer = req.user && req.user.role === 'user' ? req.user : null;
-
-    const order = await Order.create({
-      user: customer?._id,
+    const order = await createWebOrder({
+      user: req.user && req.user.role === 'user' ? req.user._id : undefined,
       name: String(name).trim(),
       phone: normalisePhone(phone),
-      orderItems: basket.items.map((item) => ({
-        name: item.name,
-        qty: item.quantity,
-        image: item.image || '/img/categories/logo.png',
-        price: item.price,
-        product: item.product
-      })),
-      shippingAddress: {
-        address: shippingAddress.address,
-        city: shippingAddress.city,
-        postalCode: shippingAddress.postalCode || '',
-        country: 'India'
-      },
-      paymentMethod: isOnline ? 'ONLINE' : 'COD',
-      paymentStatus: isOnline ? 'PAID' : 'PENDING',
-      razorpayOrderId: isOnline ? razorpay_order_id : undefined,
-      razorpayPaymentId: isOnline ? razorpay_payment_id : undefined,
-      razorpaySignature: isOnline ? razorpay_signature : undefined,
-      paymentResult: isOnline ? { id: razorpay_payment_id, status: 'paid', update_time: new Date().toISOString() } : undefined,
-      taxPrice: 0,
-      totalPrice: toRupees(basket.totalPaise),
-      isPaid: isOnline,
-      paidAt: isOnline ? new Date() : undefined,
-      isDelivered: false,
+      shippingAddress,
       deliverySlot,
-      scheduledDeliveryDate,
-      scheduledDeliveryWindow: SLOT_WINDOWS[deliverySlot],
-      orderSource: 'Website'
-    });
+      items: basket.items,
+      totalPaise: basket.totalPaise
+    }, payment);
 
     res.status(201).json(order);
   } catch (error) {
     if (error instanceof PricingError) {
       return res.status(400).json({ message: error.message });
+    }
+    if (error instanceof PaymentBusyError) {
+      return res.status(503).json({ message: 'Your payment was received and your order is still being saved. Please do not pay again.' });
     }
     if (error?.code === 11000) {
       return res.status(400).json({ message: 'This payment has already been used for an order' });

@@ -9,6 +9,7 @@ import { normalisePhone, isValidPhone, looksLikeEmail } from '../utils/phone.js'
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import { razorpayClient } from '../utils/razorpay.js';
+import { creditTopUp } from '../services/razorpayPayments.js';
 import { OAuth2Client } from 'google-auth-library';
 
 /**
@@ -436,17 +437,6 @@ export const rechargeWallet = async (req, res) => {
       return res.status(400).json({ message: 'Payment verification failed' });
     }
 
-    // Legacy guard for top-ups credited before razorpayPaymentId existed
-    const alreadyCredited = await WalletTransaction.findOne({
-      $or: [
-        { razorpayPaymentId: razorpay_payment_id },
-        { description: `Customer Recharge (Razorpay: ${razorpay_payment_id})` }
-      ]
-    });
-    if (alreadyCredited) {
-      return res.status(400).json({ message: 'This payment has already been credited' });
-    }
-
     // Credit the amount Razorpay actually charged — never the amount the client claims
     const order = await razorpayClient().orders.fetch(razorpay_order_id);
     if (!order || !order.amount) {
@@ -461,39 +451,20 @@ export const rechargeWallet = async (req, res) => {
     if (notes.userId && notes.userId !== String(req.user._id)) {
       return res.status(400).json({ message: 'This payment belongs to a different account' });
     }
-    const creditAmount = order.amount / 100; // paise -> rupees
-
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    // Claim the payment first. The unique index on razorpayPaymentId means a
-    // second, concurrent verify of the same payment fails here, before any
-    // money moves.
-    let transaction;
-    try {
-      transaction = await WalletTransaction.create({
-        user: user._id,
-        amount: creditAmount,
-        type: 'credit',
-        description: `Customer Recharge (Razorpay: ${razorpay_payment_id})`,
-        balanceAfter: user.walletBalance || 0,
-        razorpayPaymentId: razorpay_payment_id
-      });
-    } catch (error) {
-      if (error?.code === 11000) {
-        return res.status(400).json({ message: 'This payment has already been credited' });
-      }
-      throw error;
+    const result = await creditTopUp({
+      userId: req.user._id,
+      paymentId: razorpay_payment_id,
+      amountPaise: Number(order.amount)
+    });
+    if (!result) return res.status(404).json({ message: 'User not found' });
+    const { transaction } = result;
+    if (String(transaction.user) !== String(req.user._id)) {
+      return res.status(400).json({ message: 'This payment belongs to a different account' });
     }
 
-    const credited = await User.findByIdAndUpdate(
-      user._id,
-      { $inc: { walletBalance: creditAmount } },
-      { returnDocument: 'after' }
-    );
-    transaction.balanceAfter = credited.walletBalance;
-    await transaction.save();
-    user.walletBalance = credited.walletBalance;
+    // Already credited is success too: Razorpay's webhook often gets here
+    // first, and the customer's money is in their wallet either way.
+    const user = await User.findById(req.user._id).select('walletBalance');
 
     res.json({
       message: 'Wallet recharged successfully',

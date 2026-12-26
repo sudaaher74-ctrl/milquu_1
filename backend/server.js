@@ -23,6 +23,7 @@ import userRoutes from './routes/userRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import freeSampleRoutes from './routes/freeSampleRoutes.js';
+import razorpayWebhookRoutes from './routes/razorpayWebhookRoutes.js';
 import checkoutRoutes from './routes/checkoutRoutes.js';
 import recycleBinRoutes from './routes/recycleBinRoutes.js';
 import waitlistRoutes from './routes/waitlistRoutes.js';
@@ -59,6 +60,10 @@ app.use(compression());
 // Security Headers
 app.use(helmet());
 
+
+// Before the JSON parser, which would lose the exact bytes Razorpay signed, and
+// before the rate limits, which would drop payments on a busy morning.
+app.use('/api/payment/webhook', razorpayWebhookRoutes);
 
 // Body parser (capped to prevent oversized-payload abuse)
 app.use(express.json({ limit: '100kb' }));

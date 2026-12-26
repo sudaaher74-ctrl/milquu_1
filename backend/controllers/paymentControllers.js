@@ -1,4 +1,6 @@
 import { isGatewayConfigured, isValidPaymentSignature, razorpayClient } from '../utils/razorpay.js';
+import PendingCheckout from '../models/PendingCheckout.js';
+import { normalisePhone } from '../utils/phone.js';
 import { priceBasket, PricingError } from '../services/subscriptionPricing.js';
 
 // @desc    Create a Razorpay order for a website cart
@@ -28,6 +30,21 @@ export const createOrder = async (req, res) => {
     });
     if (!order) {
       return res.status(500).json({ message: 'Error creating Razorpay order' });
+    }
+
+    // Saved before the customer can pay. If this fails, no payment is taken.
+    const { checkout } = req.body;
+    if (checkout) {
+      await PendingCheckout.create({
+        razorpayOrderId: order.id,
+        user: req.user?.role === 'user' ? req.user._id : undefined,
+        name: checkout.name,
+        phone: normalisePhone(checkout.phone),
+        shippingAddress: checkout.shippingAddress,
+        deliverySlot: checkout.deliverySlot,
+        items: basket.items,
+        totalPaise: basket.totalPaise
+      });
     }
 
     res.json({ ...order, key_id: process.env.RAZORPAY_KEY_ID });
