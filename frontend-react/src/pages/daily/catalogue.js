@@ -21,6 +21,10 @@ export const PRESENTATION = {
     desc: 'Milked before dawn, chilled within the hour, bottled in glass and driven straight to Karanjade. Nothing added, nothing taken out — the cream still rises.',
     sub: 'Gir and Sahiwal cows',
     tags: ['4.1% fat', 'No preservatives', 'Returnable glass'],
+    gallery: [
+      '/img/products/A2milk.webp',
+      '/img/products/A2milk-back.webp',
+    ],
     spec: [['Fat', '4.1%'], ['SNF', '8.6%']],
   },
   'Pure Cow Milk': {
