@@ -279,7 +279,7 @@ export const getReconciliationSnapshot = async () => {
   const purchaseTotalPaid = roundMoney(allPurchases.reduce((s, p) => s + (Number(p.paidAmount) || 0), 0));
   const purchaseRowMismatches = [];
   for (const p of allPurchases) {
-    const expected = roundMoney((Number(p.quantity) || 0) * (Number(p.pricePerUnit) || 0));
+    const expected = roundMoney((Number(p.quantity) || 0) * (Number(p.rate) || 0));
     const actual = roundMoney(p.totalCost || 0);
     if (Math.abs(expected - actual) > 0.5) {
       purchaseRowMismatches.push({
@@ -395,7 +395,8 @@ export const getReconciliationSnapshot = async () => {
     const dueDate = o.creditDueDate
       ? new Date(o.creditDueDate)
       : new Date(new Date(o.scheduledDeliveryDate || o.createdAt).getTime() + 15 * 24 * 60 * 60 * 1000);
-    const daysOverdue = Math.floor((nowMs - dueDate.getTime()) / (24 * 60 * 60 * 1000));
+    // Overdue from the moment it falls due, as the alerts and the POS count it.
+    const daysOverdue = Math.ceil((nowMs - dueDate.getTime()) / (24 * 60 * 60 * 1000));
 
     if (daysOverdue <= 0) {
       aging.notYetDue.count += 1;

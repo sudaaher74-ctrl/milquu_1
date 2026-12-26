@@ -153,4 +153,16 @@ describe('admin pages', () => {
   it('searches the recycle bin for text with brackets', async () => {
     expect((await send('get', '/api/recycle-bin?search=(1L')).status).toBe(200);
   });
+
+  it('audits purchases and overdue bills correctly', async () => {
+    const body = { supplierName: 'Farm', productName: 'Cow Milk', category: 'Milk', quantity: 10, rate: 55, unit: 'Litre', date: istStartOfDay() };
+    expect((await send('post', '/api/erp/purchases', body)).status).toBe(201);
+    const bill = { name: 'Shop', orderItems: [{ name: 'Milk', qty: 1, price: 66 }], paymentMethod: 'Credit', totalPrice: 66, isPaid: false, orderSource: 'POS' };
+    await Order.create({ ...bill, creditDueDate: new Date(Date.now() - 3600e3) });
+    await Order.create({ ...bill, creditDueDate: new Date(Date.now() + 3600e3) });
+
+    const { body: audit } = await send('get', '/api/erp/reconciliation');
+    expect(audit.purchases.rowMismatches).toEqual([]);
+    expect(audit.receivables.overdueReceivables ?? audit.receivables.overdueAmount).toBe(66);
+  });
 });

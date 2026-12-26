@@ -1,3 +1,5 @@
+// Loaded with the page, not on demand: a file fetched later is gone after a deploy.
+import { count, replayAll } from './offlineQueue.js';
 import { useState, useEffect, useCallback } from 'react';
 import { eventBus } from './eventBus.js';
 
@@ -108,14 +110,10 @@ export function useSyncQueue(axiosInstance, isOnline) {
 
   // Listen for queue count changes
   useEffect(() => {
-    // Lazy import to avoid circular dependency issues and keep the module
-    // tree-shakeable for non-admin pages
-    import('./offlineQueue.js').then(({ count }) => {
-      count().then(setPendingCount).catch(() => {});
-    });
+    count().then(setPendingCount).catch(() => {});
 
-    const unsub = eventBus.on('SYNC_QUEUE_CHANGE', ({ count }) => {
-      setPendingCount(count);
+    const unsub = eventBus.on('SYNC_QUEUE_CHANGE', ({ count: pending }) => {
+      setPendingCount(pending);
     });
     return unsub;
   }, []);
@@ -125,7 +123,6 @@ export function useSyncQueue(axiosInstance, isOnline) {
     if (isSyncing || !isOnline) return;
     setIsSyncing(true);
     try {
-      const { replayAll } = await import('./offlineQueue.js');
       const result = await replayAll(axiosInstance);
       setLastSyncResult(result);
     } catch (err) {

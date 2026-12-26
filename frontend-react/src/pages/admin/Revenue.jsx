@@ -20,6 +20,9 @@ import { GlassTooltip } from '../../components/admin/charts/PremiumChart.jsx';
 
 // Initial state variables and components stay the same up to Revenue component
 
+// The shop's year, in India, whatever the computer's clock is set to.
+const THIS_YEAR = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 4));
+
 const Revenue = () => {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [monthlyRevenueData, setMonthlyRevenueData] = useState([]);
@@ -38,7 +41,10 @@ const Revenue = () => {
     netProfit: 0
   });
 
+  const [status, setStatus] = useState('loading');
+
   const fetchRevenueData = async () => {
+    setStatus('loading');
     try {
       const [revRes, erpRes] = await Promise.all([
         api.get(`/api/admin/revenue-analytics?year=${selectedYear}`),
@@ -62,8 +68,10 @@ const Revenue = () => {
           netProfit: m.netProfit || 0
         });
       }
+      setStatus('ready');
     } catch (error) {
       console.error('Error fetching revenue data:', error);
+      setStatus('failed');
     }
   };
 
@@ -101,6 +109,11 @@ const Revenue = () => {
         <div>
           <h1 className="text-2xl sm:text-[28px] font-semibold text-slate-950 tracking-tight">Business Revenue Analytics</h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">Deep dive into revenue streams, channel performance, and sales growth.</p>
+          {status !== 'ready' && (
+            <p role="status" className={`text-xs font-semibold mt-1 ${status === 'failed' ? 'text-red-600' : 'text-stone-500'}`}>
+              {status === 'failed' ? 'Could not load the figures. Refresh to try again.' : 'Loading the latest figures…'}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2.5">
           <div className="relative">
@@ -109,9 +122,9 @@ const Revenue = () => {
               onChange={(e) => setSelectedYear(e.target.value)}
               className="appearance-none bg-white border border-black/5 text-slate-700 pl-9 pr-8 py-2 rounded-full text-xs font-medium hover:bg-stone-100 transition-colors outline-none cursor-pointer"
             >
-              <option value="2026">This Year (2026)</option>
-              <option value="2025">Last Year (2025)</option>
-              <option value="2024">2024</option>
+              <option value={THIS_YEAR}>This Year ({THIS_YEAR})</option>
+              <option value={THIS_YEAR - 1}>Last Year ({THIS_YEAR - 1})</option>
+              <option value={THIS_YEAR - 2}>{THIS_YEAR - 2}</option>
             </select>
             <Calendar size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
           </div>

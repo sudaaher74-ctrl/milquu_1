@@ -460,6 +460,8 @@ const CreditCustomersTab = ({
               );
             })}
           </div>
+        ) : loadingCredit ? (
+          <div className="py-16 text-center text-sm text-stone-400" role="status">Loading customers…</div>
         ) : (
           <div className="py-16 flex flex-col items-center justify-center text-stone-400">
             <BookOpen size={40} className="mb-3 opacity-30" />
