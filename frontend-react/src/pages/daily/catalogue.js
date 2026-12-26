@@ -26,11 +26,30 @@ export const PRESENTATION = {
   'Pure Cow Milk': {
     short: 'Cow Milk',
     kicker: 'Farm fresh',
-    meta: 'Light, 4.0% fat · glass bottle',
+    meta: 'Light, 3.5% fat · glass bottle',
     desc: 'The everyday bottle. Same morning batch, same glass, on the doorstep before the kettle is on.',
     sub: 'Single-herd cow milk',
-    tags: ['4.0% fat', 'No preservatives', 'Returnable glass'],
-    spec: [['Fat', '4.0%'], ['SNF', '8.5%']],
+    tags: ['3.5% fat', 'No preservatives', 'Returnable glass'],
+    gallery: [
+      '/img/products/cowmilk.webp',
+      '/img/products/cowmilk-front.webp',
+      '/img/products/cowmilk-back.webp',
+    ],
+    spec: [['Fat', '3.5 g / 100ml'], ['Protein', '2.9 g / 100ml'], ['Calcium', '120 mg / 100ml']],
+  },
+  'Premium Cow Milk': {
+    short: 'Premium Cow Milk',
+    kicker: 'Farm fresh',
+    meta: 'Light, 3.5% fat · glass bottle',
+    desc: 'The everyday bottle. Same morning batch, same glass, on the doorstep before the kettle is on.',
+    sub: 'Single-herd cow milk',
+    tags: ['3.5% fat', 'No preservatives', 'Returnable glass'],
+    gallery: [
+      '/img/products/cowmilk.webp',
+      '/img/products/cowmilk-front.webp',
+      '/img/products/cowmilk-back.webp',
+    ],
+    spec: [['Fat', '3.5 g / 100ml'], ['Protein', '2.9 g / 100ml'], ['Calcium', '120 mg / 100ml']],
   },
   'Premium Buffalo Milk': {
     short: 'Buffalo Milk',
@@ -139,6 +158,7 @@ export const decorate = (product) => {
     isOutOfStock,
     cat: categoryOf(product),
     img: product.image,
+    gallery: copy.gallery || (product.image ? [product.image] : []),
     // Copy falls back to what the API actually knows. No invented detail.
     kicker: copy.kicker || '',
     meta: copy.meta || product.unit || '',

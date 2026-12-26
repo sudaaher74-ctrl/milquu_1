@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Screen, ActionBar, Icon } from '../ui';
 import { rupees } from '../catalogue';
@@ -9,6 +10,7 @@ export default function Product() {
   const navigate = useNavigate();
   const { addToCart, productOf } = useDaily();
   const p = productOf(key);
+  const [imgIdx, setImgIdx] = useState(0);
 
   // DailyApp holds this route behind its own loading screen until the
   // catalogue has arrived, so reaching here with no match means the id is
@@ -17,6 +19,8 @@ export default function Product() {
 
   const stockLevel = parseInt(p.stock, 10);
   const isOutOfStock = Number.isNaN(stockLevel) ? true : stockLevel <= 0;
+  const gallery = (p.gallery && p.gallery.length > 0) ? p.gallery : [p.img];
+  const activeImg = gallery[imgIdx] || p.img;
 
   return (
     <Screen>
@@ -39,10 +43,36 @@ export default function Product() {
           </button>
         </div>
         <img
-          src={p.img}
+          src={activeImg}
           alt={p.name}
           style={{ width: 172, height: 236, objectFit: 'contain', margin: '6px auto 0' }}
         />
+        {gallery.length > 1 && (
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 14 }}>
+            {gallery.map((src, idx) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setImgIdx(idx)}
+                aria-label={`View bottle image ${idx + 1}`}
+                style={{
+                  width: 44,
+                  height: 44,
+                  padding: 3,
+                  borderRadius: 12,
+                  background: '#ffffff',
+                  border: idx === imgIdx ? '2px solid #856214' : '1px solid rgba(0,0,0,0.1)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mq-body" style={{ paddingTop: 24, gap: 14 }}>
