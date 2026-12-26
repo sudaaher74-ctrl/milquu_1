@@ -62,6 +62,10 @@ export const PRESENTATION = {
     desc: 'Thick and full-cream, the milk families set their curd with. Same morning batch, same glass bottle.',
     sub: 'Murrah buffalo',
     tags: ['6.5% fat', 'No preservatives', 'Returnable glass'],
+    gallery: [
+      '/img/products/buffalomilk.webp',
+      '/img/products/buffalomilk-back.webp',
+    ],
     spec: [['Fat', '6.5%'], ['SNF', '9.2%']],
   },
   'A2 Cow Ghee': {
