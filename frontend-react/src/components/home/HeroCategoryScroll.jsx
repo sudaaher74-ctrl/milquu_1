@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, MessageCircle } from 'lucide-react';
+import { trackGenerateLead, trackContact } from '../../utils/analytics';
 
 /**
  * Scroll-driven Hero -> "Shop by Category" FLIP animation.
@@ -255,10 +257,9 @@ const HeroCategoryScroll = () => {
       {/* ── HERO SECTION ───────────────────────────────────────────────────── */}
       <section
         aria-label="MilQuuFresh Farm Fresh Dairy Hero"
-        className="relative w-full min-h-[100svh] h-[100svh] overflow-hidden flex items-end"
+        className="relative w-full min-h-[100svh] lg:h-[100svh] overflow-hidden flex flex-col justify-end"
       >
-        <h1 className="sr-only">Fresh Milk Delivery in Navi Mumbai | MilQuuFresh</h1>
-        {/* Clean Farm Background (empty right side preserved for future copy) */}
+        {/* Clean Farm Background */}
         <img
           src="/images/hero/hero-bg.webp"
           alt="MilQuuFresh green dairy farm pasture at sunrise"
@@ -268,10 +269,17 @@ const HeroCategoryScroll = () => {
           className="absolute inset-0 w-full h-full object-cover object-left-bottom select-none pointer-events-none"
         />
 
-        {/* Left-aligned product row sitting on the stone area, bottoms aligned */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 pb-[5.5vh] sm:pb-[6.5vh] lg:pb-[7.5vh]">
+        {/* Subtle warm light-sky veil on the right side for crisp text legibility without boxing the scenery */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#FFFDF7]/70 via-transparent to-transparent lg:bg-gradient-to-l lg:from-[#FFFDF7]/85 lg:via-[#FFFDF7]/35 lg:to-transparent pointer-events-none"
+        />
+
+        {/* Hero Foreground: Products on Left (bottom-aligned on stone), Editorial Copy on Right */}
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 pt-28 sm:pt-32 lg:pt-28 pb-[5.5vh] sm:pb-[6.5vh] lg:pb-[7.5vh] flex flex-col-reverse lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-10">
+          {/* Left-aligned product row sitting on the stone area, bottoms aligned */}
           <div
-            className="flex items-end justify-start gap-2 sm:gap-3.5 lg:gap-5 max-w-full lg:max-w-[58%]"
+            className="flex items-end justify-start gap-2 sm:gap-3.5 lg:gap-5 w-full lg:w-[54%] flex-shrink-0"
             aria-label="Featured MilQuuFresh products"
           >
             {PRODUCTS.map((product) => (
@@ -303,6 +311,56 @@ const HeroCategoryScroll = () => {
                 )}
               </div>
             ))}
+          </div>
+
+          {/* Right-side Editorial Hero Copy (open, frameless layout over sunlit sky) */}
+          <div className="w-full lg:w-[43%] lg:self-center lg:pb-10 text-left">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/10 backdrop-blur-sm border border-emerald-900/15 text-emerald-900 font-sans text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+              Fresh · Trusted · Delivered Daily
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl xl:text-[3.65rem] font-serif font-bold text-[#132819] leading-[1.06] tracking-tight mb-4">
+              Fresh Milk Delivery{' '}
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#9A7116] to-[#C89B2B] italic font-semibold mt-1">
+                in Navi Mumbai
+              </span>
+            </h1>
+
+            <p className="text-sm sm:text-base lg:text-[17px] text-[#2B3A2E]/90 font-sans leading-relaxed max-w-lg mb-7">
+              Fresh milk and dairy essentials sourced from trusted partners, delivered to your doorstep between 4:00 AM – 7:00 AM with the convenience your everyday routine deserves.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/products"
+                className="px-6 py-3.5 bg-[#132819] hover:bg-[#1E3D27] text-white rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-[0_10px_25px_rgba(19,40,25,0.22)] hover:-translate-y-0.5 inline-flex items-center gap-2 group"
+              >
+                Shop Fresh
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+
+              <Link
+                to="/subscribe"
+                className="px-6 py-3.5 bg-white/85 hover:bg-white text-[#132819] border border-[#132819]/15 backdrop-blur-sm rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 inline-flex items-center"
+              >
+                Start Subscription
+              </Link>
+
+              <a
+                href="https://wa.me/918767067884?text=Hi%20MilQuuFresh%2C%20I%20would%20like%20to%20order%20fresh%20milk."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  trackGenerateLead('hero_whatsapp_order');
+                  trackContact('whatsapp', 'hero');
+                }}
+                className="px-5 py-3.5 bg-emerald-600/95 hover:bg-emerald-700 text-white rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 inline-flex items-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Order on WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </section>
