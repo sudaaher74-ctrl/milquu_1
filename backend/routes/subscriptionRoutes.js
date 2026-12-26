@@ -52,7 +52,6 @@ router.post('/', apiLimiter, optionalProtect, async (req, res) => {
     }
 
     const subscription = new Subscription({
-      subscriptionId: 'SUB-' + Date.now() + Math.floor(Math.random() * 1000),
       user: owner,
       name,
       phone,

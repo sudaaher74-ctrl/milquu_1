@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 
 /**
@@ -10,6 +11,8 @@ import mongoose from 'mongoose';
  * `deliverySlot` are derived from it so the older readers stay correct.
  */
 const subscriptionSchema = new mongoose.Schema({
+  // Readable plan number, filled in below when a plan is saved without one.
+  subscriptionId: { type: String },
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   name: { type: String },
   phone: { type: String },
@@ -57,6 +60,18 @@ const subscriptionSchema = new mongoose.Schema({
 }, {
   strict: false,
   timestamps: true
+});
+
+/**
+ * Every plan needs its own subscriptionId. Older databases carry a unique index
+ * on it, and Mongo treats a missing value as null, so a second plan saved
+ * without one fails as a duplicate key. Set here rather than in each route so
+ * no way of creating a plan can miss it.
+ */
+subscriptionSchema.pre('validate', function () {
+  if (!this.subscriptionId) {
+    this.subscriptionId = `SUB-${Date.now()}${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+  }
 });
 
 // The engine sweeps active subscriptions; the app lists one customer's own.
