@@ -1,4 +1,5 @@
 import { priceOf } from '../../data/prices.js';
+import { versionedImg } from '../../utils/assetUrl.js';
 
 // Presentation copy and fixed choices for the Milquu app.
 //
@@ -165,8 +166,8 @@ export const decorate = (product) => {
     stock: Number.isNaN(stockLevel) ? 0 : stockLevel,
     isOutOfStock,
     cat: categoryOf(product),
-    img: product.image,
-    gallery: copy.gallery || (product.image ? [product.image] : []),
+    img: versionedImg(product.image),
+    gallery: (copy.gallery || (product.image ? [product.image] : [])).map(versionedImg),
     // Copy falls back to what the API actually knows. No invented detail.
     kicker: copy.kicker || '',
     meta: copy.meta || product.unit || '',

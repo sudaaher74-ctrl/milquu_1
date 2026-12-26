@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, CalendarDays, Milk } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
 import { trackSubscribe } from '../utils/analytics';
+import { versionedImg } from '../utils/assetUrl';
 import { priceOf } from '../data/prices';
 import { SERVED_AREAS, LOCATION_PAGES } from '../data/locations';
 import { enter } from '../utils/firstPage';
@@ -281,7 +282,7 @@ const Subscription = () => {
                         </div>
                       )}
                       <div className="h-16 sm:h-20 w-full flex items-center justify-center mb-2">
-                        <img src={product.image} alt={product.name} className={`h-full object-contain drop-shadow-md transition-transform duration-300 ${!isOutOfStock ? 'group-hover:scale-110' : 'grayscale'}`} />
+                        <img src={versionedImg(product.image)} alt={product.name} className={`h-full object-contain drop-shadow-md transition-transform duration-300 ${!isOutOfStock ? 'group-hover:scale-110' : 'grayscale'}`} />
                       </div>
                       <span className={`font-sans font-bold text-[10px] sm:text-xs mb-0.5 leading-tight ${isOutOfStock ? 'text-gray-500' : 'text-milquu-dark'}`}>{product.name}</span>
                       <span className="text-[9px] sm:text-xs font-sans font-medium text-gray-500">

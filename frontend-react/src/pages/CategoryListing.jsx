@@ -9,6 +9,7 @@ import { productSEOData } from '../data/products-seo.js';
 import { SHOP } from '../data/shop.generated.js';
 import { trackSelectItem, trackAddToCart } from '../utils/analytics';
 import { enter } from '../utils/firstPage';
+import { versionedImg } from '../utils/assetUrl';
 
 // Pages Google may show, described in the same words as on the product page.
 const GUIDE = Object.values(productSEOData).filter((p) => !p.robots?.includes('noindex'));
@@ -110,7 +111,7 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart, live
             className="relative z-10 h-full flex justify-center items-center"
           >
             <img 
-              src={product.image} 
+              src={versionedImg(product.image)} 
               alt={product.name} 
               loading="lazy"
               decoding="async"

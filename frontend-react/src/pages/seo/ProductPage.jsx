@@ -9,6 +9,7 @@ import api from '../../utils/api.js';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { trackViewItem, trackGenerateLead, trackContact, trackAddToCart } from '../../utils/analytics';
 import { useCart } from '../../context/CartContext';
+import { versionedImg } from '../../utils/assetUrl';
 
 const ProductPage = ({ slug }) => {
   const navigate = useNavigate();
@@ -149,7 +150,7 @@ const ProductPage = ({ slug }) => {
             )}
             {/* Primary (LCP) image: eager + high priority, never lazy. */}
             <img 
-              src={product.image} 
+              src={versionedImg(product.image)} 
               alt={`${product.displayName} from MilQuuFresh`} 
               loading="eager"
               fetchPriority="high"
