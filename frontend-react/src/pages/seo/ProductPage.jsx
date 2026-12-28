@@ -372,7 +372,59 @@ const ProductPage = ({ slug }) => {
               <Snowflake size={18} className="text-milquu-blue" /> Storage
             </h3>
             <p className="text-gray-600 leading-relaxed">{product.storage}</p>
+
+            {product.nutritionTable && (
+              <div className="mt-6 pt-6 border-t border-gray-100">
+                <h3 className="text-lg font-serif font-bold text-milquu-dark mb-3">
+                  {product.nutritionTable.caption}
+                </h3>
+                <div className="overflow-x-auto rounded-2xl border border-gray-200">
+                  <table className="w-full text-sm text-left">
+                    <thead className="bg-slate-50 text-gray-700 font-semibold">
+                      <tr>
+                        <th className="px-4 py-2.5">Nutrient / Parameter</th>
+                        <th className="px-4 py-2.5">Approximate Value</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 bg-white">
+                      {product.nutritionTable.rows.map((row) => (
+                        <tr key={row.label}>
+                          <td className="px-4 py-2.5 font-medium text-gray-800">{row.label}</td>
+                          <td className="px-4 py-2.5 text-gray-600">{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </section>
+
+          {/* Product Buying Guide / Question-Based H2/H3 Sections */}
+          {product.guideSections && product.guideSections.length > 0 && (
+            <section className={`${pageClass} max-w-2xl space-y-6`} aria-label={`${product.displayName} guide`}>
+              {product.guideSections.map((sec) => (
+                <div key={sec.heading}>
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-milquu-dark mb-2.5">
+                    {sec.heading}
+                  </h2>
+                  <div className="space-y-3 text-gray-600 leading-relaxed text-sm sm:text-base">
+                    {sec.paragraphs.map((para, idx) => (
+                      <p key={idx}>{para}</p>
+                    ))}
+                  </div>
+                  {sec.link && (
+                    <Link
+                      to={sec.link.to}
+                      className="inline-flex items-center gap-1 mt-3 text-sm font-semibold text-milquu-blue hover:underline"
+                    >
+                      {sec.link.label} <ChevronRight size={15} />
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
 
           {/* Why Choose MilQuuFresh */}
           <section className={`${pageClass} max-w-2xl`} aria-labelledby="why-choose-us">
@@ -381,25 +433,25 @@ const ProductPage = ({ slug }) => {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <h3 className="font-bold text-milquu-dark text-sm mb-1">Hyper-Local Navi Mumbai Delivery</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  Delivered fresh every morning across Panvel, New Panvel, Kharghar, Nerul, CBD Belapur, and Karanjade with dedicated local routes.
+                  Delivered fresh every morning (4:00 AM – 7:00 AM IST) across Panvel, New Panvel, Karanjade, Kharghar, Taloja, Kamothe, CBD Belapur, and Nerul.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <h3 className="font-bold text-milquu-dark text-sm mb-1">Trusted Processing &amp; Hygiene</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  Sourced from vetted dairy partners and packed under strict hygiene standards with zero preservatives or synthetic additives.
+                  FSSAI-registered (21526024002768) sourcing from vetted dairy partners, packed under strict hygiene with zero preservatives.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <h3 className="font-bold text-milquu-dark text-sm mb-1">Flexible Daily Subscriptions</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  Pause, resume, or adjust your daily quantity anytime from your account — no rigid lock-ins or hidden delivery fees.
+                  Pause, resume, or adjust your daily quantity anytime before 9:00 PM IST — no rigid lock-ins and ₹0 delivery fee.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <h3 className="font-bold text-milquu-dark text-sm mb-1">Transparent Pricing &amp; Khata</h3>
+                <h3 className="font-bold text-milquu-dark text-sm mb-1">Transparent Pricing &amp; Easy Payments</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  Clear per-unit pricing with instant online checkout or convenient monthly billing for regular subscribers.
+                  Clear per-unit pricing with 0% GST on fresh milk and convenient payment via UPI, prepaid wallet, or Cash on Delivery (COD).
                 </p>
               </div>
             </div>

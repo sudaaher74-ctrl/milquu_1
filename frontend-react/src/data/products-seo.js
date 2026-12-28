@@ -81,6 +81,7 @@ const defineProduct = (p) => {
           name: this.displayName,
           description: this.description,
           image: this.image,
+          sku: this.sku,
           price,
           availability,
           url,
@@ -107,23 +108,59 @@ export const productSEOData = {
     image: '/img/products/A2milk.webp',
     sku: 'MQ-COW-1L',
     packaging: 'glass',
-    lastmod: '2026-10-12',
+    lastmod: '2026-12-28',
     summary:
       'A2 cow milk from Gir cows, delivered to your door in Navi Mumbai in returnable glass bottles. Order it as a daily subscription or as a one-time purchase.',
     highlights: [
       'Packed in returnable glass bottles',
       '500 ml and 1 litre options',
       'Fat 4.1% · SNF 8.6% as listed in our app',
-      'Daily or custom-day subscription, pause any time',
+      'Daily or custom-day subscription, pause any time before 9:00 PM IST',
     ],
     details:
-      'MilQuuFresh A2 cow milk comes from Gir cows and is delivered in glass bottles with your morning round. It is a lighter milk, with about 4.1% fat as listed in our customer app. Compare it with our buffalo milk if you prefer a thicker, richer cup.',
+      'MilQuuFresh A2 cow milk comes from Gir cows and is delivered in glass bottles with your 4:00 AM – 7:00 AM morning round. It is a lighter, easy-to-digest milk with about 4.1% fat and 8.6% SNF as listed in our customer app. Compare it with our buffalo milk if you prefer a thicker, richer cup.',
+    nutritionTable: {
+      caption: 'Typical A2 Gir Cow Milk Composition (Approximate per 100 ml)',
+      rows: [
+        { label: 'Milk Fat', value: '~4.1 g (4.1%)' },
+        { label: 'Solids-Not-Fat (SNF)', value: '~8.6 g (8.6%)' },
+        { label: 'Protein (A2 Beta-Casein)', value: '~3.3 g' },
+        { label: 'Natural Milk Sugar (Lactose)', value: '~4.7 g' },
+        { label: 'Calcium', value: '~120 mg' },
+      ],
+    },
+    guideSections: [
+      {
+        heading: 'Why Choose A2 Gir Cow Milk for Your Family?',
+        paragraphs: [
+          'Indigenous Indian Gir cows naturally produce milk containing exclusively A2 beta-casein protein. Unlike high-yield commercial crossbred cows whose milk contains A1 beta-casein, A2 milk digests smoothly without releasing the BCM-7 peptide associated with post-milk bloating in sensitive drinkers.',
+          'Because MilQuuFresh delivers unhomogenized morning milk chilled to 4°C in sanitized glass bottles, families across Panvel, New Panvel, Kharghar, Kamothe, Nerul, CBD Belapur, Taloja, and Karanjade get pure daily nutrition with a light, clean taste that children and seniors enjoy.',
+        ],
+      },
+      {
+        heading: 'How Is A2 Cow Milk Different from Regular Packet Milk?',
+        paragraphs: [
+          'Supermarket packet milk is typically pooled from mixed breeds, mechanically homogenized at high pressure, and routed through multi-day retail storage. MilQuuFresh A2 Gir Cow Milk is delivered fresh every morning between 4:00 AM and 7:00 AM IST with zero preservatives and zero plastic leaching.',
+        ],
+        link: { to: '/blog/a2-milk-vs-regular-milk', label: 'Read our complete A1 vs A2 Milk guide' },
+      },
+    ],
     storage: REFRIGERATED_STORAGE,
     faqs: [
       {
         question: 'What is A2 milk?',
         answer:
           'A2 milk comes from cows whose milk carries only the A2 type of beta-casein protein. Indigenous breeds such as the Gir are commonly associated with A2 milk.',
+      },
+      {
+        question: 'Is A2 Gir cow milk easier to digest than regular milk?',
+        answer:
+          'Many people who experience heaviness or mild bloating with commercial A1 milk find A2 Gir cow milk gentler on the stomach because A2 beta-casein does not release the BCM-7 peptide during digestion. Note that A2 milk still contains natural lactose.',
+      },
+      {
+        question: 'What time is A2 cow milk delivered in Navi Mumbai?',
+        answer:
+          'Deliveries arrive every morning between 4:00 AM and 7:00 AM IST. Place orders or pause/modify your subscription before 9:00 PM IST for next-morning delivery.',
       },
       {
         question: 'Which sizes can I order?',
@@ -181,22 +218,53 @@ export const productSEOData = {
     image: '/img/products/buffalomilk.webp',
     sku: 'MQ-BUFF-1L',
     packaging: 'glass',
-    lastmod: '2026-10-12',
+    lastmod: '2026-12-28',
     summary:
       'Thick, full-cream buffalo milk from Murrah buffaloes, delivered in returnable glass bottles in Navi Mumbai. The milk families set their curd with.',
     highlights: [
       'Packed in returnable glass bottles',
       '500 ml and 1 litre options',
       'Fat 6.5% · SNF 9.2% as listed in our app',
-      'Daily or custom-day subscription, pause any time',
+      'Daily or custom-day subscription, pause any time before 9:00 PM IST',
     ],
     details:
-      'Buffalo milk is naturally thicker and higher in fat than cow milk — about 6.5% as listed in our customer app — which is why many households prefer it for chai, setting curd and making sweets or paneer at home.',
+      'Buffalo milk is naturally thicker and higher in fat than cow milk — about 6.5% fat and 9.2% SNF as listed in our customer app — which is why many households prefer it for chai, setting thick curd, collecting rich malai, and making sweets or soft paneer at home.',
+    nutritionTable: {
+      caption: 'Typical Full-Cream Buffalo Milk Composition (Approximate per 100 ml)',
+      rows: [
+        { label: 'Milk Fat', value: '~6.5 g (6.5%)' },
+        { label: 'Solids-Not-Fat (SNF)', value: '~9.2 g (9.2%)' },
+        { label: 'Protein', value: '~3.8 g' },
+        { label: 'Natural Milk Sugar (Lactose)', value: '~4.9 g' },
+        { label: 'Calcium', value: '~165 mg' },
+      ],
+    },
+    guideSections: [
+      {
+        heading: 'What Are the Benefits of Full-Cream Buffalo Milk for Your Kitchen?',
+        paragraphs: [
+          'With higher natural butterfat (~6.5%) and solids-not-fat (~9.2%), full-cream buffalo milk delivers unmatched body and yield in Indian cooking. A single litre sets into firm, creamy dahi without watery whey separation and produces a generous top layer of malai after gentle boiling and cooling.',
+          'It is also the gold standard for strong cutting chai, rich filter coffee, homemade paneer, kheer, rabri, and festive mithai where watered-down toned milk falls flat.',
+        ],
+        link: { to: '/blog/benefits-of-full-cream-milk', label: 'Read: The Benefits of Full Cream Milk for Your Kitchen' },
+      },
+      {
+        heading: 'Should You Choose Buffalo Milk or Cow Milk?',
+        paragraphs: [
+          'Choose full-cream buffalo milk if your kitchen prioritizes thick chai, homemade curd, malai, and higher calcium per glass. Choose A2 Gir cow milk or fresh cow milk if you prefer a lighter everyday drinking milk for children or seniors. Many Navi Mumbai households subscribe to both on alternating days.',
+        ],
+        link: { to: '/blog/cow-vs-buffalo-milk', label: 'Compare Cow Milk vs Buffalo Milk' },
+      },
+    ],
     storage: REFRIGERATED_STORAGE,
     faqs: [
       {
         question: 'What is buffalo milk best used for?',
-        answer: 'Its thick, creamy texture makes it popular for chai, setting curd and traditional sweets.',
+        answer: 'Its thick, creamy texture (6.5% fat, 9.2% SNF) makes it ideal for strong masala chai, setting thick homemade curd (dahi), collecting malai, making soft paneer, and traditional Indian sweets.',
+      },
+      {
+        question: 'Is full-cream buffalo milk delivered chilled in glass bottles?',
+        answer: 'Yes. We deliver fresh, unhomogenized buffalo milk in sanitized glass bottles between 4:00 AM and 7:00 AM IST across Navi Mumbai.',
       },
       BOTTLE_FAQ,
       MORNING_ROUND_FAQ('this milk'),
@@ -241,7 +309,7 @@ export const productSEOData = {
     image: '/img/products/A2ghee.webp',
     sku: 'MQ-GHEE-1L',
     packaging: 'jar',
-    lastmod: '2026-12-18',
+    lastmod: '2026-12-28',
     // OWNER-CONFIRM: pack size / weight is not stated anywhere in the codebase.
     summary:
       'Best & most trusted Bilona A2 desi cow ghee in Panvel, New Panvel & Navi Mumbai, made the traditional way: A2 milk is set into curd, hand-churned into butter and slowly heated into ghee.',
@@ -255,6 +323,22 @@ export const productSEOData = {
       'Bilona ghee is made differently from ghee produced from cream: A2 milk is first set into curd, the curd is hand-churned to separate butter, and the butter is slowly heated to make ghee.',
     details:
       'Bilona ghee is made differently from ghee produced from cream: A2 milk is first set into curd, the curd is hand-churned to separate butter, and the butter is slowly heated to make ghee. This is the method MilQuuFresh follows for its trusted pure bilona A2 cow ghee in Panvel, New Panvel, and Navi Mumbai. Because every batch is slow-churned in limited quantities without industrial shortcuts, fresh drops regularly sell out within 10 to 15 minutes—making our priority waitlist the best way to reserve your jar.',
+    guideSections: [
+      {
+        heading: 'How Is Authentic Vedic Bilona A2 Cow Ghee Made?',
+        paragraphs: [
+          'True Bilona ghee never starts with skimmed factory cream. First, whole A2 Gir cow milk is gently boiled and cultured overnight into full-fat dahi (curd). Next, the curd is hand-churned bi-directionally (the Bilona step) to separate fresh white makkhan (cultured butter) from chaas.',
+          'Finally, the cultured makkhan is simmered slowly over a gentle flame until moisture evaporates and milk solids caramelize, leaving pure, aromatic, golden daanedaar (granular) ghee.',
+        ],
+        link: { to: '/blog/health-benefits-desi-cow-ghee', label: 'Read the full Bilona Ghee guide' },
+      },
+      {
+        heading: 'Why Does Pure Bilona Ghee Work Better for Indian Cooking?',
+        paragraphs: [
+          'With a naturally high smoke point of approximately 250°C (482°F), Bilona A2 cow ghee stays stable during tadkas, roasting, and sautéing without breaking down like refined seed oils. Because milk solids are clarified out, it is naturally near-zero in lactose and casein.',
+        ],
+      },
+    ],
     storage:
       // OWNER-CONFIRM: add the real shelf-life / storage guidance.
       'Keep the jar closed and away from moisture. For shelf-life guidance, message us on WhatsApp.',
@@ -328,13 +412,45 @@ export const productSEOData = {
     image: '/img/products/Dahi.webp',
     sku: 'MQ-DAHI-500G',
     packaging: 'tub',
-    lastmod: '2026-10-12',
+    lastmod: '2026-12-28',
     summary: 'Naturally set dahi with a thick, creamy texture, delivered to your door in Navi Mumbai.',
-    highlights: ['Naturally set', 'Add it to your daily milk order'],
+    highlights: [
+      'Naturally set from fresh milk — no synthetic thickeners or starch',
+      'Rich, creamy malai top with balanced mild tang',
+      'Delivered chilled between 4:00 AM and 7:00 AM IST',
+      'Add it to your daily milk order with ₹0 delivery fee',
+    ],
     details:
-      'Our dahi is set naturally, without synthetic coagulants, for a thick, creamy texture in the style of traditional homemade curd.',
+      'Our dahi is set naturally, without synthetic coagulants, stabilizers, or added milk powder, for a thick, creamy texture in the style of traditional homemade Indian curd.',
+    guideSections: [
+      {
+        heading: 'Curd vs. Yogurt: What Is the Difference?',
+        paragraphs: [
+          'In India, curd (dahi) and yogurt are often used interchangeably, but they differ in how they are fermented. Traditional Indian dahi is set using natural household lactic acid starter cultures (jaman) with diverse friendly bacteria, giving it a mild, creamy, slightly sweet-tangy flavor suited to Indian meals like dal-chawal, parathas, raita, and kadhi.',
+          'Commercial yogurt is fermented using two standardized bacterial strains (Lactobacillus bulgaricus and Streptococcus thermophilus) at strictly controlled industrial temperatures, often producing a uniform, tangier, spoon-set texture.',
+        ],
+        link: { to: '/blog/curd-vs-yogurt-difference', label: 'Read our full Curd vs. Yogurt guide' },
+      },
+      {
+        heading: 'Why Choose Naturally Set Dahi Over Supermarket Packaged Curd?',
+        paragraphs: [
+          'Many packaged retail curds use stabilizers, milk solids, or long cold-storage cycles so cups survive weeks on grocery shelves. MilQuuFresh Fresh Dahi is cultured in small fresh batches and delivered chilled with your morning milk round across Navi Mumbai.',
+        ],
+      },
+    ],
     storage: REFRIGERATED_STORAGE,
-    faqs: [MORNING_ROUND_FAQ('dahi'), AREAS_FAQ],
+    faqs: [
+      {
+        question: 'What is the difference between fresh dahi (curd) and yogurt?',
+        answer: 'Traditional Indian dahi (curd) is fermented with natural lactic acid cultures (jaman) for a creamy, mild taste ideal for everyday Indian meals, while commercial yogurt uses two standardized bacterial strains (L. bulgaricus and S. thermophilus) for a tangier, uniform texture.',
+      },
+      {
+        question: 'Does MilQuuFresh Fresh Dahi contain preservatives or starch?',
+        answer: 'No. Our dahi is naturally set from pure milk without synthetic thickeners, starch, or chemical preservatives.',
+      },
+      MORNING_ROUND_FAQ('dahi'),
+      AREAS_FAQ,
+    ],
     related: ['pure-buffalo-milk', 'sweet-lassi', 'farm-fresh-cow-milk'],
   }),
 

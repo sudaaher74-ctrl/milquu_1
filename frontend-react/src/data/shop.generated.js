@@ -1,6 +1,22 @@
 // Written by scripts/sync-prices.js from the shop's own product list. Do not edit.
 export const SHOP = [
   {
+    "id": "6a192d24e2f5374ee6c89e32",
+    "name": "Premium Buffalo Milk",
+    "price": 120,
+    "unit": "1 Litre",
+    "category": "milk",
+    "image": "/img/products/buffalomilk.webp"
+  },
+  {
+    "id": "6a192d24e2f5374ee6c89e38",
+    "name": "Pure Cow Ghee",
+    "price": 1500,
+    "unit": "1 kg",
+    "category": "by-products",
+    "image": "/img/products/cowghee.webp"
+  },
+  {
     "id": "6a192d24e2f5374ee6c89e31",
     "name": "A2 Cow Milk",
     "price": 140,
@@ -9,12 +25,12 @@ export const SHOP = [
     "image": "/img/products/A2milk.webp"
   },
   {
-    "id": "6a192d24e2f5374ee6c89e32",
-    "name": "Premium Buffalo Milk",
-    "price": 120,
-    "unit": "1 Litre",
-    "category": "milk",
-    "image": "/img/products/buffalomilk.webp"
+    "id": "6a192d24e2f5374ee6c89e35",
+    "name": "Sweet Lassi",
+    "price": 25,
+    "unit": "200 ml",
+    "category": "by-products",
+    "image": "/img/products/lassi.webp"
   },
   {
     "id": "6a192d24e2f5374ee6c89e33",
@@ -33,14 +49,6 @@ export const SHOP = [
     "image": "/img/products/Dahi.webp"
   },
   {
-    "id": "6a192d24e2f5374ee6c89e35",
-    "name": "Sweet Lassi",
-    "price": 25,
-    "unit": "200 ml",
-    "category": "by-products",
-    "image": "/img/products/lassi.webp"
-  },
-  {
     "id": "6a192d24e2f5374ee6c89e36",
     "name": "Soft Paneer",
     "price": 600,
@@ -55,14 +63,6 @@ export const SHOP = [
     "unit": "1 kg",
     "category": "by-products",
     "image": "/img/products/A2ghee.webp"
-  },
-  {
-    "id": "6a192d24e2f5374ee6c89e38",
-    "name": "Pure Cow Ghee",
-    "price": 1500,
-    "unit": "1 kg",
-    "category": "by-products",
-    "image": "/img/products/cowghee.webp"
   },
   {
     "id": "6a1e90f5db96db81aa2125d3",
