@@ -105,15 +105,6 @@ export const PRESENTATION = {
     tags: ['High protein', 'No vinegar', 'Made daily'],
     spec: [['Fat', '22%'], ['Protein', '18%']],
   },
-  'Sweet Lassi': {
-    short: 'Lassi',
-    kicker: 'Sweet',
-    meta: 'Churned sweet · daily',
-    desc: 'Yesterday’s dahi churned with a little sugar and cardamom. Cold, thin and drinkable.',
-    sub: 'Lightly sweetened',
-    tags: ['Live cultures', 'No stabilisers', 'Churned daily'],
-    spec: [['Fat', '3.2%'], ['Sugar', '7 g']],
-  },
   'Cow Milk (Pouch)': {
     short: 'Cow Milk (Pouch)',
     kicker: 'Daily pouch',
@@ -184,7 +175,6 @@ export const CATEGORIES = [
   ['ghee', 'Ghee'],
   ['curd', 'Curd'],
   ['paneer', 'Paneer'],
-  ['lassi', 'Lassi'],
 ];
 
 export const HOME_CATEGORIES = [
@@ -192,7 +182,6 @@ export const HOME_CATEGORIES = [
   ['ghee', 'Ghee'],
   ['curd', 'Curd'],
   ['paneer', 'Paneer'],
-  ['lassi', 'Lassi'],
 ];
 
 export const DEFAULT_POPULAR_PRODUCTS = [
@@ -299,17 +288,6 @@ export const DEFAULT_POPULAR_PRODUCTS = [
     isOutOfStock: true,
     img: '/img/products/panner.webp',
     cat: 'paneer',
-  },
-  {
-    id: '6a192d24e2f5374ee6c89e35',
-    key: '6a192d24e2f5374ee6c89e35',
-    name: 'Sweet Lassi',
-    unit: '200 ml',
-    price: priceOf('sweet-lassi'),
-    stock: 0,
-    isOutOfStock: true,
-    img: '/img/products/lassi.webp',
-    cat: 'lassi',
   },
 ];
 

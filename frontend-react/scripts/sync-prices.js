@@ -19,7 +19,6 @@ const NAMES = {
   'desi-cow-ghee': ['A2 Cow Ghee', 'Bilona A2 Cow Ghee'],
   'fresh-paneer': ['Soft Paneer', 'Fresh Malai Paneer'],
   'fresh-dahi': ['Fresh Dahi', 'Dahi'],
-  'sweet-lassi': ['Sweet Lassi'],
 };
 
 try {

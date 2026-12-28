@@ -19,7 +19,7 @@ const highlights = [
     image: '/img/banners/ghee.webp',
     badge: 'Small-Batch Craft',
     title: 'Traditional Bilona & Fresh Dairy',
-    caption: 'Pure Cow Milk, A2 Gir Cow Milk, Buffalo Milk, Bilona Ghee, Dahi, Lassi, and Paneer.',
+    caption: 'Pure Cow Milk, A2 Gir Cow Milk, Buffalo Milk, Bilona Ghee, Dahi, and Paneer.',
   },
 ];
 

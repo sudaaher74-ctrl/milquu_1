@@ -67,15 +67,6 @@ const categoryData = {
         category: 'by-products'
       },
       { 
-        name: 'Sweet Lassi', 
-        description: 'Traditional churned yogurt drink, refreshing and lightly sweetened.',
-        price: 40, 
-        unit: '250ml', 
-        image: '/img/products/lassi.png',
-        labels: ['Traditional', 'Refreshing'],
-        category: 'by-products'
-      },
-      { 
         name: 'Soft Paneer', 
         description: 'Melt-in-mouth cottage cheese, rich in protein and incredibly soft.',
         price: 120, 

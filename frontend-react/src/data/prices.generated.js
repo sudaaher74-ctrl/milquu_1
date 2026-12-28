@@ -7,5 +7,4 @@ export const PRICES = {
   'desi-cow-ghee': { price: 4000, unit: "1 kg", inStock: false },
   'fresh-paneer': { price: 600, unit: "1 kg", inStock: false },
   'fresh-dahi': { price: 70, unit: "500g", inStock: false },
-  'sweet-lassi': { price: 25, unit: "200 ml", inStock: false },
 };

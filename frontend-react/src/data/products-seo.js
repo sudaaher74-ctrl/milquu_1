@@ -48,7 +48,6 @@ const DB_MATCH = {
   'desi-cow-ghee': { names: ['A2 Cow Ghee', 'Bilona A2 Cow Ghee'], images: ['A2ghee'] },
   'fresh-paneer': { names: ['Soft Paneer', 'Fresh Malai Paneer'], images: ['panner'] },
   'fresh-dahi': { names: ['Fresh Dahi', 'Dahi'], images: ['Dahi'] },
-  'sweet-lassi': { names: ['Sweet Lassi'], images: ['lassi'] },
 };
 
 const imageKey = (src = '') => String(src).split('/').pop().replace(/\.[a-z0-9]+$/i, '');
@@ -451,27 +450,7 @@ export const productSEOData = {
       MORNING_ROUND_FAQ('dahi'),
       AREAS_FAQ,
     ],
-    related: ['pure-buffalo-milk', 'sweet-lassi', 'farm-fresh-cow-milk'],
-  }),
-
-  'sweet-lassi': defineProduct({
-    name: 'Sweet Lassi',
-    displayName: 'Sweet Lassi',
-    slug: 'sweet-lassi',
-    title: 'Sweet Lassi Delivery | MilQuuFresh',
-    description:
-      'Traditional sweet lassi from MilQuuFresh, made from fresh dahi and delivered to your door in Navi Mumbai.',
-    price: priceOf('sweet-lassi'),
-    image: '/img/products/lassi.webp',
-    sku: 'MQ-LASSI-250ML',
-    packaging: 'bottle',
-    lastmod: '2026-10-12',
-    summary: 'A lightly sweetened, churned lassi made from our dahi, delivered to your door in Navi Mumbai.',
-    highlights: ['Made from our fresh dahi', 'Lightly sweetened'],
-    details: 'Sweet lassi churned from our dahi — a cold, drinkable accompaniment to your daily milk order.',
-    storage: REFRIGERATED_STORAGE,
-    faqs: [MORNING_ROUND_FAQ('lassi'), AREAS_FAQ],
-    related: ['fresh-dahi', 'pure-buffalo-milk', 'farm-fresh-cow-milk'],
+    related: ['pure-buffalo-milk', 'fresh-paneer', 'farm-fresh-cow-milk'],
   }),
 };
 

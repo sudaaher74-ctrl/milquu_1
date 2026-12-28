@@ -50,6 +50,11 @@
       "permanent": true
     },
     {
+      "source": "/product/sweet-lassi",
+      "destination": "/products",
+      "permanent": false
+    },
+    {
       "source": "/free-sample",
       "destination": "/",
       "permanent": false

@@ -77,7 +77,6 @@ const MobileHome = () => {
     if (n.includes('paneer')) return 'fresh-paneer';
     if (n.includes('ghee')) return 'desi-cow-ghee';
     if (n.includes('dahi') || n.includes('curd')) return 'fresh-dahi';
-    if (n.includes('lassi')) return 'sweet-lassi';
     if (n.includes('milk')) return 'farm-fresh-cow-milk';
     // No dedicated SEO page for this product yet (e.g. a new dairy item) — slugify
     // its name rather than silently pointing at the cow-milk page. ProductPage
@@ -113,7 +112,6 @@ const MobileHome = () => {
     { name: 'Ghee', image: '/img/products/cowghee.webp' },
     { name: 'Paneer', image: '/img/products/panner.webp' },
     { name: 'Curd', image: '/img/products/Dahi.webp' },
-    { name: 'Lassi', image: '/img/products/lassi.webp' },
   ];
 
   const features = [

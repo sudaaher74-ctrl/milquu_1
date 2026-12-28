@@ -318,7 +318,7 @@ const staticEntries = () => [
       buildFAQSchema([
         {
           question: 'Which dairy products does MilQuuFresh deliver in Navi Mumbai?',
-          answer: 'MilQuuFresh offers Fresh Cow Milk (Pouch), A2 Gir Cow Milk, Full-Cream Buffalo Milk, Bilona A2 Cow Ghee, Fresh Malai Paneer, Fresh Dahi, and Sweet Lassi across 8 Navi Mumbai areas.',
+          answer: 'MilQuuFresh offers Fresh Cow Milk (Pouch), A2 Gir Cow Milk, Full-Cream Buffalo Milk, Bilona A2 Cow Ghee, Fresh Malai Paneer, and Fresh Dahi across 8 Navi Mumbai areas.',
         },
         {
           question: 'Is there any delivery fee or minimum order?',

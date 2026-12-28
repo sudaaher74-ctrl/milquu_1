@@ -48,7 +48,6 @@ const PATHS = {
   'cat-ghee': <><rect x="6" y="3" width="12" height="3" rx="1.5" /><path d="M6 6h12v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6z" /><line x1="6" y1="10" x2="18" y2="10" /><line x1="9" y1="14" x2="15" y2="14" /></>,
   'cat-curd': <><path d="M4 11a8 8 0 0 0 16 0H4z" /><path d="m14 5 5 5" /><path d="M6 19h12" /></>,
   'cat-paneer': <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z" /><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9" /></>,
-  'cat-lassi': <><path d="M6 3h12l-2 17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2L6 3z" /><path d="M13 2v6" /><line x1="7" y1="9" x2="17" y2="9" /></>,
   'cat-all': <><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /></>,
 };
 

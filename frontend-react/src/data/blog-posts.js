@@ -598,7 +598,7 @@ const ALL_POSTS = [
       <h2>What Are the Best Ways to Use Fresh Dahi in Indian Cooking?</h2>
       <ul>
         <li><strong>Everyday Meals:</strong> A chilled bowl of plain dahi alongside dal, sabzi, khichdi, or stuffed parathas aids digestion and balances spices.</li>
-        <li><strong>Cooling Drinks:</strong> Whisk into spiced chaas (buttermilk) with roasted jeera and mint, or enjoy chilled <a href="/product/sweet-lassi" class="text-milquu-blue font-semibold hover:underline">traditional sweet lassi</a>.</li>
+        <li><strong>Cooling Drinks:</strong> Whisk into spiced chaas (buttermilk) with roasted jeera and mint, or enjoy it chilled as a homemade sweet lassi.</li>
         <li><strong>Raita &amp; Marinades:</strong> Thick dahi coats boondi, cucumber, or paneer tikka marinades smoothly without turning watery.</li>
         <li><strong>Kadhi &amp; Gravies:</strong> Naturally cultured dahi brings authentic tangy depth to Gujarati, Punjabi, and Maharashtrian kadhi.</li>
       </ul>

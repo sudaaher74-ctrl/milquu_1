@@ -68,7 +68,6 @@ const Footer = () => {
               <li><Link to="/buffalo-ghee" className="hover:text-milquu-gold transition-colors">Buffalo Ghee Guide</Link></li>
               <li><Link to="/product/fresh-paneer" className="hover:text-milquu-gold transition-colors">Soft Paneer</Link></li>
               <li><Link to="/product/fresh-dahi" className="hover:text-milquu-gold transition-colors">Fresh Dahi</Link></li>
-              <li><Link to="/product/sweet-lassi" className="hover:text-milquu-gold transition-colors">Sweet Lassi</Link></li>
               <li><Link to="/products" className="text-milquu-gold hover:underline font-medium">View All Products &rarr;</Link></li>
             </ul>
           </div>
