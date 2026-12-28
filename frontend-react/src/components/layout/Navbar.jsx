@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 
-const Navbar = () => {
+/** `notice` sits above the links, at the very top of the page. */
+const Navbar = ({ notice }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { t, i18n } = useTranslation();
@@ -40,9 +41,11 @@ const Navbar = () => {
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-[101] transition-all duration-300 ease-in-out block ${
-          isScrolled ? 'py-3 glass' : 'py-6 bg-transparent'
+          isScrolled ? 'pb-3 glass' : 'pb-6 bg-transparent'
         }`}
       >
+        {notice}
+        <div className={isScrolled ? 'pt-3' : 'pt-6'} />
         <div className="max-w-7xl mx-auto px-6 lg:px-12 flex justify-between items-center">
           {/* Logo */}
           <div className="flex-shrink-0 cursor-pointer">

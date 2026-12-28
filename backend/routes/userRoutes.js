@@ -31,6 +31,7 @@ import {
   pauseSchema,
   createOrderSchema
 } from '../validations/subscriptionValidations.js';
+import { openForOrders } from '../config/launch.js';
 
 const router = express.Router();
 
@@ -50,12 +51,12 @@ router.post('/subscriptions/:id/pause', protect, validateRequest(pauseSchema), p
 router.post('/subscriptions/:id/cancel', protect, cancelMySubscription);
 router.put('/subscriptions/:id/status', protect, updateSubscriptionStatus);
 router.get('/orders', protect, getMyOrders);
-router.post('/orders', protect, validateRequest(createOrderSchema), createMyOrder);
+router.post('/orders', protect, openForOrders, validateRequest(createOrderSchema), createMyOrder);
 router.post('/orders/:id/cancel', protect, cancelMyOrder);
 
 // Wallet routes
 router.get('/wallet', protect, getMyWallet);
-router.post('/wallet/create-recharge-order', protect, createRechargeOrder);
+router.post('/wallet/create-recharge-order', protect, openForOrders, createRechargeOrder);
 router.post('/wallet/recharge', protect, rechargeWallet);
 router.post('/wallet/withdraw', protect, validateRequest(withdrawalSchema), requestWithdrawal);
 

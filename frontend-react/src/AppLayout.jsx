@@ -1,3 +1,5 @@
+import LaunchNotice from './components/layout/LaunchNotice';
+import { useBeforeLaunch } from './utils/launch';
 import React, { useEffect, useState, Suspense } from 'react';
 import { Outlet, useLocation, useNavigate, ScrollRestoration } from 'react-router-dom';
 import { eventBus } from './utils/eventBus';
@@ -64,6 +66,7 @@ class ErrorBoundary extends React.Component {
 export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const beforeLaunch = useBeforeLaunch();
   const isAdmin = location.pathname.startsWith('/admin');
   const isDelivery = location.pathname.startsWith('/delivery');
   const isChatbot = location.pathname.startsWith('/chatbot');
@@ -143,9 +146,9 @@ export default function AppLayout() {
         <BatchSoldOut asModal onExploreSite={handleExploreSite} />
       )}
       {(isAdmin || isDelivery || isChatbot) && <SEOHead title="MilQuuFresh Staff" description="MilQuuFresh staff area." robots="noindex, nofollow" />}
-      {!hideLayout && <Navbar />}
+      {!hideLayout && <Navbar notice={beforeLaunch && <LaunchNotice />} />}
       
-      <div className={!hideLayout ? "pb-[90px] md:pb-0" : ""}>
+      <div className={!hideLayout ? `pb-[90px] md:pb-0 ${beforeLaunch ? 'pt-9' : ''}` : ""}>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
             <Outlet />

@@ -7,9 +7,11 @@ import { Minus, Plus, Trash2, ArrowLeft, CheckCircle, ArrowRight, ShoppingCart, 
 import DeliverySlotSelector from '../components/cart/DeliverySlotSelector';
 import api from '../utils/api';
 import SEOHead from '../components/seo/SEOHead';
+import { LAUNCH_MESSAGE, useBeforeLaunch } from '../utils/launch';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 
 const Cart = () => {
+  const beforeLaunch = useBeforeLaunch();
   const { cartItems, updateQuantity, removeFromCart, clearCart, addToCart } = useCart();
   const [step, setStep] = useState(1); // 1: View Cart, 2: Checkout Form, 3: Success
   const [formData, setFormData] = useState({
@@ -457,12 +459,14 @@ const Cart = () => {
                     <span className="text-milquu-blue font-semibold">Wallet · UPI · Card · NetBanking · COD</span>
                   </div>
 
+                  {beforeLaunch && <p className="mb-3 text-center text-sm text-gray-600">{LAUNCH_MESSAGE}</p>}
                   <button 
+                    disabled={beforeLaunch}
                     onClick={() => {
                       trackBeginCheckout(cartItems);
                       setStep(2);
                     }}
-                    className="w-full bg-milquu-dark hover:bg-milquu-gold text-white px-4 py-3.5 rounded-full font-sans font-bold text-sm transition-colors shadow-md flex items-center justify-center"
+                    className="w-full bg-milquu-dark hover:bg-milquu-gold text-white px-4 py-3.5 rounded-full font-sans font-bold text-sm transition-colors shadow-md flex items-center justify-center disabled:opacity-50 disabled:pointer-events-none"
                   >
                     Proceed to Checkout <ArrowRight size={16} className="ml-2" />
                   </button>

@@ -6,13 +6,17 @@ import { DailyProvider } from './DailyProvider';
 import { useDaily } from './DailyContext';
 import { Toast } from './ui';
 import InstallPwaPrompt from '../../components/layout/InstallPwaPrompt';
+import LaunchNotice from '../../components/layout/LaunchNotice';
+import { useBeforeLaunch } from '../../utils/launch';
 import './daily.css';
 
 /** The toast lives outside the routed screen so it survives navigation. */
 function Shell() {
   const { toast, loading } = useDaily();
+  const beforeLaunch = useBeforeLaunch();
   return (
     <div className="mq-shell">
+      {beforeLaunch && <LaunchNotice />}
       {loading ? (
         <Loading />
       ) : (

@@ -69,10 +69,22 @@ test('the profile offers the areas the server accepts', { timeout: 30000 }, asyn
   await page.close();
 });
 
+test('checkout stays closed until launch day', { timeout: 30000 }, async () => {
+  const page = await open('/products', {}, false);
+  await page.clock.setFixedTime(new Date('2026-12-31T23:00:00+05:30'));
+  await page.getByRole('button', { name: /add/i }).first().click();
+  await page.locator('a[href="/cart"]').first().click();
+  const checkout = page.getByRole('button', { name: /checkout|proceed/i }).first();
+  await checkout.waitFor();
+  assert.equal(await checkout.isDisabled(), true);
+  await page.close();
+});
+
 test('tapping Place Order twice places one order', { timeout: 30000 }, async () => {
   let orders = 0;
   const gate = Promise.withResolvers();
   const page = await open('/products', { 'POST /api/orders/checkout': async (r) => { orders += 1; await gate.promise; return r.fulfill({ status: 201, json: {} }); } }, false);
+  await page.clock.setFixedTime(new Date('2027-01-02T10:00:00+05:30')); // orders open on launch day
   await page.getByRole('button', { name: /add/i }).first().click();
   await page.locator('a[href="/cart"]').first().click();
   await page.getByRole('button', { name: /checkout|proceed/i }).first().click();
