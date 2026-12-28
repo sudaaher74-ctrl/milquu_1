@@ -44,7 +44,7 @@ export const webCheckoutSchema = z.object({
     phone: customerPhone,
     items: cartItems,
     shippingAddress,
-    paymentMethod: z.enum(['COD', 'ONLINE']),
+    paymentMethod: z.enum(['COD', 'ONLINE', 'WALLET']),
     deliverySlot,
     razorpay_order_id: z.string().optional(),
     razorpay_payment_id: z.string().optional(),

@@ -189,10 +189,7 @@ const Subscription = () => {
   }, []);
 
   useEffect(() => {
-    if (!user) {
-      setWalletBalance(null);
-      return;
-    }
+    if (!user) return undefined; // the balance is only shown to a signed-in customer
     let active = true;
     api.get('/api/users/wallet')
       .then(({ data }) => {

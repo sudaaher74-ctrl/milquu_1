@@ -11,7 +11,7 @@ export const getWalletSummary = async (req, res) => {
   try {
     const [liabilityAgg, txAgg, activeWalletUsers] = await Promise.all([
       User.aggregate([
-        { $match: { role: 'user', walletBalance: { $gt: 0 } } },
+        { $match: { walletBalance: { $gt: 0 } } },
         { $group: { _id: null, totalLiability: { $sum: '$walletBalance' }, count: { $sum: 1 } } }
       ]),
       WalletTransaction.aggregate([
@@ -23,7 +23,7 @@ export const getWalletSummary = async (req, res) => {
           }
         }
       ]),
-      User.find({ role: 'user', walletBalance: { $gt: 0 } })
+      User.find({ walletBalance: { $gt: 0 } })
         .select('name phone email walletBalance updatedAt')
         .sort({ walletBalance: -1 })
         .limit(100)

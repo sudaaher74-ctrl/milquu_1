@@ -1,49 +1,10 @@
 import Order from '../models/Order.js';
 import OrderRefund from '../models/OrderRefund.js';
-import User from '../models/User.js';
-import WalletTransaction from '../models/WalletTransaction.js';
-import { razorpayClient, isGatewayConfigured } from '../utils/razorpay.js';
-import { recordAudit } from '../utils/audit.js';
-import { roundMoney } from '../services/financialService.js';
+import {
+  cancelOrder, closeIfFullyRefunded, refundOrder, RefundError, validateOrderRefund
+} from '../services/orderRefunds.js';
 
-/**
- * Pure validator for order refund eligibility and remaining refundable amount.
- */
-export const validateOrderRefund = ({ order, amount, method }) => {
-  if (!order) return { ok: false, message: 'Order not found' };
-  const numAmount = roundMoney(amount);
-  if (!numAmount || numAmount <= 0) {
-    return { ok: false, message: 'Refund amount must be greater than ₹0' };
-  }
-
-  const paidAmount = order.isPaid
-    ? roundMoney(order.totalPrice || 0)
-    : roundMoney(order.creditPaidAmount || 0);
-
-  if (paidAmount <= 0) {
-    return { ok: false, message: 'Only paid or partially paid orders can be refunded' };
-  }
-
-  const alreadyRefunded = roundMoney(order.refundedAmount || 0);
-  const maxRefundable = roundMoney(Math.max(0, paidAmount - alreadyRefunded));
-
-  if (numAmount > maxRefundable) {
-    return {
-      ok: false,
-      message: `Refund ₹${numAmount} exceeds remaining refundable balance (₹${maxRefundable})`
-    };
-  }
-
-  if (method === 'Wallet Credit' && !order.user) {
-    return { ok: false, message: 'Customer has no registered account for Wallet Credit. Use Cash/UPI Adjustment or Razorpay.' };
-  }
-
-  if (method === 'Razorpay' && !order.razorpayPaymentId) {
-    return { ok: false, message: 'This order was not paid via Razorpay. Use Wallet Credit instead.' };
-  }
-
-  return { ok: true, numAmount, paidAmount, alreadyRefunded, maxRefundable };
-};
+export { validateOrderRefund };
 
 /**
  * GET /api/admin/refunds/orders
@@ -93,106 +54,42 @@ export const issueOrderRefund = async (req, res) => {
     }
 
     const order = await Order.findById(orderId);
-    const check = validateOrderRefund({ order, amount, method });
-    if (!check.ok) {
-      return res.status(400).json({ message: check.message });
-    }
-
-    const { numAmount, paidAmount, alreadyRefunded } = check;
-    let razorpayRefundId = '';
-
-    if (method === 'Razorpay' && !isGatewayConfigured()) {
-      return res.status(400).json({ message: 'Razorpay gateway keys are not configured on this server.' });
-    }
-
-    // Claim the amount on the order before any money moves, and only if nobody
-    // else has refunded it since it was read. Two clicks cannot both pay out.
-    const nextRefundedTotal = roundMoney(alreadyRefunded + numAmount);
-    const previous = { refundedAmount: order.refundedAmount || 0, refundStatus: order.refundStatus || 'None' };
-    const claimed = await Order.findOneAndUpdate(
-      { _id: order._id, refundedAmount: order.refundedAmount ? order.refundedAmount : { $in: [0, null] } },
-      { $set: { refundedAmount: nextRefundedTotal, refundStatus: nextRefundedTotal >= paidAmount ? 'Full' : 'Partial' } }
-    );
-    if (!claimed) {
-      return res.status(409).json({ message: 'This order was just refunded. Reload the page to see the latest amount.' });
-    }
-    const releaseClaim = () => Order.updateOne({ _id: order._id, refundedAmount: nextRefundedTotal }, { $set: previous });
-
-    if (method === 'Razorpay') {
-      try {
-        const rzpRefund = await razorpayClient().payments.refund(order.razorpayPaymentId, {
-          amount: Math.round(numAmount * 100),
-          notes: {
-            orderId: String(order._id),
-            reason: cleanReason
-          }
-        });
-        razorpayRefundId = rzpRefund.id;
-      } catch (error) {
-        await releaseClaim();
-        throw new Error(error?.error?.description || error?.message || 'Razorpay refused the refund');
-      }
-    }
-
-    if (method === 'Wallet Credit') {
-      let credited = null;
-      try {
-        credited = await User.findByIdAndUpdate(
-          order.user,
-          { $inc: { walletBalance: numAmount } },
-          { returnDocument: 'after' }
-        );
-        if (credited) {
-          await WalletTransaction.create({
-            user: order.user,
-            amount: numAmount,
-            type: 'credit',
-            description: `Order Refund (#${String(order._id).slice(-6)}): ${cleanReason}`,
-            balanceAfter: credited.walletBalance,
-            performedBy: req.user?._id
-          });
-        }
-      } catch (error) {
-        // Never leave a credit that the wallet history does not show.
-        if (credited) await User.updateOne({ _id: order.user }, { $inc: { walletBalance: -numAmount } });
-        await releaseClaim();
-        throw error;
-      }
-      if (!credited) {
-        await releaseClaim();
-        return res.status(404).json({ message: 'Customer user account not found' });
-      }
-    }
-
-    const customerName =
-      order.name || order.customerName || 'Customer';
-
-    const refundDoc = await OrderRefund.create({
-      order: order._id,
-      user: order.user || undefined,
-      customerName,
-      amount: numAmount,
-      method,
-      reason: cleanReason,
-      razorpayPaymentId: order.razorpayPaymentId || undefined,
-      razorpayRefundId: razorpayRefundId || undefined,
-      status: 'Completed',
-      processedBy: req.user?._id
-    });
-
-    await recordAudit(req, {
-      action: 'order.refund',
-      entity: 'OrderRefund',
-      entityId: refundDoc._id,
-      summary: `Refunded ₹${numAmount} via ${method} for Order #${String(order._id).slice(-6)} (${cleanReason})`,
-      meta: { orderId: String(order._id), amount: numAmount, method, razorpayRefundId }
-    });
+    const refund = await refundOrder({ order, amount, method, reason: cleanReason, req });
+    await closeIfFullyRefunded(order._id, cleanReason);
 
     res.status(201).json({
-      message: `Refund of ₹${numAmount} processed via ${method}.`,
-      refund: refundDoc
+      message: `Refund of ₹${refund.amount} processed via ${method}.`,
+      refund
     });
   } catch (error) {
+    if (error instanceof RefundError) return res.status(error.status).json({ message: error.message });
     res.status(500).json({ message: 'Failed to process order refund', error: error.message });
+  }
+};
+
+/**
+ * POST /api/admin/orders/:id/cancel
+ * Cancel an undelivered order and give back whatever was paid for it.
+ */
+export const cancelCustomerOrder = async (req, res) => {
+  try {
+    const reason = String(req.body?.reason || '').trim().slice(0, 300);
+    if (!reason) return res.status(400).json({ message: 'Please enter a reason for cancelling' });
+
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+
+    const result = await cancelOrder({ order, reason, req });
+    res.json({
+      message: result.refund
+        ? `Order cancelled. ₹${result.refund.amount} refunded via ${result.refund.method}.`
+        : result.manualRefund > 0
+          ? `Order cancelled. Return ₹${result.manualRefund} to the customer yourself, then record it in Refunds.`
+          : 'Order cancelled. Nothing had been paid.',
+      ...result
+    });
+  } catch (error) {
+    if (error instanceof RefundError) return res.status(error.status).json({ message: error.message });
+    res.status(500).json({ message: `Could not cancel the order: ${error.message}` });
   }
 };

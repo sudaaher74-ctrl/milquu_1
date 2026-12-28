@@ -152,8 +152,8 @@ const Overview = () => {
   const monthLabel = new Date(calYear, calMonth, 1).toLocaleString('en-IN', { month: 'long' });
 
   // Board columns
-  const pendingOrders = orders.filter((o) => !o.isDelivered && o.deliveryStatus !== 'Out for Delivery').slice(0, 3);
-  const transitOrders = orders.filter((o) => o.deliveryStatus === 'Out for Delivery').slice(0, 3);
+  const pendingOrders = orders.filter((o) => !o.isDelivered && !['Out For Delivery', 'Cancelled'].includes(o.deliveryStatus)).slice(0, 3);
+  const transitOrders = orders.filter((o) => !o.isDelivered && o.deliveryStatus === 'Out For Delivery').slice(0, 3);
   const deliveredOrders = orders.filter((o) => o.isDelivered || o.deliveryStatus === 'Delivered').slice(0, 3);
 
   const totalSales = (metrics.webRevenue || 0) + (metrics.shopRevenue || 0);
@@ -163,10 +163,10 @@ const Overview = () => {
     if (o.isDelivered || o.deliveryStatus === 'Delivered') {
       return { text: 'Delivered', cls: 'bg-emerald-50 text-emerald-700' };
     }
-    if (o.deliveryStatus === 'Out for Delivery') {
+    if (o.deliveryStatus === 'Out For Delivery') {
       return { text: 'In Transit', cls: 'bg-blue-50 text-blue-700' };
     }
-    if (o.orderStatus === 'Cancelled') {
+    if (o.deliveryStatus === 'Cancelled') {
       return { text: 'Cancelled', cls: 'bg-rose-50 text-rose-700' };
     }
     return { text: 'Pending', cls: 'bg-amber-50 text-amber-700' };

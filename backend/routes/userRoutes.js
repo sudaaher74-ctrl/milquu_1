@@ -20,7 +20,7 @@ import {
   pauseMySubscription,
   cancelMySubscription
 } from '../controllers/customerSubscriptionControllers.js';
-import { createMyOrder } from '../controllers/customerOrderControllers.js';
+import { createMyOrder, cancelMyOrder } from '../controllers/customerOrderControllers.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { registerSchema, loginSchema, withdrawalSchema } from '../validations/userValidations.js';
@@ -51,6 +51,7 @@ router.post('/subscriptions/:id/cancel', protect, cancelMySubscription);
 router.put('/subscriptions/:id/status', protect, updateSubscriptionStatus);
 router.get('/orders', protect, getMyOrders);
 router.post('/orders', protect, validateRequest(createOrderSchema), createMyOrder);
+router.post('/orders/:id/cancel', protect, cancelMyOrder);
 
 // Wallet routes
 router.get('/wallet', protect, getMyWallet);

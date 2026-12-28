@@ -1,3 +1,4 @@
+import { refundableAmount } from '../services/orderRefunds.js';
 import Purchase from '../models/Purchase.js';
 import VendorPayment from '../models/VendorPayment.js';
 import Expense from '../models/Expense.js';
@@ -1053,10 +1054,12 @@ export const getOrders = async (req, res) => {
     if (req.query.payment === 'paid') query.isPaid = true;
     if (req.query.payment === 'unpaid') query.isPaid = false;
     if (req.query.delivery === 'delivered') query.isDelivered = true;
-    if (req.query.delivery === 'pending') { query.isDelivered = false; query.deliveryStatus = { $ne: 'Failed' }; }
+    if (req.query.delivery === 'pending') { query.isDelivered = false; query.deliveryStatus = { $nin: ['Failed', 'Cancelled'] }; }
     if (req.query.delivery === 'failed') query.deliveryStatus = 'Failed';
+    if (req.query.delivery === 'cancelled') query.deliveryStatus = 'Cancelled';
     if (req.query.delivery === 'unassigned') {
       query.isDelivered = false;
+      query.deliveryStatus = { $ne: 'Cancelled' };
       and.push({ $or: [{ deliveryStaff: null }, { deliveryStaff: { $exists: false } }] });
     }
     const range = {};
@@ -1314,6 +1317,13 @@ export const updateOrder = async (req, res) => {
 
     const { qty, quantity, price, unit, productName, shift, date, notes, orderItems, totalPrice } = req.body;
 
+    // What a website or app customer paid is settled. Changing the bill under
+    // it would leave their money unaccounted for. Shop entries stay editable.
+    const changesBill = [qty, quantity, price, unit, productName, orderItems, totalPrice].some((v) => v !== undefined);
+    if (changesBill && order.isPaid && order.orderSource !== 'POS') {
+      return res.status(409).json({ message: 'This order is already paid. Refund the difference in Refunds, or cancel the order.' });
+    }
+
     if (orderItems && Array.isArray(orderItems) && orderItems.length > 0) {
       order.orderItems = orderItems;
     } else if (qty !== undefined || price !== undefined || productName || unit) {
@@ -1372,6 +1382,13 @@ export const deleteOrder = async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
+    }
+
+    // Deleting would drop the order and keep the customer's money.
+    if (order.orderSource !== 'POS' && refundableAmount(order) > 0) {
+      return res.status(409).json({
+        message: `This order is paid. Cancel it, or refund ₹${refundableAmount(order)} first, so the customer gets their money back.`
+      });
     }
 
     // Save copy to RecycleBin for quick recovery
@@ -1443,6 +1460,10 @@ export const assignOrderToStaff = async (req, res) => {
     const order = await Order.findById(id);
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
+    }
+
+    if (order.deliveryStatus === 'Cancelled' || order.refundStatus === 'Full') {
+      return res.status(409).json({ message: 'This order was cancelled or fully refunded, so it cannot be sent out' });
     }
 
     order.deliveryStaff = assignedId;

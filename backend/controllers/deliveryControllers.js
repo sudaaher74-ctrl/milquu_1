@@ -2,6 +2,7 @@ import DeliveryStaff from '../models/DeliveryStaff.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
 import WalletTransaction from '../models/WalletTransaction.js';
+import { refundFailedDelivery } from '../services/orderRefunds.js';
 import generateToken from '../utils/generateToken.js';
 import { istStartOfDay, istTomorrow } from '../utils/ist.js';
 import { exactCaseInsensitive } from '../utils/regex.js';
@@ -45,6 +46,8 @@ export const getMyDeliveries = async (req, res) => {
     const deliveries = await Order.find({ 
       deliveryStaff: req.user._id, 
       isDelivered: false,
+      deliveryStatus: { $ne: 'Cancelled' },
+      refundStatus: { $ne: 'Full' },
       $or: [
         { scheduledDeliveryDate: { $gte: startOfToday, $lte: endOfToday } },
         { scheduledDeliveryDate: null, createdAt: { $gte: cutoff, $lte: endOfToday } },
@@ -74,6 +77,10 @@ export const markOrderDelivered = async (req, res) => {
     }
     if (order.isDelivered) {
       return res.json(order);
+    }
+    // The customer has their money back, so this must not go out as well.
+    if (order.deliveryStatus === 'Cancelled' || order.refundStatus === 'Full') {
+      return res.status(409).json({ message: 'This order was cancelled and refunded. Please do not deliver it.' });
     }
 
     order.deliveryStatus = 'Delivered';
@@ -132,13 +139,18 @@ export const markOrderFailed = async (req, res) => {
     if (order.isDelivered) {
       return res.status(400).json({ message: 'This order has already been delivered' });
     }
+    if (order.deliveryStatus === 'Cancelled') {
+      return res.status(409).json({ message: 'This order was cancelled' });
+    }
 
     order.deliveryStatus = 'Failed';
     order.isDelivered = false;
     order.failedReason = reason || failedReason || '';
     
     const updatedOrder = await order.save();
-    res.json(updatedOrder);
+    // The driver is not a User, so they are named in the reason, not as the actor.
+    const refund = await refundFailedDelivery(updatedOrder, null);
+    res.json(refund ? await Order.findById(order._id) : updatedOrder);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }

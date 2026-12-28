@@ -58,6 +58,8 @@ const orderSchema = new mongoose.Schema({
   proofOfDelivery: { type: String },
   deliveryStatus: { type: String, default: 'Pending', index: true },
   failedReason: { type: String },
+  cancelledAt: { type: Date },
+  cancelReason: { type: String },
   deliveryNotes: { type: String },
   deliverySlot: { type: String, enum: ['Morning', 'Evening'], default: 'Morning' },
   scheduledDeliveryDate: { type: Date },

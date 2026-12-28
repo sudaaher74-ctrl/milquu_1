@@ -951,6 +951,13 @@ export const deleteCustomer = async (req, res) => {
 
     const customerName = customer.name;
 
+    // The balance is the customer's money; it must be paid back, not deleted.
+    if (customer.walletBalance > 0) {
+      return res.status(409).json({
+        message: `${customerName} still has ₹${customer.walletBalance} in their wallet. Pay it back and deduct it in Customers first.`
+      });
+    }
+
     // Fetch unpaid POS credit orders first so they can be backed up to RecycleBin
     const unpaidOrders = await Order.find({ user: customer._id, orderSource: 'POS', isPaid: false }).lean();
 

@@ -222,6 +222,7 @@ router.get('/today-orders', protect, staffUp, async (req, res) => {
 
     const todayOrders = await Order.find({
       isDelivered: false,
+      deliveryStatus: { $ne: 'Cancelled' },
       $or: [
         { scheduledDeliveryDate: { $gte: startOfToday, $lte: endOfToday } },
         { scheduledDeliveryDate: null, createdAt: { $gte: cutoff, $lte: endOfToday } },
@@ -312,8 +313,8 @@ router.put('/:id/assign-staff', protect, staffUp, async (req, res) => {
         { deliveryStaff: staffId || undefined }
       );
     } else {
-      updated = await Order.findByIdAndUpdate(
-        req.params.id,
+      updated = await Order.findOneAndUpdate(
+        { _id: req.params.id, deliveryStatus: { $ne: 'Cancelled' } },
         { deliveryStaff: staffId, deliveryStatus: 'Out For Delivery' },
         { new: true }
       );

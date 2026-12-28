@@ -71,7 +71,7 @@ export const getToday = async (req, res) => {
       refundsAgg
     ] = await Promise.all([
       Order.aggregate([
-        { $match: { scheduledDeliveryDate: { $gte: today, $lt: tomorrow } } },
+        { $match: { scheduledDeliveryDate: { $gte: today, $lt: tomorrow }, deliveryStatus: { $ne: 'Cancelled' } } },
         {
           $group: {
             _id: null,
@@ -389,7 +389,7 @@ export const getLiveTracking = async (req, res) => {
     const [staff, todayAgg, recentDelivered, recentFailed] = await Promise.all([
       DeliveryStaff.find({}).select('-password').sort({ name: 1 }).lean(),
       Order.aggregate([
-        { $match: { scheduledDeliveryDate: { $gte: today, $lt: tomorrow }, deliveryStaff: { $ne: null } } },
+        { $match: { scheduledDeliveryDate: { $gte: today, $lt: tomorrow }, deliveryStaff: { $ne: null }, deliveryStatus: { $ne: 'Cancelled' } } },
         {
           $group: {
             _id: '$deliveryStaff',

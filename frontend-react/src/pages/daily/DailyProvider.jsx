@@ -504,6 +504,15 @@ export function DailyProvider({ children }) {
     return data.order;
   };
 
+  /** Cancel an order before its cut-off. Resolves with the server's message. */
+  const cancelOrder = async (id) => {
+    const { data } = await api.post(`/api/users/orders/${id}/cancel`);
+    setOrders((list) => list.map((o) => (o._id === id ? data.order : o)));
+    setWallet(data.walletBalance);
+    await refresh();
+    return data.message;
+  };
+
   const value = {
     user,
     loading,
@@ -544,6 +553,7 @@ export function DailyProvider({ children }) {
     addToCart,
     clearCart,
     placeOrder,
+    cancelOrder,
 
     wishlist,
     savedCount,

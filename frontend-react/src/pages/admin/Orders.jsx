@@ -5,6 +5,7 @@ import { Search, Filter, ChevronLeft, ChevronRight, X, MapPin, Phone, User, Pack
 import { motion, AnimatePresence } from 'framer-motion';
 import ExportButton from '../../components/admin/ExportButton';
 import toast from '../../utils/toast';
+import { getAdminSession, isAdminRole } from '../../utils/adminAccess';
 
 const PAGE_SIZE = 20;
 
@@ -12,6 +13,7 @@ const StatusBadge = ({ status }) => {
   const normalized = String(status || 'Pending').toLowerCase();
   let classes = 'bg-blue-100 text-blue-700';
   if (normalized === 'delivered') classes = 'bg-green-100 text-green-700';
+  if (normalized === 'cancelled') classes = 'bg-gray-200 text-gray-700';
   if (normalized === 'failed') classes = 'bg-red-100 text-red-700';
   if (normalized === 'out for delivery') classes = 'bg-amber-100 text-amber-700';
   return <span className={`px-2.5 py-1 rounded-md text-xs font-semibold ${classes}`}>{status || 'Pending'}</span>;
@@ -30,6 +32,7 @@ const Orders = () => {
   const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [staffList, setStaffList] = useState([]);
+  const [cancelling, setCancelling] = useState(false);
 
   // Filters live in the URL, so the header search and a refresh land on the same view.
   const search = searchParams.get('search') || '';
@@ -102,6 +105,34 @@ const Orders = () => {
     }
   };
 
+  const handleCancelOrder = async (order) => {
+    const due = Math.max(0, (order.isPaid ? order.totalPrice : 0) - (order.refundedAmount || 0));
+    const reason = window.prompt(
+      due > 0
+        ? `Cancel this order and refund ₹${due} to the customer? Enter the reason:`
+        : 'Cancel this order? Nothing has been paid. Enter the reason:'
+    );
+    if (reason === null) return;
+    if (!reason.trim()) return toast.error('Enter a reason to cancel the order');
+    setCancelling(true);
+    try {
+      const { data } = await api.post(`/api/admin/orders/${order._id}/cancel`, { reason: reason.trim() });
+      const patch = (o) => (o?._id === order._id
+        ? { ...o, deliveryStatus: data.order.deliveryStatus, refundedAmount: data.order.refundedAmount, refundStatus: data.order.refundStatus }
+        : o);
+      setOrders((list) => list.map(patch));
+      setSelectedOrder(patch);
+      toast.success(data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not cancel the order');
+    } finally {
+      setCancelling(false);
+    }
+  };
+  // Cancelling moves money, so it is for admins, as Refunds is.
+  const canCancel = (order) => isAdminRole(getAdminSession()?.role)
+    && order.orderSource !== 'POS' && !order.isDelivered && order.deliveryStatus !== 'Cancelled';
+
   const exportData = orders.map(order => ({
     'Order ID': order._id,
     'Customer Name': order.name || order.user?.name || 'Unknown',
@@ -149,7 +180,7 @@ const Orders = () => {
             {[
               { key: 'source', value: source, label: 'Source', options: [['', 'All sources'], ['Website', 'Website'], ['App', 'App'], ['POS', 'Shop POS']] },
               { key: 'payment', value: payment, label: 'Payment', options: [['', 'All payments'], ['paid', 'Paid'], ['unpaid', 'Unpaid']] },
-              { key: 'delivery', value: delivery, label: 'Delivery', options: [['', 'All deliveries'], ['pending', 'Pending'], ['unassigned', 'Unassigned'], ['delivered', 'Delivered'], ['failed', 'Failed']] }
+              { key: 'delivery', value: delivery, label: 'Delivery', options: [['', 'All deliveries'], ['pending', 'Pending'], ['unassigned', 'Unassigned'], ['delivered', 'Delivered'], ['failed', 'Failed'], ['cancelled', 'Cancelled']] }
             ].map((f) => (
               <div key={f.key} className="flex items-center bg-[#F6F5F3] rounded-full px-3.5 py-2">
                 <Filter size={14} className="text-stone-400 mr-2 shrink-0" />
@@ -340,7 +371,7 @@ const Orders = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    {staffList && staffList.length > 0 && (
+                    {staffList && staffList.length > 0 && selectedOrder.deliveryStatus !== 'Cancelled' && (
                       <select 
                         onChange={(e) => handleAssignDriver(selectedOrder._id, e.target.value)}
                         className="text-xs border-gray-200 rounded-md py-1 px-2 text-gray-600 focus:outline-none focus:ring-1 focus:ring-milquu-blue"
@@ -426,12 +457,23 @@ const Orders = () => {
                         {selectedOrder.paymentMethod || 'COD'} ({selectedOrder.paymentStatus || 'PENDING'})
                       </span>
                     </div>
+                    {selectedOrder.refundedAmount > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span>Refunded</span>
+                        <span className="font-bold text-gray-700">₹{selectedOrder.refundedAmount}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Footer Actions */}
               <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-3">
+                {canCancel(selectedOrder) && (
+                  <button onClick={() => handleCancelOrder(selectedOrder)} disabled={cancelling} className="mr-auto px-4 py-2 border border-red-200 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors">
+                    {cancelling ? 'Cancelling…' : 'Cancel order'}
+                  </button>
+                )}
                 <button onClick={() => setSelectedOrder(null)} className="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors">
                   Close
                 </button>

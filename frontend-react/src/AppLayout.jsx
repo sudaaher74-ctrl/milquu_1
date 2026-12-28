@@ -67,22 +67,9 @@ export default function AppLayout() {
   const isAdmin = location.pathname.startsWith('/admin');
   const isDelivery = location.pathname.startsWith('/delivery');
   const isChatbot = location.pathname.startsWith('/chatbot');
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
-  const SEO_BACKPAGES = new Set([
-    '/corporate-milk-delivery-navi-mumbai',
-    '/office-tea-coffee-milk-supplier-navi-mumbai',
-    '/bulk-milk-delivery-hotels-cafes-navi-mumbai',
-    '/a2-cow-milk-vs-regular-cow-milk-navi-mumbai',
-    '/raw-farm-milk-vs-packet-milk',
-    '/milk-delivery-timings-and-subscription-guide',
-    '/milk-delivery-taloja',
-    '/milk-delivery-kamothe'
-  ]);
-  const isCorporateSeoPage = SEO_BACKPAGES.has(location.pathname);
   // The Milquu app carries its own shell, tab bar and design system.
   const isDailyApp = location.pathname === '/app' || location.pathname.startsWith('/app/');
   const hideLayout = isAdmin || isDelivery || isChatbot || isDailyApp;
-  const isPublicStorefront = !isAdmin && !isDelivery && !isChatbot && !isAuthPage && !isDailyApp && !isCorporateSeoPage;
   // MobileHome (rendered by the Home page) carries its own bottom nav, so the
   // global one would otherwise render on top of it at the same position.
   const isHome = location.pathname === '/';

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
-import { Minus, Plus, Trash2, ArrowLeft, CheckCircle, ArrowRight, ShoppingCart } from 'lucide-react';
+import { Minus, Plus, Trash2, ArrowLeft, CheckCircle, ArrowRight, ShoppingCart, Wallet } from 'lucide-react';
 import DeliverySlotSelector from '../components/cart/DeliverySlotSelector';
 import api from '../utils/api';
 import SEOHead from '../components/seo/SEOHead';
@@ -14,7 +15,9 @@ const Cart = () => {
   const [formData, setFormData] = useState({
     name: '', phone: '', address: '', city: '', pincode: ''
   });
+  const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [walletBalance, setWalletBalance] = useState(null); // null until known, or signed out
   const [allProducts, setAllProducts] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -26,7 +29,18 @@ const Cart = () => {
       .catch(err => console.error(err));
   }, []);
 
-  const recommendedProducts = allProducts.filter(p => !cartItems.find(item => item._id === p._id || item.id === p.id));
+  const userId = user?._id;
+  useEffect(() => {
+    if (!userId) return undefined;
+    let active = true;
+    api.get('/api/users/wallet')
+      .then(({ data }) => { if (active) setWalletBalance(Number(data?.walletBalance) || 0); })
+      .catch(() => { if (active) setWalletBalance(null); });
+    return () => { active = false; };
+  }, [userId]);
+
+  // Only what can actually be ordered today
+  const recommendedProducts = allProducts.filter(p => parseInt(p.stock, 10) > 0 && !cartItems.find(item => item._id === p._id || item.id === p.id));
 
   // Calculate totals
   const subtotal = cartItems.reduce((total, item) => {
@@ -36,6 +50,8 @@ const Cart = () => {
   
   const deliveryFee = 0; // Free delivery for now
   const total = subtotal + deliveryFee;
+  const canUseWallet = Boolean(user) && walletBalance !== null;
+  const walletCovers = canUseWallet && walletBalance >= total;
 
   const loadScript = (src) => {
     return new Promise((resolve) => {
@@ -95,8 +111,13 @@ const Cart = () => {
       return;
     }
 
-    if (paymentMethod === 'COD') {
-      await saveOrder('COD');
+    if (paymentMethod === 'WALLET' && !walletCovers) {
+      alert('Your wallet does not cover this order. Add money or choose another way to pay.');
+      return;
+    }
+
+    if (paymentMethod === 'COD' || paymentMethod === 'WALLET') {
+      await saveOrder(paymentMethod);
     } else {
       const res = await loadScript('https://checkout.razorpay.com/v1/checkout.js');
       
@@ -207,7 +228,7 @@ const Cart = () => {
       // the customer was charged and the order was then rejected.
       await api.post('/api/orders/checkout', orderData);
       trackPurchase({
-        transaction_id: razorpayDetails.razorpay_payment_id || `COD-${Date.now()}`,
+        transaction_id: razorpayDetails.razorpay_payment_id || `${method}-${Date.now()}`,
         value: total,
         currency: 'INR',
         items: cartItems,
@@ -433,7 +454,7 @@ const Cart = () => {
 
                   <div className="mb-4 bg-blue-50/70 border border-blue-100 rounded-xl px-3.5 py-2.5 text-[11px] text-gray-700 flex flex-wrap items-center justify-between gap-2">
                     <span><strong className="text-milquu-dark">₹0 Delivery · No Minimum Order</strong> · 0% GST</span>
-                    <span className="text-milquu-blue font-semibold">UPI · Card · NetBanking · COD</span>
+                    <span className="text-milquu-blue font-semibold">Wallet · UPI · Card · NetBanking · COD</span>
                   </div>
 
                   <button 
@@ -552,6 +573,36 @@ const Cart = () => {
                     <div className="mt-4 space-y-3">
                       <h4 className="font-serif font-bold text-milquu-dark text-sm mb-2">Payment Method</h4>
                       
+                      {canUseWallet && (
+                        <label htmlFor="payment-wallet" className={`flex items-center p-4 rounded-2xl border-2 transition-all duration-300 ${paymentMethod === 'WALLET' ? 'bg-milquu-blue/5 border-milquu-blue shadow-md scale-[1.02]' : 'bg-white/60 border-gray-100'} ${walletCovers ? 'cursor-pointer hover:bg-white hover:shadow-md' : 'cursor-not-allowed'}`}>
+                          <input
+                            id="payment-wallet"
+                            type="radio"
+                            name="payment"
+                            value="WALLET"
+                            checked={paymentMethod === 'WALLET'}
+                            disabled={!walletCovers}
+                            onChange={() => setPaymentMethod('WALLET')}
+                            className="mr-4 w-5 h-5 text-milquu-blue focus:ring-milquu-blue"
+                          />
+                          <div className="flex-1 flex items-center space-x-3 sm:space-x-4">
+                            <div className="w-16 h-12 flex items-center justify-center bg-white rounded-lg border border-gray-100 p-2 shadow-sm">
+                              <Wallet size={22} className="text-milquu-blue" />
+                            </div>
+                            <div>
+                              <span className="font-bold text-base text-milquu-dark block">MilQuuFresh Wallet</span>
+                              {walletCovers ? (
+                                <span className="text-sm text-gray-500">Balance ₹{walletBalance.toLocaleString('en-IN')}</span>
+                              ) : (
+                                <span className="text-sm text-gray-600">
+                                  Balance ₹{walletBalance.toLocaleString('en-IN')} — <Link to="/account?tab=wallet" className="font-semibold text-milquu-blue underline">add ₹{Math.ceil(total - walletBalance).toLocaleString('en-IN')}</Link> to use it
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </label>
+                      )}
+
                       <label htmlFor="payment-cod" className={`flex items-center p-4 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${paymentMethod === 'COD' ? 'bg-milquu-gold/5 border-milquu-gold shadow-[0_4px_20px_-4px_rgba(211,172,103,0.3)] scale-[1.02]' : 'bg-white/60 border-gray-100 hover:bg-white hover:shadow-md hover:-translate-y-0.5'}`}>
                         <input 
                           id="payment-cod"
@@ -645,7 +696,7 @@ const Cart = () => {
                       disabled={submitting}
                       className="disabled:opacity-60 disabled:cursor-not-allowed w-full bg-milquu-dark hover:bg-milquu-gold text-white px-4 py-3.5 rounded-full font-sans font-bold text-sm transition-colors shadow-md mt-6"
                     >
-                      {submitting ? 'Placing your order…' : paymentMethod === 'COD' ? `Place Order (Pay ₹${total} on Delivery)` : `Pay ₹${total} Now`}
+                      {submitting ? 'Placing your order…' : paymentMethod === 'COD' ? `Place Order (Pay ₹${total} on Delivery)` : paymentMethod === 'WALLET' ? `Pay ₹${total} from Wallet` : `Pay ₹${total} Now`}
                     </button>
                   </form>
                 </motion.div>

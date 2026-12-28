@@ -35,9 +35,10 @@ export const deliveryDateFor = (slot, now = new Date()) => {
 /**
  * Write a website order. `payment` is set only once the money is proven.
  * @param {{name, phone, user, items, totalPaise, shippingAddress, deliverySlot}} checkout
- * @param {{orderId, paymentId, signature}} [payment]
+ * @param {{orderId, paymentId, signature}} [payment] a proven Razorpay payment
+ * @param {{fromWallet: boolean}} [options] already paid out of the wallet
  */
-export const createWebOrder = (checkout, payment) => Order.create({
+export const createWebOrder = (checkout, payment, { fromWallet = false } = {}) => Order.create({
   user: checkout.user,
   name: checkout.name,
   phone: checkout.phone,
@@ -54,16 +55,16 @@ export const createWebOrder = (checkout, payment) => Order.create({
     postalCode: checkout.shippingAddress.postalCode || '',
     country: 'India'
   },
-  paymentMethod: payment ? 'ONLINE' : 'COD',
-  paymentStatus: payment ? 'PAID' : 'PENDING',
+  paymentMethod: fromWallet ? 'Wallet' : payment ? 'ONLINE' : 'COD',
+  paymentStatus: payment || fromWallet ? 'PAID' : 'PENDING',
   razorpayOrderId: payment?.orderId,
   razorpayPaymentId: payment?.paymentId,
   razorpaySignature: payment?.signature,
   paymentResult: payment ? { id: payment.paymentId, status: 'paid', update_time: new Date().toISOString() } : undefined,
   taxPrice: 0,
   totalPrice: toRupees(checkout.totalPaise),
-  isPaid: Boolean(payment),
-  paidAt: payment ? new Date() : undefined,
+  isPaid: Boolean(payment || fromWallet),
+  paidAt: payment || fromWallet ? new Date() : undefined,
   isDelivered: false,
   deliverySlot: checkout.deliverySlot,
   scheduledDeliveryDate: deliveryDateFor(checkout.deliverySlot),

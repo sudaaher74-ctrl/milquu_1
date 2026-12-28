@@ -7,6 +7,7 @@ import { LogOut, User, Package, Calendar, Settings, Play, Pause, XCircle, X } fr
 import { motion } from 'framer-motion';
 import api from '../utils/api';
 import { rechargeWallet, RechargeError } from '../utils/razorpay';
+import { canCancelOrder } from '../utils/orderCancel';
 import { FALLBACK_AREAS } from './daily/catalogue';
 
 const MyAccount = () => {
@@ -30,6 +31,7 @@ const MyAccount = () => {
   const [loadingSubs, setLoadingSubs] = useState(false);
 
   const [orders, setOrders] = useState([]);
+  const [cancellingId, setCancellingId] = useState(null);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [pauseTarget, setPauseTarget] = useState(null);
 
@@ -181,6 +183,20 @@ const MyAccount = () => {
       alert(err.response?.data?.message || 'Network error');
     } finally {
       setLoadingWithdraw(false);
+    }
+  };
+
+  const handleCancelOrder = async (order) => {
+    if (!window.confirm(`Cancel this order${order.isPaid ? ` and refund ₹${order.totalPrice}` : ''}? This cannot be undone.`)) return;
+    setCancellingId(order._id);
+    try {
+      const { data } = await api.post(`/api/users/orders/${order._id}/cancel`);
+      alert(data.message);
+      fetchOrders();
+    } catch (err) {
+      alert(err.response?.data?.message || 'We could not cancel this order. Please contact us.');
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -420,7 +436,8 @@ const MyAccount = () => {
                         const orderId = order?._id ? String(order._id) : 'unknown';
                         const price = order?.totalPrice || order?.totalAmount || 0;
                         const date = order?.createdAt ? new Date(order.createdAt).toLocaleDateString() : '';
-                        const delivered = !!order?.isDelivered;
+                        const status = order?.isDelivered ? 'Delivered' : (order?.deliveryStatus || 'Pending');
+                        const statusClass = { Delivered: 'bg-green-100 text-green-700', Cancelled: 'bg-gray-100 text-gray-600', Failed: 'bg-red-100 text-red-700' }[status] || 'bg-blue-100 text-blue-700';
                         const itemCount = order?.orderItems?.length || order?.items?.length || 0;
                         return (
                           <div key={orderId} className="bg-white/80 border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
@@ -429,15 +446,28 @@ const MyAccount = () => {
                                 <h4 className="font-bold text-gray-800">Order #{orderId.substring(0,8).toUpperCase()}</h4>
                                 <p className="text-sm text-gray-500">₹{price} • {date}</p>
                                 <div className="mt-2 flex items-center gap-2">
-                                  <span className={`text-xs font-bold px-2 py-1 rounded-md ${delivered ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
-                                    {delivered ? 'DELIVERED' : 'PENDING'}
+                                  <span className={`text-xs font-bold px-2 py-1 rounded-md ${statusClass}`}>
+                                    {status.toUpperCase()}
                                   </span>
+                                  {order?.refundedAmount > 0 && (
+                                    <span className="text-xs font-semibold text-gray-600">₹{order.refundedAmount} refunded</span>
+                                  )}
                                 </div>
                               </div>
-                              <div>
+                              <div className="flex items-center gap-3">
                                 <span className="text-sm font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1 rounded-lg">
                                   {itemCount} items
                                 </span>
+                                {canCancelOrder(order) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCancelOrder(order)}
+                                    disabled={cancellingId === order._id}
+                                    className="text-sm font-semibold text-red-600 bg-white border border-gray-200 px-3 py-1 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                                  >
+                                    {cancellingId === order._id ? 'Cancelling…' : 'Cancel order'}
+                                  </button>
+                                )}
                               </div>
                             </div>
                           </div>

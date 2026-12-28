@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import WalletTransaction from '../models/WalletTransaction.js';
 import Subscription from '../models/Subscription.js';
 import Order from '../models/Order.js';
+import { notifyCustomer } from '../utils/notifyCustomer.js';
 import { recordAudit } from '../utils/audit.js';
 
 export const getWithdrawalRequests = async (req, res) => {
@@ -48,7 +49,7 @@ export const updateWithdrawalStatus = async (req, res) => {
       const activeSubs = await Subscription.find({ user: user._id, status: { $in: ['Active', 'active'] } });
       activeSubs.forEach(sub => reservedBalance += (sub.monthlyTotal / 30));
 
-      const pendingOrders = await Order.find({ user: user._id, isPaid: false, isDelivered: false });
+      const pendingOrders = await Order.find({ user: user._id, isPaid: false, isDelivered: false, deliveryStatus: { $ne: 'Cancelled' } });
       pendingOrders.forEach(order => reservedBalance += order.totalPrice);
 
       const withdrawableBalance = Math.max(0, (user.walletBalance || 0) - reservedBalance);
@@ -68,7 +69,7 @@ export const updateWithdrawalStatus = async (req, res) => {
         request.processedAt = Date.now();
         request.adminRemarks = 'System Auto-Rejected: Insufficient withdrawable balance at time of approval due to pending deliveries.';
         await request.save();
-        console.log(`[SIMULATED SMS to ${user.phone}]: Hi ${user.name}, your refund request was rejected due to insufficient withdrawable balance.`);
+        notifyCustomer(user, 'Your Milquu withdrawal', `we could not approve your withdrawal of ₹${request.amount}, because your wallet no longer covers it after upcoming deliveries.`);
         await recordAudit(req, {
           action: 'refund.auto-rejected',
           entity: 'Refund',
@@ -90,7 +91,9 @@ export const updateWithdrawalStatus = async (req, res) => {
       request.status = status;
       request.processedAt = Date.now();
       request.adminRemarks = adminRemarks || 'Approved and processed by Admin.';
-      console.log(`[SIMULATED SMS to ${user.phone}]: Hi ${user.name}, your refund of ₹${request.amount} has been ${status}.`);
+      notifyCustomer(user, 'Your Milquu withdrawal', status === 'Completed'
+        ? `we have sent your withdrawal of ₹${request.amount}.`
+        : `your withdrawal of ₹${request.amount} is approved and will be sent to you soon.`);
     } else if (status === 'Rejected' && alreadyDebited) {
       // Rejecting a request whose money already left the wallet puts it back.
       const credited = await User.findByIdAndUpdate(
@@ -119,7 +122,10 @@ export const updateWithdrawalStatus = async (req, res) => {
         request.processedAt = Date.now();
       }
       if (status === 'Rejected') {
-        console.log(`[SIMULATED SMS to ${user.phone}]: Hi ${user.name}, your refund request was rejected. Reason: ${adminRemarks || 'Contact support'}.`);
+        notifyCustomer(user, 'Your Milquu withdrawal', `we could not approve your withdrawal of ₹${request.amount}. ${adminRemarks || 'Please contact us for details.'}`);
+      }
+      if (status === 'Completed') {
+        notifyCustomer(user, 'Your Milquu withdrawal', `we have sent your withdrawal of ₹${request.amount}.`);
       }
     }
 

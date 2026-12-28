@@ -145,7 +145,7 @@ describe('admin pages', () => {
     const customer = await makeUser();
     const order = await paidOrder(customer);
     const { insertedId } = await KhataBill.collection.insertOne({ billNumber: 'B1', orders: [order._id] });
-    await Order.updateOne({ _id: order._id }, { khataBill: insertedId });
+    await Order.updateOne({ _id: order._id }, { khataBill: insertedId, orderSource: 'POS' });
     expect((await send('delete', `/api/erp/orders/${order._id}`)).status).toBe(200);
     expect((await KhataBill.collection.findOne({ _id: insertedId })).orders).toHaveLength(0);
   });

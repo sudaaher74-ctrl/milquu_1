@@ -15,7 +15,7 @@ export const createOrder = async (req, res) => {
       return res.status(500).json({ message: 'Payment gateway is not configured' });
     }
 
-    const basket = await priceBasket(req.body.items);
+    const basket = await priceBasket(req.body.items, { inStock: true });
     if (basket.totalPaise <= 0 || basket.totalPaise > 10000000) {
       return res.status(400).json({ message: 'Invalid cart total' });
     }

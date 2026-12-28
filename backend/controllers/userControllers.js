@@ -8,6 +8,7 @@ import { isServiceableArea } from '../config/serviceAreas.js';
 import { normalisePhone, isValidPhone, looksLikeEmail } from '../utils/phone.js';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
+import { notifyCustomer } from '../utils/notifyCustomer.js';
 import { razorpayClient } from '../utils/razorpay.js';
 import { creditTopUp } from '../services/razorpayPayments.js';
 import { OAuth2Client } from 'google-auth-library';
@@ -281,7 +282,7 @@ export const getMyWallet = async (req, res) => {
     });
 
     // 3. Pending Orders Cost
-    const pendingOrders = await Order.find({ user: req.user._id, isPaid: false, isDelivered: false });
+    const pendingOrders = await Order.find({ user: req.user._id, isPaid: false, isDelivered: false, deliveryStatus: { $ne: 'Cancelled' } });
     pendingOrders.forEach(order => {
       reservedBalance += order.totalPrice;
     });
@@ -317,7 +318,7 @@ export const requestWithdrawal = async (req, res) => {
     const activeSubs = await Subscription.find({ user: req.user._id, status: { $in: ['Active', 'active'] } });
     activeSubs.forEach(sub => reservedBalance += (sub.monthlyTotal / 30));
 
-    const pendingOrders = await Order.find({ user: req.user._id, isPaid: false, isDelivered: false });
+    const pendingOrders = await Order.find({ user: req.user._id, isPaid: false, isDelivered: false, deliveryStatus: { $ne: 'Cancelled' } });
     pendingOrders.forEach(order => reservedBalance += order.totalPrice);
 
     const withdrawableBalance = Math.max(0, (user.walletBalance || 0) - reservedBalance);
@@ -335,7 +336,7 @@ export const requestWithdrawal = async (req, res) => {
       status: 'Pending'
     });
 
-    console.log(`[SIMULATED SMS to ${user.phone}]: Hi ${user.name}, your refund request of ₹${amount} has been received and is under review.`);
+    notifyCustomer(user, 'Your Milquu withdrawal', `we have received your request to withdraw ₹${amount} and are reviewing it.`);
 
     res.status(201).json({
       message: 'Withdrawal request submitted successfully',

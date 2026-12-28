@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Screen, TopBar, ActionBar, Icon } from '../ui';
 import { rupees } from '../catalogue';
 import { fmtDay } from '../dates';
 import { useDaily } from '../DailyContext';
+import { canCancelOrder } from '../../../utils/orderCancel';
 
 /**
  * What the order actually knows. Nothing here is invented: there is no rider
@@ -17,7 +19,9 @@ const STAGES = [
 
 export default function Track() {
   const navigate = useNavigate();
-  const { orders, slotDef } = useDaily();
+  const { orders, slotDef, cancelOrder, flash } = useDaily();
+  const [cancelling, setCancelling] = useState(false);
+  const [error, setError] = useState('');
   const order = orders[0] ?? null;
 
   // deliveryStatus is the delivery app's field; isDelivered is the older flag,
@@ -25,6 +29,20 @@ export default function Track() {
   const status = order?.isDelivered ? 'Delivered' : (order?.deliveryStatus || 'Pending');
   const stageIndex = Math.max(0, STAGES.findIndex((s) => s.key === status));
   const failed = status === 'Failed';
+  const cancelled = status === 'Cancelled';
+
+  const cancel = async () => {
+    if (!window.confirm(`Cancel this order${order.isPaid ? ` and refund ₹${rupees(order.totalPrice)}` : ''}?`)) return;
+    setError('');
+    setCancelling(true);
+    try {
+      flash(await cancelOrder(order._id));
+    } catch (err) {
+      setError(err.response?.data?.message || 'We could not cancel this order.');
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   return (
     <Screen>
@@ -44,7 +62,7 @@ export default function Track() {
         <div className="mq-body" style={{ gap: 18 }}>
           <div className="mq-col" style={{ gap: 4 }}>
             <span className="mq-kicker mq-kicker-sage">
-              {failed ? 'Could not deliver' : STAGES[stageIndex].label}
+              {failed ? 'Could not deliver' : cancelled ? 'Cancelled' : STAGES[stageIndex].label}
             </span>
             <h2 style={{ fontSize: 32 }}>
               {fmtDay(new Date(order.scheduledDeliveryDate || order.createdAt))}<br />{slotDef.label}
@@ -64,12 +82,18 @@ export default function Track() {
             ))}
             <div className="mq-line" style={{ padding: '14px 0', borderTop: '1px solid var(--mq-divider)' }}>
               <span style={{ color: 'var(--mq-neutral-700)' }}>Paid</span>
-              <span className="mq-strong">₹{rupees(order.totalPrice)}</span>
+              <span className="mq-strong">₹{rupees(order.isPaid ? order.totalPrice : 0)}</span>
             </div>
+            {order.refundedAmount > 0 && (
+              <div className="mq-line" style={{ padding: '14px 0', borderTop: '1px solid var(--mq-divider)' }}>
+                <span style={{ color: 'var(--mq-neutral-700)' }}>Refunded</span>
+                <span className="mq-strong">₹{rupees(order.refundedAmount)}</span>
+              </div>
+            )}
           </div>
 
           {/* The progress of the round, from the order itself. */}
-          <div className="mq-card mq-card-pad mq-col" style={{ gap: 12 }}>
+          {!cancelled && <div className="mq-card mq-card-pad mq-col" style={{ gap: 12 }}>
             {STAGES.map((stage, i) => {
               const done = i <= stageIndex;
               return (
@@ -82,7 +106,14 @@ export default function Track() {
                 </div>
               );
             })}
-          </div>
+          </div>}
+
+          {canCancelOrder(order) && (
+            <button type="button" className="mq-btn-soft" style={{ alignSelf: 'flex-start' }} onClick={cancel} disabled={cancelling}>
+              {cancelling ? 'Cancelling…' : 'Cancel this order'}
+            </button>
+          )}
+          {error && <span role="alert" style={{ fontSize: 13, color: '#a4423a' }}>{error}</span>}
 
           {failed && order.failedReason && (
             <div className="mq-note">

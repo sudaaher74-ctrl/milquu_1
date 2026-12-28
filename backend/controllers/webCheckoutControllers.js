@@ -8,8 +8,11 @@
 
 import Order from '../models/Order.js';
 import PendingCheckout from '../models/PendingCheckout.js';
-import { createWebOrder, recordSavedCheckout, PaymentBusyError } from '../services/razorpayPayments.js';
+import { createWebOrder, deliveryDateFor, recordSavedCheckout, PaymentBusyError } from '../services/razorpayPayments.js';
 import { priceBasket, PricingError } from '../services/subscriptionPricing.js';
+import { payFromWallet } from '../services/walletCharges.js';
+import { istDateKey } from '../utils/ist.js';
+import { toRupees } from '../utils/money.js';
 import { normalisePhone } from '../utils/phone.js';
 import { isGatewayConfigured, isValidPaymentSignature, razorpayClient } from '../utils/razorpay.js';
 
@@ -23,6 +26,10 @@ export const placeWebOrder = async (req, res) => {
     } = req.body;
 
     const isOnline = paymentMethod === 'ONLINE';
+    const isWallet = paymentMethod === 'WALLET';
+    if (isWallet && !req.user) {
+      return res.status(401).json({ message: 'Sign in to pay from your wallet' });
+    }
 
     if (isOnline) {
       if (!isGatewayConfigured()) {
@@ -43,7 +50,7 @@ export const placeWebOrder = async (req, res) => {
       return res.status(created ? 201 : 200).json(order);
     }
 
-    const basket = await priceBasket(items);
+    const basket = await priceBasket(items, { inStock: !payment });
     if (basket.totalPaise <= 0) {
       return res.status(400).json({ message: 'Your cart is empty' });
     }
@@ -65,15 +72,30 @@ export const placeWebOrder = async (req, res) => {
       }
     }
 
-    const order = await createWebOrder({
-      user: req.user && req.user.role === 'user' ? req.user._id : undefined,
+    const checkout = {
+      // A wallet order always belongs to whoever's wallet pays for it.
+      user: req.user && (isWallet || req.user.role === 'user') ? req.user._id : undefined,
       name: String(name).trim(),
       phone: normalisePhone(phone),
       shippingAddress,
       deliverySlot,
       items: basket.items,
       totalPaise: basket.totalPaise
-    }, payment);
+    };
+
+    if (isWallet) {
+      const paid = await payFromWallet({
+        userId: req.user._id,
+        amount: toRupees(basket.totalPaise),
+        description: `Website order for ${istDateKey(deliveryDateFor(deliverySlot))}`
+      }, () => createWebOrder(checkout, undefined, { fromWallet: true }));
+      if (!paid) {
+        return res.status(402).json({ message: 'Your wallet does not cover this order. Add money or choose another way to pay.' });
+      }
+      return res.status(201).json(paid.order);
+    }
+
+    const order = await createWebOrder(checkout, payment);
 
     res.status(201).json(order);
   } catch (error) {

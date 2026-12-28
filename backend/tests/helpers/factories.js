@@ -35,6 +35,8 @@ export const makeProduct = async (overrides = {}) =>
     unit: '1 L',
     image: '/img/products/cowmilk.webp',
     category: 'milk',
+    stock: 100,
+    currentStockQty: 100,
     ...overrides
   });
 
