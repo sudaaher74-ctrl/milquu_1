@@ -15,6 +15,7 @@ import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import Subscription from '../models/Subscription.js';
 import SubscriptionDelivery from '../models/SubscriptionDelivery.js';
+import EngineRun from '../models/EngineRun.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import User from '../models/User.js';
@@ -241,9 +242,30 @@ const processSubscription = async (sub, deliveryDate, today) => {
  * Subscriptions are streamed with a cursor rather than loaded into an array —
  * at thousands of customers, find() into memory is the thing that falls over
  * first.
+ *
+ * `only` limits the run to those subscription ids. Every run is recorded, so a
+ * missed or failed night can be seen and retried.
  */
-export const runSubscriptionEngine = async ({ date, batchSize = 200 } = {}) => {
+export const runSubscriptionEngine = async ({ date, only, batchSize = 200 } = {}) => {
   const deliveryDate = date ? istStartOfDay(date) : istTomorrow();
+  const record = (result) => EngineRun.updateOne(
+    { deliveryDate }, { $set: { finishedAt: new Date(), ...result } }, { upsert: true }
+  );
+  try {
+    const summary = await runFor(deliveryDate, only, batchSize);
+    await record({
+      ok: summary.errors === 0,
+      summary,
+      error: summary.errors ? `${summary.errors} plan(s) could not be processed` : ''
+    });
+    return summary;
+  } catch (error) {
+    await record({ ok: false, error: error.message }).catch(() => {});
+    throw error;
+  }
+};
+
+const runFor = async (deliveryDate, only, batchSize) => {
   const today = istStartOfDay();
 
   logger.info(`[engine] starting run for ${istDateKey(deliveryDate)}`);
@@ -259,7 +281,7 @@ export const runSubscriptionEngine = async ({ date, batchSize = 200 } = {}) => {
   };
 
   await SubscriptionDelivery.init();
-  const cursor = Subscription.find({ status: { $in: ['Active', 'Paused'] } })
+  const cursor = Subscription.find({ status: { $in: ['Active', 'Paused'] }, ...(only && { _id: { $in: only } }) })
     .batchSize(batchSize)
     .cursor();
 

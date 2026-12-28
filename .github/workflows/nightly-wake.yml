@@ -1,0 +1,30 @@
+# The backend's host puts it to sleep when nobody is using it, and a sleeping
+# server cannot make tomorrow's milk orders at 9:30 pm. This visits it around
+# that time. The server does the rest: it checks whether tonight's run is done
+# and runs it if not, so extra or late visits are harmless.
+name: Wake the backend for the nightly run
+
+on:
+  schedule:
+    # UTC. In India: 9:20 pm, 9:35 pm, 10:05 pm, 11:05 pm, 12:35 am, 2:35 am
+    - cron: "50 15 * * *"
+    - cron: "5 16 * * *"
+    - cron: "35 16 * * *"
+    - cron: "35 17 * * *"
+    - cron: "5 19 * * *"
+    - cron: "5 21 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # A sleeping server can take a minute to answer; the second visit keeps it
+      # up while the run finishes.
+      - run: |
+          curl -fsS --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 https://milquu-backend.onrender.com/
+          sleep 90
+          curl -fsS --max-time 60 https://milquu-backend.onrender.com/

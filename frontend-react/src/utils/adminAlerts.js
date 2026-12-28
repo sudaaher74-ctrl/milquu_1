@@ -21,6 +21,26 @@ export const buildAlerts = (today, role) => {
   };
 
   add({
+    key: 'missed-today',
+    level: 'critical',
+    category: 'Deliveries',
+    title: 'Milk orders missed for today',
+    message: `No order was made for ${(today.missedToday?.names || []).join(', ')}. Open the dashboard to make them, or call the customers.`,
+    link: '/admin',
+    count: today.missedToday?.count || 0
+  });
+  if (today.tomorrowRun?.error) {
+    add({
+      key: 'run-failed',
+      level: 'critical',
+      category: 'Deliveries',
+      title: 'Tomorrow’s orders did not finish',
+      message: `The nightly run reported: ${today.tomorrowRun.error}. It retries every 10 minutes until 4 am.`,
+      link: '/admin',
+      count: 1
+    });
+  }
+  add({
     key: 'unassigned-round',
     level: 'critical',
     category: 'Deliveries',

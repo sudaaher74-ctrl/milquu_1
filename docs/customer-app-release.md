@@ -70,7 +70,8 @@ runs from two places, and both are safe:
 | | |
 |---|---|
 | **Render cron** (authoritative) | `node cron/subscriptionEngine.js` at 21:30 IST |
-| **In-process** (safety net) | `node-cron` in the web service, same time |
+| **In-process** (safety net) | the web service checks every 10 minutes, 21:30–04:00 IST, and on waking |
+| **GitHub Actions** | `nightly-wake.yml` visits the web service so it is awake to do that |
 
 Set `DISABLE_IN_PROCESS_CRON=true` on the web service if you would rather the
 cron job own it alone. Running both is harmless: the engine claims a
@@ -85,10 +86,10 @@ customer could still change.
 Recovery for a missed night:
 
 ```
-POST /api/admin/subscription-engine/run    { "date": "2026-08-05" }   # admin only
+POST /api/admin/subscription-engine/run    { "day": "today" | "tomorrow" }   # admin only
 ```
 
-or `node cron/subscriptionEngine.js` directly. Both are idempotent.
+or the buttons on the admin dashboard, or `node cron/subscriptionEngine.js` directly. All are idempotent.
 
 ## Verifying after deploy
 

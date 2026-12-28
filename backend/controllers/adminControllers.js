@@ -9,7 +9,8 @@ import RecycleBin from '../models/RecycleBin.js';
 import KhataBill from '../models/KhataBill.js';
 import generateToken from '../utils/generateToken.js';
 import { runSubscriptionEngine } from '../cron/subscriptionEngine.js';
-import { istDateKey, istStartOfDay, istTomorrow, istStartOfYear, istStartOfMonth, istMonthYear, IST_TIMEZONE } from '../utils/ist.js';
+import { findMissedToday } from '../services/missedDeliveries.js';
+import { istDateKey, istStartOfDay, istTomorrow, isLockedForChanges, istStartOfYear, istStartOfMonth, istMonthYear, IST_TIMEZONE } from '../utils/ist.js';
 import { normalisePhone } from '../utils/phone.js';
 import { exactCaseInsensitive, escapeRegex } from '../utils/regex.js';
 import { recordAudit } from '../utils/audit.js';
@@ -557,20 +558,25 @@ export const createWalletTransaction = async (req, res) => {
 /**
  * Manually run the subscription engine.
  *
- * Recovery only: if the nightly run was missed — the service was down, a deploy
- * restarted it mid-round — an admin can replay it, optionally for a specific
- * date. Safe to call repeatedly: the engine's (subscription, deliveryDate)
- * guard means a day already processed is a no-op rather than a second charge.
+ * Recovery only. `day: 'today'` makes the orders last night's run missed, for
+ * exactly the plans the dashboard lists; otherwise it makes tomorrow's, once
+ * customers can no longer change them. Past days are never charged: that milk
+ * did not go out. Safe to call repeatedly: the engine's (subscription,
+ * deliveryDate) guard makes a plan already processed a no-op.
  */
 export const triggerSubscriptionEngine = async (req, res) => {
   try {
-    const { date } = req.body || {};
-
-    if (date && Number.isNaN(new Date(date).getTime())) {
-      return res.status(400).json({ message: 'That date is not valid' });
+    const { day = 'tomorrow' } = req.body || {};
+    if (!['today', 'tomorrow'].includes(day)) {
+      return res.status(400).json({ message: 'Orders can only be made for today or tomorrow' });
+    }
+    if (day === 'tomorrow' && !isLockedForChanges(istTomorrow())) {
+      return res.status(409).json({ message: 'Customers can still change tomorrow’s order. Try again after 9 pm.' });
     }
 
-    const summary = await runSubscriptionEngine({ date: date ? new Date(date) : undefined });
+    const summary = await runSubscriptionEngine(day === 'today'
+      ? { date: new Date(), only: (await findMissedToday()).map((plan) => plan._id) }
+      : {});
     await recordAudit(req, {
       action: 'engine.run',
       entity: 'System',

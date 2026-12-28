@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Wallet
 } from 'lucide-react';
+import NightlyRunCard from '../../components/admin/NightlyRunCard';
 import { getAdminSession, isManagerRole } from '../../utils/adminAccess';
 
 const RANGE_OPTIONS = [
@@ -228,6 +229,8 @@ const Overview = () => {
           </Link>
         </div>
       </div>
+
+      <NightlyRunCard role={adminSession?.role} />
 
       {/* ===================================================================== */}
       {/* 2. BORDERLESS 4-STAT INLINE METRIC STRIP (Exact Planex Style)         */}

@@ -5,16 +5,18 @@ import User from '../models/User.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import FreeSample from '../models/FreeSample.js';
+import EngineRun from '../models/EngineRun.js';
 import Subscription from '../models/Subscription.js';
 import SubscriptionDelivery from '../models/SubscriptionDelivery.js';
 import WithdrawalRequest from '../models/WithdrawalRequest.js';
 import DeliveryStaff from '../models/DeliveryStaff.js';
 import BusinessSettings from '../models/BusinessSettings.js';
 import AuditLog from '../models/AuditLog.js';
+import { findMissedToday } from '../services/missedDeliveries.js';
 import { ADMIN_ROLES } from '../middleware/authMiddleware.js';
 import { recordAudit } from '../utils/audit.js';
 import { escapeRegex } from '../utils/regex.js';
-import { istStartOfDay, istTomorrow, istDateKey, isSameIstDay } from '../utils/ist.js';
+import { istStartOfDay, istTomorrow, istDateKey, isLockedForChanges, isSameIstDay } from '../utils/ist.js';
 import { isServiceableArea, areaName } from '../config/serviceAreas.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -68,7 +70,9 @@ export const getToday = async (req, res) => {
       lowStock,
       overdueAgg,
       tonightRun,
-      refundsAgg
+      refundsAgg,
+      tomorrowRecord,
+      missedToday
     ] = await Promise.all([
       Order.aggregate([
         { $match: { scheduledDeliveryDate: { $gte: today, $lt: tomorrow }, deliveryStatus: { $ne: 'Cancelled' } } },
@@ -115,7 +119,9 @@ export const getToday = async (req, res) => {
             { $match: { status: { $in: ['Pending', 'Under Review'] } } },
             { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: '$amount' } } }
           ])
-        : Promise.resolve(null)
+        : Promise.resolve(null),
+      EngineRun.findOne({ deliveryDate: tomorrow }).lean(),
+      findMissedToday()
     ]);
 
     const round = roundAgg[0] || { total: 0, delivered: 0, failed: 0, unassigned: 0 };
@@ -153,9 +159,17 @@ export const getToday = async (req, res) => {
       },
       // Tonight's run builds tomorrow's round: 'charged' rows exist once it has run.
       tomorrowRun: {
-        ran: Boolean(runCounts.charged || runCounts.failed),
+        ran: Boolean(tomorrowRecord?.ok || (!tomorrowRecord && (runCounts.charged || runCounts.failed))),
+        error: tomorrowRecord && !tomorrowRecord.ok ? tomorrowRecord.error : '',
+        canRun: isLockedForChanges(tomorrow),
         ordered: runCounts.charged || 0,
         refused: runCounts.failed || 0
+      },
+      // Due this morning, but last night's run never made their order.
+      missedToday: {
+        count: missedToday.length,
+        amount: missedToday.reduce((sum, plan) => sum + (plan.dailyTotal || 0), 0),
+        names: missedToday.map((plan) => String(plan.name || 'Customer').trim())
       },
       refunds: refundsAgg
         ? { count: refundsAgg[0]?.count || 0, amount: refundsAgg[0]?.amount || 0 }
