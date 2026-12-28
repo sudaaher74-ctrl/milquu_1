@@ -4,7 +4,7 @@ import api from '../utils/api.js';
 import { useAuth } from '../context/AuthContext';
 import { rechargeWallet, RechargeError } from '../utils/razorpay';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, CalendarDays, Milk } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CalendarDays, Milk, Wallet } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
 import { trackSubscribe } from '../utils/analytics';
 import { versionedImg } from '../utils/assetUrl';
@@ -49,7 +49,7 @@ const Subscription = () => {
   const [selectedFreq, setSelectedFreq] = useState('daily');
   const [stockMap, setStockMap] = useState({});
 
-  const [paymentMethod, setPaymentMethod] = useState('PHONEPE');
+  const [walletBalance, setWalletBalance] = useState(null);
   const [formData, setFormData] = useState({
     name: '', phone: '', address: '', city: '', pincode: ''
   });
@@ -187,6 +187,28 @@ const Subscription = () => {
       .catch(() => setServiceAreas([]));
     window.scrollTo(0, 0);
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setWalletBalance(null);
+      return;
+    }
+    let active = true;
+    api.get('/api/users/wallet')
+      .then(({ data }) => {
+        if (active) setWalletBalance(Number(data?.walletBalance || 0));
+      })
+      .catch(() => {
+        if (active) setWalletBalance(null);
+      });
+    return () => { active = false; };
+  }, [user]);
+
+  const activeProd = products.find(p => p.id === selectedProduct) || products[0];
+  const activeRhythm = RHYTHM[selectedFreq] || RHYTHM.daily;
+  const activeUnitRate = selectedUnit === '500 ml' ? Math.ceil((activeProd?.basePrice || 0) / 2) : (activeProd?.basePrice || 0);
+  const estimatedMonthly = activeUnitRate * quantity * activeRhythm.perMonth;
+  const walletShortfall = walletBalance !== null ? Math.max(0, Math.ceil(estimatedMonthly - walletBalance)) : null;
 
   return (<>{<div className="min-h-screen bg-white pt-32 pb-24 relative overflow-hidden">
       
@@ -498,81 +520,80 @@ const Subscription = () => {
               </div>
             </div>
 
-            {/* Step 5: Payment Method */}
+            {/* Step 5: Wallet Payment */}
             <div className="pt-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
-                <h3 className="text-2xl font-serif font-bold text-milquu-dark">Payment Method</h3>
+                <h3 className="text-2xl font-serif font-bold text-milquu-dark">MilQuuFresh Wallet</h3>
                 <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1 self-start sm:self-auto">
-                  ₹0 Delivery · No Minimum Order · 0% GST · Wallet via UPI / Card
+                  ₹0 Delivery · No Minimum Order · 0% GST · Prepaid Wallet
                 </span>
               </div>
-              
-              <div className="space-y-4">
-                <label htmlFor="payment-phonepe" className={`flex items-center p-4 rounded-xl border cursor-pointer transition-colors ${paymentMethod === 'PHONEPE' ? 'bg-[#5f259f]/10 border-[#5f259f]/50 shadow-sm' : 'bg-gray-50/50 border-gray-200 hover:bg-gray-50'}`}>
-                  <input 
-                    id="payment-phonepe"
-                    type="radio" 
-                    name="payment" 
-                    value="PHONEPE" 
-                    checked={paymentMethod === 'PHONEPE'}
-                    onChange={() => setPaymentMethod('PHONEPE')}
-                    className="mr-4 w-5 h-5 text-[#5f259f] focus:ring-[#5f259f]"
-                  />
-                  <div className="flex-1 flex items-center space-x-3 sm:space-x-4">
-                    <div className="w-16 h-12 flex items-center justify-center bg-white rounded-lg border border-gray-100 p-1 shadow-sm">
-                      <img src="https://download.logo.wine/logo/PhonePe/PhonePe-Logo.wine.png" alt="PhonePe" className="h-full w-full object-contain" />
-                    </div>
-                    <div>
-                      <span className="font-bold text-base text-milquu-dark block">PhonePe</span>
-                      <span className="text-sm text-gray-500">Pay directly using PhonePe UPI</span>
-                    </div>
-                  </div>
-                </label>
 
-                <label htmlFor="payment-gpay" className={`flex items-center p-4 rounded-xl border cursor-pointer transition-colors ${paymentMethod === 'GPAY' ? 'bg-[#1a73e8]/10 border-[#1a73e8]/50 shadow-sm' : 'bg-gray-50/50 border-gray-200 hover:bg-gray-50'}`}>
-                  <input 
-                    id="payment-gpay"
-                    type="radio" 
-                    name="payment" 
-                    value="GPAY" 
-                    checked={paymentMethod === 'GPAY'}
-                    onChange={() => setPaymentMethod('GPAY')}
-                    className="mr-4 w-5 h-5 text-[#1a73e8] focus:ring-[#1a73e8]"
-                  />
-                  <div className="flex-1 flex items-center space-x-3 sm:space-x-4">
-                    <div className="w-16 h-12 flex items-center justify-center bg-white rounded-lg border border-gray-100 p-1 shadow-sm">
-                      <img src="https://pay.google.com/about/static_kcs/images/logos/google-pay-logo.svg" alt="GPay" className="h-full w-full object-contain" />
+              <div className="rounded-2xl border-2 border-milquu-gold/50 bg-[#FFFDF9] p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-milquu-blue/10 text-milquu-blue flex items-center justify-center shrink-0">
+                      <Wallet size={24} />
                     </div>
                     <div>
-                      <span className="font-bold text-base text-milquu-dark block">Google Pay</span>
-                      <span className="text-sm text-gray-500">Pay directly using GPay UPI</span>
+                      <span className="font-bold text-base text-milquu-dark block">
+                        Paid Automatically from Your MilQuuFresh Wallet
+                      </span>
+                      <p className="text-sm text-gray-600 mt-0.5 leading-relaxed">
+                        Subscriptions deduct only for delivered mornings from your prepaid wallet. Pause or skip anytime before 9:00 PM IST.
+                      </p>
                     </div>
                   </div>
-                </label>
+                  {user && walletBalance !== null && (
+                    <div className="bg-white rounded-xl border border-gray-200 px-4 py-2.5 text-left sm:text-right shrink-0">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 block">
+                        Current Wallet Balance
+                      </span>
+                      <span className="text-xl font-extrabold text-milquu-blue">
+                        ₹{walletBalance.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                </div>
 
-                <label htmlFor="payment-cred" className={`flex items-center p-4 rounded-xl border cursor-pointer transition-colors ${paymentMethod === 'CRED' ? 'bg-black/5 border-black/50 shadow-sm' : 'bg-gray-50/50 border-gray-200 hover:bg-gray-50'}`}>
-                  <input 
-                    id="payment-cred"
-                    type="radio" 
-                    name="payment" 
-                    value="CRED" 
-                    checked={paymentMethod === 'CRED'}
-                    onChange={() => setPaymentMethod('CRED')}
-                    className="mr-4 w-5 h-5 text-black focus:ring-black"
-                  />
-                  <div className="flex-1 flex items-center space-x-3 sm:space-x-4">
-                    <div className="w-16 h-12 flex items-center justify-center bg-black rounded-lg border border-gray-100 p-2 shadow-sm">
-                      <img src="https://cred.club/assets/images/cred-logo-white.svg" alt="CRED"
-                        onError={(e) => { e.target.style.display='none'; e.target.nextSibling.style.display='flex'; }}
-                        className="h-full w-full object-contain" />
-                      <span style={{display:'none'}} className="text-white font-black text-lg tracking-widest">CRED</span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-base text-milquu-dark block">CRED UPI</span>
-                      <span className="text-sm text-gray-500">Pay directly using CRED UPI</span>
-                    </div>
+                {user && walletBalance !== null ? (
+                  <div className={`rounded-xl px-4 py-3 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
+                    walletShortfall === 0
+                      ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                      : 'bg-amber-50 border border-amber-200 text-amber-900'
+                  }`}>
+                    {walletShortfall === 0 ? (
+                      <span className="font-semibold flex items-center gap-2">
+                        <CheckCircle2 size={17} className="text-emerald-600 shrink-0" />
+                        Your ₹{walletBalance.toLocaleString('en-IN')} wallet balance covers this plan (₹0 extra due now).
+                      </span>
+                    ) : (
+                      <>
+                        <span>
+                          Est. monthly plan: <strong>₹{estimatedMonthly.toLocaleString('en-IN')}</strong> · Your wallet has <strong>₹{walletBalance.toLocaleString('en-IN')}</strong>. Clicking <strong>Start Subscription</strong> will top up the remaining <strong>₹{walletShortfall.toLocaleString('en-IN')}</strong> via UPI / Card.
+                        </span>
+                        <Link
+                          to="/account?tab=wallet"
+                          className="text-xs font-bold text-milquu-blue hover:underline whitespace-nowrap"
+                        >
+                          Manage Wallet →
+                        </Link>
+                      </>
+                    )}
                   </div>
-                </label>
+                ) : (
+                  <div className="rounded-xl bg-blue-50/70 border border-blue-100 px-4 py-3 text-sm text-gray-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <span>
+                      Top up your wallet via UPI (PhonePe, Google Pay, CRED) or Card before starting your subscription.
+                    </span>
+                    <Link
+                      to={user ? '/account?tab=wallet' : '/login'}
+                      className="text-xs font-bold text-milquu-blue hover:underline whitespace-nowrap"
+                    >
+                      {user ? 'Go to My Wallet →' : 'Sign in to view balance →'}
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
 
