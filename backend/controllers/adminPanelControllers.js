@@ -12,6 +12,7 @@ import WithdrawalRequest from '../models/WithdrawalRequest.js';
 import DeliveryStaff from '../models/DeliveryStaff.js';
 import BusinessSettings from '../models/BusinessSettings.js';
 import AuditLog from '../models/AuditLog.js';
+import { firstDeliveryDate } from '../config/launch.js';
 import { findMissedToday } from '../services/missedDeliveries.js';
 import { ADMIN_ROLES } from '../middleware/authMiddleware.js';
 import { recordAudit } from '../utils/audit.js';
@@ -161,7 +162,8 @@ export const getToday = async (req, res) => {
       tomorrowRun: {
         ran: Boolean(tomorrowRecord?.ok || (!tomorrowRecord && (runCounts.charged || runCounts.failed))),
         error: tomorrowRecord && !tomorrowRecord.ok ? tomorrowRecord.error : '',
-        canRun: isLockedForChanges(tomorrow),
+        canRun: isLockedForChanges(tomorrow) && tomorrow >= firstDeliveryDate(),
+        startsOn: tomorrow < firstDeliveryDate() ? istDateKey(firstDeliveryDate()) : null,
         ordered: runCounts.charged || 0,
         refused: runCounts.failed || 0
       },

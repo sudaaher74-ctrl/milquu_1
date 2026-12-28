@@ -3,6 +3,7 @@
 // customer's plan, so ownership is checked on the query itself rather than
 // after the fact.
 
+import { firstDeliveryDate } from '../config/launch.js';
 import Subscription, { SLOT_WINDOWS } from '../models/Subscription.js';
 import User from '../models/User.js';
 import { isServiceableArea, areaName } from '../config/serviceAreas.js';
@@ -88,7 +89,9 @@ export const createMySubscription = async (req, res) => {
     // round that has already been made up.
     const requestedStart = startDate ? parseDate(startDate) : null;
     const tomorrow = istTomorrow();
-    const earliest = isLockedForChanges(tomorrow) ? istTomorrow(tomorrow) : tomorrow;
+    const nextOpen = isLockedForChanges(tomorrow) ? istTomorrow(tomorrow) : tomorrow;
+    const launch = firstDeliveryDate();
+    const earliest = nextOpen < launch ? launch : nextOpen;
     const start = requestedStart && requestedStart > earliest ? requestedStart : earliest;
 
     const subscription = await Subscription.create({

@@ -1,7 +1,7 @@
 // The nightly run must happen even when the server was asleep at 21:30, and a
 // night that is missed must be visible and recoverable without overcharging.
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
@@ -12,6 +12,7 @@ import EngineRun from '../models/EngineRun.js';
 import Order from '../models/Order.js';
 import Subscription from '../models/Subscription.js';
 import User from '../models/User.js';
+import { runSubscriptionEngine } from '../cron/subscriptionEngine.js';
 import { deliveryDateDue, runIfDue } from '../cron/scheduler.js';
 import * as ist from '../utils/ist.js';
 
@@ -84,6 +85,24 @@ describe('catching up', () => {
 
     expect((await runIfDue(late)).ordered).toBe(1);
     expect((await send('get', '/api/admin/today')).body.tomorrowRun).toMatchObject({ ran: true, error: '', ordered: 1 });
+  });
+});
+
+describe('before the launch', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('charges nobody for a morning before the first delivery', async () => {
+    await plan(customer);
+    vi.stubEnv('FIRST_DELIVERY_DATE', ist.istDateKey(new Date(Date.now() + 2 * DAY)));
+    expect((await runSubscriptionEngine()).ordered).toBe(0);
+    expect((await send('get', '/api/admin/today')).body).toMatchObject({
+      missedToday: { count: 0 }, tomorrowRun: { canRun: false }
+    });
+    expect(await balance()).toBe(1000);
+
+    vi.stubEnv('FIRST_DELIVERY_DATE', ist.istDateKey(ist.istTomorrow()));
+    expect((await runSubscriptionEngine()).ordered).toBe(1);
+    expect(await balance()).toBe(880);
   });
 });
 

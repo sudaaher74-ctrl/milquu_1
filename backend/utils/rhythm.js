@@ -3,6 +3,7 @@
 // one place. Everything here is IST.
 
 import { istStartOfDay, istDayOfWeek, istDaysBetween } from './ist.js';
+import { firstDeliveryDate } from '../config/launch.js';
 
 /**
  * The app's three rhythms, mapped onto the `frequency` values the admin
@@ -56,7 +57,7 @@ export const isDeliveryDay = (sub, date) => {
   const target = istStartOfDay(date);
   const start = istStartOfDay(sub.startDate || sub.createdAt || new Date());
 
-  if (target < start) return false;
+  if (target < start || target < firstDeliveryDate()) return false;
   if (isSkipped(sub, target)) return false;
   if (isPaused(sub, target)) return false;
 

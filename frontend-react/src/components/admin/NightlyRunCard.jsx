@@ -73,13 +73,15 @@ const NightlyRunCard = ({ role }) => {
 
       <section className="rounded-3xl border border-black/5 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          {tomorrowRun.ran
+          {tomorrowRun.ran && !tomorrowRun.startsOn
             ? <CheckCircle2 size={18} className="text-emerald-600 mt-0.5 shrink-0" />
             : <Moon size={18} className="text-stone-500 mt-0.5 shrink-0" />}
           <div>
             <h2 className="text-sm font-semibold text-slate-950">Tomorrow’s subscription orders</h2>
             <p className={`text-xs mt-0.5 ${tomorrowRun.error ? 'text-red-700' : 'text-stone-600'}`}>
-              {tomorrowRun.ran
+              {tomorrowRun.startsOn
+                ? `On hold. No plan is charged before the first delivery on ${new Date(`${tomorrowRun.startsOn}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}.`
+                : tomorrowRun.ran
                 ? `Done: ${tomorrowRun.ordered} order(s) made, ${tomorrowRun.refused} paused for low balance.`
                 : tomorrowRun.error
                   ? `Not finished: ${tomorrowRun.error}`
