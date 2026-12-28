@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSeoEntries } from '../src/data/seo-routes.js';
 import { appPageTitles } from '../src/data/app-page-titles.js';
 import { safeJsonLd, escapeHtml } from '../src/utils/seo.js';
-import { render, renderSoldOut } from '../dist-ssr/entry-server.js';
+import { render } from '../dist-ssr/entry-server.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -94,11 +94,6 @@ const phoneFiles = (screen) => {
   ];
 };
 
-// Phones see the sold-out screen before the app (AppLayout). This shows it at
-// once instead of a blank page; main.jsx swaps in the working one. It stays in a
-// <template>, so it is not part of the page that search engines read.
-const soldOutFirst = `<template id="sold-out-copy"><div id="sold-out-first" inert>${renderSoldOut()}</div></template><script>try{if(document.documentElement.classList.contains('to-app')&&sessionStorage.getItem('milquu_explore_site')!=='1')document.body.appendChild(document.getElementById('sold-out-copy').content.cloneNode(true))}catch(e){}</script>`;
-
 console.log(`Starting SEO prerender for ${entries.length} pages...`);
 
 for (const entry of entries) {
@@ -146,7 +141,7 @@ for (const entry of entries) {
   const words = textOf(body).split(' ').length;
   if (words < 150) throw new Error(`${entry.path} rendered only ${words} words`);
   if ((body.match(/<h1\b/gi) || []).length !== 1) throw new Error(`${entry.path} must have exactly one h1`);
-  html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>${gate ? soldOutFirst : ''}`);
+  html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
 
   // 4. Output target
   const targetDir = entry.path === '/' ? DIST_DIR : path.join(DIST_DIR, entry.path.replace(/^\//, ''));

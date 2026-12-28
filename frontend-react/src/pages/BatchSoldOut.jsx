@@ -55,7 +55,7 @@ const RIGHT_BADGES = [
   { label: 'Mumbai & Navi Mumbai', icon: MapPin }
 ];
 
-const BatchSoldOut = ({ onExploreSite }) => {
+const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
   const [phone, setPhone] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('Cow Milk (Pouch)');
   const [cardStartIndex, setCardStartIndex] = useState(0);
@@ -95,7 +95,16 @@ const BatchSoldOut = ({ onExploreSite }) => {
   };
 
   return (
-    <div className="min-h-screen w-full relative overflow-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col">
+    <div
+      role={asModal ? 'dialog' : undefined}
+      aria-modal={asModal ? 'true' : undefined}
+      aria-label={asModal ? 'Priority Milk Waitlist' : undefined}
+      className={
+        asModal
+          ? 'fixed inset-0 z-[100] w-full overflow-y-auto overflow-x-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
+          : 'min-h-screen w-full relative overflow-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
+      }
+    >
       {/* Two-tone Split Background (Desktop: 66% cream / 34% butter-gold) */}
       <div
         aria-hidden="true"
@@ -143,7 +152,7 @@ const BatchSoldOut = ({ onExploreSite }) => {
       </header>
 
       {/* Main Split Content */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left Column: Hero Copy + Waitlist Form + Mini Cards */}
         <div className="lg:col-span-5 space-y-6">
           <div>
@@ -151,11 +160,11 @@ const BatchSoldOut = ({ onExploreSite }) => {
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
               <span>Navi Mumbai &amp; Mumbai&apos;s Most In-Demand Fresh Milk</span>
             </div>
-            <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-[#181818] leading-[1.04]">
+            <h2 className="text-5xl sm:text-6xl font-black tracking-tight text-[#181818] leading-[1.04]">
               Batch is
               <br />
               Sold Out
-            </h1>
+            </h2>
             <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full bg-[#F1CE6A] text-[#181818] text-xs font-bold">
               Every Fresh Batch Sells Out in 10–15 Minutes
             </div>
@@ -342,7 +351,7 @@ const BatchSoldOut = ({ onExploreSite }) => {
             ))}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

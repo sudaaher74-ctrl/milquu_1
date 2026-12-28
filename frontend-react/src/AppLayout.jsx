@@ -87,9 +87,10 @@ export default function AppLayout() {
   // global one would otherwise render on top of it at the same position.
   const isHome = location.pathname === '/';
 
-  // The static copy of each page (scripts/prerender-seo.js) keeps its full text:
-  // built with the sold-out screen, every page would be nearly empty.
-  const [soldOutMode, setSoldOutMode] = useState(typeof window !== 'undefined');
+  // Sold-out waitlist overlay is shown ONLY on the homepage (/) as a
+  // dismissible modal over the live page, never replacing inner SEO/product/blog
+  // pages and never blocking initial paint.
+  const [soldOutMode, setSoldOutMode] = useState(false);
   const [exploringSite, setExploringSite] = useState(() => {
     try {
       return sessionStorage.getItem('milquu_explore_site') === '1';
@@ -108,7 +109,7 @@ export default function AppLayout() {
   };
 
   useEffect(() => {
-    if (!isPublicStorefront) return;
+    if (!isHome || exploringSite) return;
     let active = true;
     api
       .get('/api/waitlist/status')
@@ -118,12 +119,12 @@ export default function AppLayout() {
         }
       })
       .catch(() => {
-        // Keep BatchSoldOut visible if API is waking up
+        // Keep homepage visible if API is waking up
       });
     return () => {
       active = false;
     };
-  }, [isPublicStorefront, location.pathname]);
+  }, [isHome, exploringSite]);
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -148,18 +149,12 @@ export default function AppLayout() {
     trackPageView(location.pathname + location.search);
   }, [location]);
 
-  if (isPublicStorefront && soldOutMode && !exploringSite) {
-    return (
-      <div className="font-sans">
-        <ScrollRestoration />
-        <BatchSoldOut onExploreSite={handleExploreSite} />
-      </div>
-    );
-  }
-
   return (
     <div className="font-sans">
       <ScrollRestoration />
+      {isHome && soldOutMode && !exploringSite && (
+        <BatchSoldOut asModal onExploreSite={handleExploreSite} />
+      )}
       {(isAdmin || isDelivery || isChatbot) && <SEOHead title="MilQuuFresh Staff" description="MilQuuFresh staff area." robots="noindex, nofollow" />}
       {!hideLayout && <Navbar />}
       

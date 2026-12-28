@@ -567,9 +567,9 @@ const staticEntries = () => [
   base({
     path: '/refund-policy',
     type: 'page',
-    indexable: false,
-    inSitemap: false,
-    robots: 'noindex, follow',
+    indexable: true,
+    inSitemap: true,
+    robots: 'index, follow',
     title: 'Refund & Cancellation Policy | MilQuuFresh',
     description:
       'Read the MilQuuFresh refund and cancellation policy for milk subscriptions and one-time dairy orders.',

@@ -49,6 +49,7 @@ const Footer = () => {
               <li><Link to="/glass-bottle-milk-delivery" className="hover:text-milquu-gold transition-colors">Glass Bottle Delivery</Link></li>
               <li><Link to="/blog" className="hover:text-milquu-gold transition-colors">Dairy & Health Blog</Link></li>
               <li><Link to="/subscribe" className="hover:text-milquu-gold transition-colors">Milk Subscriptions</Link></li>
+              <li><Link to="/milk-delivery-timings-and-subscription-guide" className="hover:text-milquu-gold transition-colors">Delivery Timings &amp; Guide</Link></li>
               <li><Link to="/a2-cow-milk-vs-regular-cow-milk-navi-mumbai" className="hover:text-milquu-gold transition-colors">A2 vs Regular Cow Milk</Link></li>
               <li><Link to="/raw-farm-milk-vs-packet-milk" className="hover:text-milquu-gold transition-colors">Farm Milk vs Packet Milk</Link></li>
               <li><Link to="/bulk-milk-delivery-hotels-cafes-navi-mumbai" className="hover:text-milquu-gold transition-colors">Bulk HoReCa Supply</Link></li>
@@ -66,6 +67,8 @@ const Footer = () => {
               <li><Link to="/product/desi-cow-ghee" className="hover:text-milquu-gold transition-colors">A2 Cow Ghee</Link></li>
               <li><Link to="/buffalo-ghee" className="hover:text-milquu-gold transition-colors">Buffalo Ghee Guide</Link></li>
               <li><Link to="/product/fresh-paneer" className="hover:text-milquu-gold transition-colors">Soft Paneer</Link></li>
+              <li><Link to="/product/fresh-dahi" className="hover:text-milquu-gold transition-colors">Fresh Dahi</Link></li>
+              <li><Link to="/product/sweet-lassi" className="hover:text-milquu-gold transition-colors">Sweet Lassi</Link></li>
               <li><Link to="/products" className="text-milquu-gold hover:underline font-medium">View All Products &rarr;</Link></li>
             </ul>
           </div>
@@ -78,6 +81,8 @@ const Footer = () => {
               <li><Link to="/milk-delivery-new-panvel" className="hover:text-milquu-gold transition-colors">Milk Delivery New Panvel</Link></li>
               <li><Link to="/milk-delivery-karanjade" className="hover:text-milquu-gold transition-colors">Milk Delivery Karanjade</Link></li>
               <li><Link to="/organic-milk-kharghar" className="hover:text-milquu-gold transition-colors">Milk Delivery Kharghar</Link></li>
+              <li><Link to="/milk-delivery-kamothe" className="hover:text-milquu-gold transition-colors">Milk Delivery Kamothe</Link></li>
+              <li><Link to="/milk-delivery-taloja" className="hover:text-milquu-gold transition-colors">Milk Delivery Taloja</Link></li>
               <li><Link to="/fresh-cow-milk-belapur" className="hover:text-milquu-gold transition-colors">Milk Delivery CBD Belapur</Link></li>
               <li><Link to="/farm-fresh-milk-nerul" className="hover:text-milquu-gold transition-colors">Milk Delivery Nerul</Link></li>
               <li><Link to="/milk-delivery-navi-mumbai" className="text-milquu-gold hover:underline font-medium">All Navi Mumbai Areas &rarr;</Link></li>
