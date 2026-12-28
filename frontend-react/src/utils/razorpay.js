@@ -5,7 +5,7 @@
 // Razorpay charged, never from anything sent back by this file. So the amount
 // here is a request, not a claim.
 
-import { isBeforeLaunch, LAUNCH_MESSAGE } from './launch';
+import { isBeforeOpening, LAUNCH_MESSAGE } from './launch';
 import api from './api';
 
 const SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -42,7 +42,7 @@ export const rechargeWallet = async ({ amount, user }) => {
     throw new RechargeError('Enter an amount to add');
   }
 
-  if (isBeforeLaunch()) throw new RechargeError(LAUNCH_MESSAGE);
+  if (isBeforeOpening()) throw new RechargeError(LAUNCH_MESSAGE);
 
   const ready = await loadRazorpay();
   if (!ready) {

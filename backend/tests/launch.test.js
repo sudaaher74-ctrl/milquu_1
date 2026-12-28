@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import { openForOrders } from '../config/launch.js';
+import { deliveryDateFor } from '../services/razorpayPayments.js';
 import checkoutRoutes from '../routes/checkoutRoutes.js';
 import paymentRoutes from '../routes/paymentRoutes.js';
 
@@ -29,7 +30,24 @@ describe('before launch day', () => {
     expect((await post('/guarded', { razorpay_payment_id: 'pay_1' })).status).toBe(200);
   });
 
-  it('opens by itself on launch day', async () => {
+  it('opens at 6 am the day before, for delivery from launch day', async () => {
+    vi.stubEnv('FIRST_DELIVERY_DATE', '2027-01-01');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-31T05:59:00+05:30'));
+      expect((await post('/guarded')).status).toBe(409);
+      vi.setSystemTime(new Date('2026-12-31T06:00:00+05:30'));
+      expect((await post('/guarded')).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+    const at = new Date('2026-12-31T10:00:00+05:30');
+    const launch = new Date('2027-01-01T00:00:00+05:30');
+    expect(deliveryDateFor('Evening', at)).toEqual(launch);
+    expect(deliveryDateFor('Morning', at)).toEqual(launch);
+  });
+
+  it('is open after launch day', async () => {
     vi.stubEnv('FIRST_DELIVERY_DATE', '2020-01-01');
     expect((await post('/guarded')).status).toBe(200);
     expect((await post('/api/orders/checkout')).status).toBe(400); // reaches validation

@@ -4,7 +4,7 @@ import { Screen, TabBar, Icon } from '../ui';
 import { rupees } from '../catalogue';
 import { addDays, fmtDay } from '../dates';
 import { useDaily } from '../DailyContext';
-import { LAUNCH_MESSAGE, useBeforeLaunch } from '../../../utils/launch';
+import { LAUNCH_MESSAGE, useBeforeOpening } from '../../../utils/launch';
 import { rechargeWallet } from '../../../utils/razorpay';
 
 /** Wallet transactions come from the API as { type, amount, description, createdAt }. */
@@ -15,7 +15,7 @@ const PRESETS = [500, 1000, 2000];
 
 export default function Wallet() {
   const navigate = useNavigate();
-  const beforeLaunch = useBeforeLaunch();
+  const beforeOpening = useBeforeOpening();
   const { wallet, runwayDays, today, ledger, planActive, planDaily, user, refresh, flash } = useDaily();
   const runsOut = addDays(today, runwayDays);
 
@@ -74,7 +74,7 @@ export default function Wallet() {
               type="button"
               className="mq-btn-cream-outline"
               style={{ flex: 1, fontSize: 14, padding: '11px 0' }}
-              disabled={busy || beforeLaunch}
+              disabled={busy || beforeOpening}
               onClick={() => addMoney(preset)}
             >
               ₹{rupees(preset)}
@@ -99,14 +99,14 @@ export default function Wallet() {
             type="button"
             className="mq-btn-cream"
             style={{ fontSize: 15, padding: '13px 22px' }}
-            disabled={busy || !amount || beforeLaunch}
+            disabled={busy || !amount || beforeOpening}
             onClick={() => addMoney(amount)}
           >
             {busy ? 'Opening…' : 'Add money'}
           </button>
         </div>
 
-        {(error || beforeLaunch) && (
+        {(error || beforeOpening) && (
           <span role="alert" style={{ fontSize: 13, color: 'var(--mq-sage-200)' }}>{error || LAUNCH_MESSAGE}</span>
         )}
       </div>

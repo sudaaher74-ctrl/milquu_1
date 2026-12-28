@@ -7,11 +7,11 @@ import { Minus, Plus, Trash2, ArrowLeft, CheckCircle, ArrowRight, ShoppingCart, 
 import DeliverySlotSelector from '../components/cart/DeliverySlotSelector';
 import api from '../utils/api';
 import SEOHead from '../components/seo/SEOHead';
-import { LAUNCH_MESSAGE, useBeforeLaunch } from '../utils/launch';
+import { LAUNCH_MESSAGE, useBeforeOpening } from '../utils/launch';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 
 const Cart = () => {
-  const beforeLaunch = useBeforeLaunch();
+  const beforeOpening = useBeforeOpening();
   const { cartItems, updateQuantity, removeFromCart, clearCart, addToCart } = useCart();
   const [step, setStep] = useState(1); // 1: View Cart, 2: Checkout Form, 3: Success
   const [formData, setFormData] = useState({
@@ -459,9 +459,9 @@ const Cart = () => {
                     <span className="text-milquu-blue font-semibold">Wallet · UPI · Card · NetBanking · COD</span>
                   </div>
 
-                  {beforeLaunch && <p className="mb-3 text-center text-sm text-gray-600">{LAUNCH_MESSAGE}</p>}
+                  {beforeOpening && <p className="mb-3 text-center text-sm text-gray-600">{LAUNCH_MESSAGE}</p>}
                   <button 
-                    disabled={beforeLaunch}
+                    disabled={beforeOpening}
                     onClick={() => {
                       trackBeginCheckout(cartItems);
                       setStep(2);

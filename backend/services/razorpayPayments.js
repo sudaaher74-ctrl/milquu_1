@@ -11,6 +11,7 @@ import User from '../models/User.js';
 import WalletTransaction from '../models/WalletTransaction.js';
 import { toRupees } from '../utils/money.js';
 import { istStartOfDay, istTomorrow, istHour, isLockedForChanges } from '../utils/ist.js';
+import { firstDeliveryDate } from '../config/launch.js';
 
 const EVENING_CUTOFF_HOUR_IST = 15; // today 5–7 pm, order before 3 pm
 const SLOT_WINDOWS = { Morning: '4:00 AM – 7:00 AM', Evening: '5:00 PM – 7:00 PM' };
@@ -25,6 +26,12 @@ export class PaymentBusyError extends Error {}
  * which is the date the slot picker shows.
  */
 export const deliveryDateFor = (slot, now = new Date()) => {
+  const date = nextRoundFor(slot, now);
+  const launch = firstDeliveryDate();
+  return date < launch ? launch : date;
+};
+
+const nextRoundFor = (slot, now) => {
   if (slot === 'Evening') {
     return istHour(now) < EVENING_CUTOFF_HOUR_IST ? istStartOfDay(now) : istTomorrow(now);
   }

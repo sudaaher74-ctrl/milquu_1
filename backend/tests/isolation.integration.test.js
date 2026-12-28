@@ -5,7 +5,7 @@
 // mocking `protect` would test nothing, since the whole question is whether the
 // token's identity actually scopes the queries.
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
@@ -16,6 +16,7 @@ import Order from '../models/Order.js';
 import User from '../models/User.js';
 import Subscription from '../models/Subscription.js';
 import WalletTransaction from '../models/WalletTransaction.js';
+import { istStartOfDay } from '../utils/ist.js';
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-'.padEnd(64, 'x');
 
@@ -257,6 +258,12 @@ describe('criteria 1 and 2: register with a phone number, then sign back in', ()
 });
 
 describe('one-off orders are priced and paid server-side', () => {
+  // Tomorrow's round closes at 9 pm, so order at 10 am whatever the real time.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: istStartOfDay().getTime() + 10 * 60 * 60 * 1000 });
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('charges the one-off rate and debits the wallet', async () => {
     const product = await makeProduct(); // ₹68 one-off, ₹60 on a plan
     const alice = await makeUser({ walletBalance: 500 });
