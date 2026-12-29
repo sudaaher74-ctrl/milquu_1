@@ -42,6 +42,7 @@ const REFRIGERATED_STORAGE =
 // the page come from that row, so they always agree with what checkout charges.
 const DB_MATCH = {
   'farm-fresh-cow-milk': { names: ['A2 Cow Milk'], images: ['A2milk'] },
+  'premium-cow-milk': { names: ['Premium Cow Milk', 'Pure Cow Milk'], images: ['cowmilk'] },
   'cow-milk-pouch': { names: ['Cow Milk (Pouch)'], images: ['cowmilkplasticbag', 'cow-milk-pouch'] },
   'pure-buffalo-milk': { names: ['Premium Buffalo Milk'], images: ['buffalomilk'] },
   'buffalo-milk-pouch': { names: ['Buffalo Milk (Pouch)'], images: ['buffalomilkplasticbag', 'buffalo-milk-pouch'] },
@@ -170,6 +171,70 @@ export const productSEOData = {
       AREAS_FAQ,
     ],
     related: ['pure-buffalo-milk', 'cow-milk-pouch', 'desi-cow-ghee'],
+  }),
+
+  'premium-cow-milk': defineProduct({
+    name: 'Premium Cow Milk',
+    displayName: 'Premium Cow Milk',
+    slug: 'premium-cow-milk',
+    title: 'Premium Cow Milk Delivery in Navi Mumbai | MilQuuFresh',
+    description:
+      'Order farm-fresh Premium Cow Milk in glass bottles across Navi Mumbai. Choose 500 ml or 1 litre with free 4–7 AM morning doorstep delivery.',
+    price: priceOf('premium-cow-milk'),
+    image: '/img/products/cowmilk.webp',
+    sku: 'MQ-PREM-COW-1L',
+    packaging: 'glass',
+    lastmod: '2026-12-29',
+    summary:
+      'Farm-fresh, unadulterated Premium Cow Milk delivered to your doorstep in Navi Mumbai in sanitized returnable glass bottles. Order 500 ml or 1 litre daily or as a one-time purchase.',
+    highlights: [
+      'Packed in sanitized, returnable glass bottles',
+      '500 ml and 1 litre options',
+      'Fat 4.0% · SNF 8.5% as listed in our app',
+      'Free 4:00 AM – 7:00 AM IST delivery, pause anytime before 9:00 PM IST',
+    ],
+    details:
+      'MilQuuFresh Premium Cow Milk is fresh, unhomogenized whole cow milk chilled to 4°C after collection and delivered in returnable glass bottles with your morning round. Naturally light and easy to digest (~4.0% fat), it is ideal for daily drinking, children, seniors, breakfast cereals, and light tea.',
+    nutritionTable: {
+      caption: 'Typical Premium Cow Milk Composition (Approximate per 100 ml)',
+      rows: [
+        { label: 'Milk Fat', value: '~4.0 g (4.0%)' },
+        { label: 'Solids-Not-Fat (SNF)', value: '~8.5 g (8.5%)' },
+        { label: 'Protein', value: '~3.2 g' },
+        { label: 'Natural Milk Sugar (Lactose)', value: '~4.7 g' },
+        { label: 'Calcium', value: '~120 mg' },
+      ],
+    },
+    guideSections: [
+      {
+        heading: 'How Is Premium Cow Milk Different from A2 Gir Cow Milk?',
+        paragraphs: [
+          'Both Premium Cow Milk and A2 Gir Cow Milk are delivered chilled in sanitized glass bottles between 4:00 AM and 7:00 AM IST with zero preservatives. Premium Cow Milk is our everyday farm-fresh whole cow milk at a lighter price point, while A2 Gir Cow Milk comes exclusively from indigenous Gir cows carrying only A2 beta-casein protein.',
+        ],
+        link: { to: '/blog/a2-milk-vs-regular-milk', label: 'Compare A2 Gir Cow Milk vs Regular Cow Milk' },
+      },
+      {
+        heading: 'Why Choose Glass-Bottled Cow Milk Over Plastic Pouches?',
+        paragraphs: [
+          'Sanitized returnable glass bottles keep milk naturally chilled, preserve fresh farm flavor without plastic leaching, and cut down daily single-use plastic waste across Navi Mumbai.',
+        ],
+      },
+    ],
+    storage: REFRIGERATED_STORAGE,
+    faqs: [
+      {
+        question: 'What is the difference between Premium Cow Milk and A2 Gir Cow Milk?',
+        answer: 'Premium Cow Milk is fresh whole cow milk (~4.0% fat) delivered in glass bottles for everyday drinking, whereas A2 Gir Cow Milk is sourced specifically from indigenous Gir cows that produce exclusively A2 beta-casein protein.',
+      },
+      {
+        question: 'Which pack sizes are available for Premium Cow Milk?',
+        answer: 'You can order Premium Cow Milk in 500 ml or 1 litre returnable glass bottles.',
+      },
+      BOTTLE_FAQ,
+      MORNING_ROUND_FAQ('this milk'),
+      AREAS_FAQ,
+    ],
+    related: ['farm-fresh-cow-milk', 'cow-milk-pouch', 'pure-buffalo-milk'],
   }),
 
   'cow-milk-pouch': defineProduct({

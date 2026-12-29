@@ -77,10 +77,9 @@ const MobileHome = () => {
     if (n.includes('paneer')) return 'fresh-paneer';
     if (n.includes('ghee')) return 'desi-cow-ghee';
     if (n.includes('dahi') || n.includes('curd')) return 'fresh-dahi';
-    if (n.includes('milk')) return 'farm-fresh-cow-milk';
-    // No dedicated SEO page for this product yet (e.g. a new dairy item) — slugify
-    // its name rather than silently pointing at the cow-milk page. ProductPage
-    // redirects to /products when a slug has no matching entry.
+    if (n.includes('lassi')) return 'sweet-lassi';
+    if (n.includes('a2') || n.includes('gir')) return 'farm-fresh-cow-milk';
+    if (n.includes('cow') || n.includes('milk')) return 'premium-cow-milk';
     return n.trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   };
 

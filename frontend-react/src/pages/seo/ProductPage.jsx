@@ -125,7 +125,7 @@ const ProductPage = ({ slug }) => {
   const pageClass = 'bg-white/80 backdrop-blur-2xl border border-white/60 rounded-[32px] p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.06)]';
 
   return (
-    <div className="bg-gradient-to-br from-[#FDFBF7] to-white min-h-screen text-milquu-dark font-sans overflow-x-hidden relative">
+    <div className="bg-gradient-to-br from-[#FDFBF7] to-white min-h-screen text-milquu-dark font-sans overflow-x-clip relative">
       
       {/* Background Ambience */}
       <div className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full blur-[120px] bg-milquu-gold/20 opacity-20 mix-blend-multiply pointer-events-none"></div>
@@ -133,39 +133,15 @@ const ProductPage = ({ slug }) => {
 
       <SEOHead path={`/product/${slug}`} schema={schema} />
 
-      <div className="flex flex-col lg:flex-row min-h-screen relative z-10 pt-20 lg:pt-0">
-        
-        {/* Left Side: Massive Image Container */}
-        <div className="lg:w-1/2 relative flex items-center justify-center p-8 lg:p-20 min-h-[40vh] lg:h-screen lg:sticky lg:top-0 pt-12 lg:pt-20">
-          
-          <Link to="/products" className="absolute top-8 left-6 lg:left-12 text-gray-500 hover:text-milquu-dark transition-colors flex items-center gap-2 z-20 text-sm font-bold uppercase tracking-widest bg-white/50 backdrop-blur px-4 py-2 rounded-full shadow-sm">
-            <ArrowLeft size={18} /> Back
+      {/* Top Product Hero: 2-Column Split (Bottle Left + Buy/Inquiry Right) */}
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-32 sm:pt-36 lg:pt-40 pb-12 relative z-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <Link to="/products" className="text-gray-500 hover:text-milquu-dark transition-colors inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-widest bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-gray-100">
+            <ArrowLeft size={16} /> Back to Products
           </Link>
-          
-          <div className="relative">
-            {isOutOfStock && (
-              <div className="absolute top-0 right-0 z-30 bg-red-500/90 backdrop-blur-sm text-white text-sm sm:text-base font-bold px-4 py-2 rounded-full shadow-lg border border-red-400/50 -rotate-12 transform">
-                OUT OF STOCK
-              </div>
-            )}
-            {/* Primary (LCP) image: eager + high priority, never lazy. */}
-            <img 
-              src={versionedImg(product.image)} 
-              alt={`${product.displayName} from MilQuuFresh`} 
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className={`relative z-10 w-full max-w-[280px] sm:max-w-md lg:max-w-xl object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.15)] transition-transform duration-700 ${!isOutOfStock ? 'hover:scale-105' : 'grayscale opacity-80'}`}
-              onError={(e) => { e.target.src = '/brand-logo.jpg'; e.target.className="w-1/2 opacity-20" }} 
-            />
-          </div>
-        </div>
-
-        {/* Right Side: Details, Form & Content */}
-        <div className="lg:w-1/2 p-6 sm:p-12 lg:p-20 flex flex-col justify-center gap-8">
 
           {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="max-w-2xl text-sm text-gray-500">
+          <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
             <ol className="flex flex-wrap items-center gap-1.5">
               <li><Link to="/" className="hover:text-milquu-blue transition-colors">Home</Link></li>
               <li aria-hidden="true"><ChevronRight size={14} /></li>
@@ -174,25 +150,50 @@ const ProductPage = ({ slug }) => {
               <li aria-current="page" className="font-semibold text-milquu-dark">{product.displayName}</li>
             </ol>
           </nav>
+        </div>
 
-          {/* Heading + summary */}
-          <header className="max-w-2xl">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight text-milquu-dark mb-4">
-              {product.displayName}
-            </h1>
-            <p className="text-gray-600 text-lg leading-relaxed mb-5">{product.summary}</p>
-            <ul className="space-y-2 text-sm text-gray-700">
-              {product.highlights.map((h) => (
-                <li key={h} className="flex items-start gap-2">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-milquu-gold flex-shrink-0"></span>
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ul>
-          </header>
-          
-          {/* Inquiry Form Card */}
-          <div className={`${pageClass} max-w-2xl relative overflow-hidden`}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Side: Product Image */}
+          <div className="lg:col-span-5 lg:sticky lg:top-32 flex items-center justify-center bg-white/70 backdrop-blur-xl border border-white/80 rounded-[36px] p-8 sm:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+            <div className="relative flex items-center justify-center w-full">
+              {isOutOfStock && (
+                <div className="absolute top-0 right-0 z-30 bg-red-500/90 backdrop-blur-sm text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-lg border border-red-400/50">
+                  OUT OF STOCK
+                </div>
+              )}
+              {/* Primary (LCP) image: eager + high priority, never lazy. */}
+              <img 
+                src={versionedImg(product.image)} 
+                alt={`${product.displayName} from MilQuuFresh`} 
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className={`relative z-10 w-full max-w-[240px] sm:max-w-[320px] lg:max-w-[360px] max-h-[460px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.15)] transition-transform duration-700 ${!isOutOfStock ? 'hover:scale-105' : 'grayscale opacity-80'}`}
+                onError={(e) => { e.target.src = '/brand-logo.jpg'; e.target.className="w-1/2 opacity-20" }} 
+              />
+            </div>
+          </div>
+
+          {/* Right Side: Heading + Inquiry / Order Card */}
+          <div className="lg:col-span-7 flex flex-col gap-8">
+            {/* Heading + summary */}
+            <header>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight text-milquu-dark mb-4">
+                {product.displayName}
+              </h1>
+              <p className="text-gray-600 text-lg leading-relaxed mb-5">{product.summary}</p>
+              <ul className="space-y-2 text-sm text-gray-700">
+                {product.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2">
+                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-milquu-gold flex-shrink-0"></span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </header>
+            
+            {/* Inquiry Form Card */}
+            <div className={`${pageClass} relative overflow-hidden`}>
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-milquu-gold/20 to-transparent opacity-50 rounded-bl-[100px] pointer-events-none"></div>
 
             <div className="flex items-center justify-between mb-4 relative z-10">
@@ -355,9 +356,17 @@ const ProductPage = ({ slug }) => {
               </button>
             </div>
           </div>
+          </div>
+        </div>
+      </div>
 
+      {/* Full-Width Product Details, Guides, Delivery Areas & FAQs */}
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pb-20 space-y-8 relative z-10">
+
+        {/* Row 1: About + Nutrition (Left) & Why Choose Us + Delivery Areas (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           {/* About this product */}
-          <section className={`${pageClass} max-w-2xl`} aria-labelledby="about-product">
+          <section className={pageClass} aria-labelledby="about-product">
             <h2 id="about-product" className="text-2xl font-serif font-bold mb-3">About {product.displayName}</h2>
             <p className="text-gray-600 leading-relaxed">{product.details}</p>
             {product.packaging === 'glass' && (
@@ -400,9 +409,68 @@ const ProductPage = ({ slug }) => {
             )}
           </section>
 
-          {/* Product Buying Guide / Question-Based H2/H3 Sections */}
-          {product.guideSections && product.guideSections.length > 0 && (
-            <section className={`${pageClass} max-w-2xl space-y-6`} aria-label={`${product.displayName} guide`}>
+          <div className="space-y-8">
+            {/* Why Choose MilQuuFresh */}
+            <section className={pageClass} aria-labelledby="why-choose-us">
+              <h2 id="why-choose-us" className="text-2xl font-serif font-bold mb-4">Why Choose MilQuuFresh for {product.displayName}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <h3 className="font-bold text-milquu-dark text-sm mb-1">Hyper-Local Navi Mumbai Delivery</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">
+                    Delivered fresh every morning (4:00 AM – 7:00 AM IST) across Panvel, New Panvel, Karanjade, Kharghar, Taloja, Kamothe, CBD Belapur, and Nerul.
+                  </p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <h3 className="font-bold text-milquu-dark text-sm mb-1">Trusted Processing &amp; Hygiene</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">
+                    FSSAI-registered (21526024002768) sourcing from vetted dairy partners, packed under strict hygiene with zero preservatives.
+                  </p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <h3 className="font-bold text-milquu-dark text-sm mb-1">Flexible Daily Subscriptions</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">
+                    Pause, resume, or adjust your daily quantity anytime before 9:00 PM IST — no rigid lock-ins and ₹0 delivery fee.
+                  </p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <h3 className="font-bold text-milquu-dark text-sm mb-1">Transparent Pricing &amp; Easy Payments</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">
+                    Clear per-unit pricing with 0% GST on fresh milk and convenient payment via UPI, prepaid wallet, or Cash on Delivery (COD).
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Delivery availability */}
+            <section className={pageClass} aria-labelledby="delivery-areas">
+              <h2 id="delivery-areas" className="text-2xl font-serif font-bold mb-3 flex items-center gap-2">
+                <MapPin size={22} className="text-milquu-gold" /> Delivery areas
+              </h2>
+              <p className="text-gray-600 mb-4">
+                MilQuuFresh currently delivers in the following parts of Navi Mumbai.{' '}
+                <Link to="/milk-delivery-navi-mumbai" className="font-semibold text-milquu-blue hover:underline">See all delivery areas</Link>.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {SERVED_AREAS.map((area) => {
+                  const page = LOCATION_PAGES.find((p) => p.areaSlug === area.slug);
+                  const chip = 'inline-block px-3 py-1.5 rounded-full text-sm border border-gray-200 bg-white';
+                  return (
+                    <li key={area.slug}>
+                      {page
+                        ? <Link to={page.path} className={`${chip} text-milquu-blue hover:border-milquu-gold`}>{area.name}</Link>
+                        : <span className={`${chip} text-gray-700`}>{area.name}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        {/* Row 2: Product Buying Guide / Question-Based H2/H3 Sections */}
+        {product.guideSections && product.guideSections.length > 0 && (
+          <section className={pageClass} aria-label={`${product.displayName} guide`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {product.guideSections.map((sec) => (
                 <div key={sec.heading}>
                   <h2 className="text-xl sm:text-2xl font-serif font-bold text-milquu-dark mb-2.5">
@@ -423,97 +491,42 @@ const ProductPage = ({ slug }) => {
                   )}
                 </div>
               ))}
-            </section>
-          )}
-
-          {/* Why Choose MilQuuFresh */}
-          <section className={`${pageClass} max-w-2xl`} aria-labelledby="why-choose-us">
-            <h2 id="why-choose-us" className="text-2xl font-serif font-bold mb-4">Why Choose MilQuuFresh for {product.displayName}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <h3 className="font-bold text-milquu-dark text-sm mb-1">Hyper-Local Navi Mumbai Delivery</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  Delivered fresh every morning (4:00 AM – 7:00 AM IST) across Panvel, New Panvel, Karanjade, Kharghar, Taloja, Kamothe, CBD Belapur, and Nerul.
-                </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <h3 className="font-bold text-milquu-dark text-sm mb-1">Trusted Processing &amp; Hygiene</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  FSSAI-registered (21526024002768) sourcing from vetted dairy partners, packed under strict hygiene with zero preservatives.
-                </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <h3 className="font-bold text-milquu-dark text-sm mb-1">Flexible Daily Subscriptions</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  Pause, resume, or adjust your daily quantity anytime before 9:00 PM IST — no rigid lock-ins and ₹0 delivery fee.
-                </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <h3 className="font-bold text-milquu-dark text-sm mb-1">Transparent Pricing &amp; Easy Payments</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  Clear per-unit pricing with 0% GST on fresh milk and convenient payment via UPI, prepaid wallet, or Cash on Delivery (COD).
-                </p>
-              </div>
             </div>
           </section>
+        )}
 
-          {/* Delivery availability */}
-          <section className={`${pageClass} max-w-2xl`} aria-labelledby="delivery-areas">
-            <h2 id="delivery-areas" className="text-2xl font-serif font-bold mb-3 flex items-center gap-2">
-              <MapPin size={22} className="text-milquu-gold" /> Delivery areas
-            </h2>
-            <p className="text-gray-600 mb-4">
-              MilQuuFresh currently delivers in the following parts of Navi Mumbai.{' '}
-              <Link to="/milk-delivery-navi-mumbai" className="font-semibold text-milquu-blue hover:underline">See all delivery areas</Link>.
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {SERVED_AREAS.map((area) => {
-                const page = LOCATION_PAGES.find((p) => p.areaSlug === area.slug);
-                const chip = 'inline-block px-3 py-1.5 rounded-full text-sm border border-gray-200 bg-white';
-                return (
-                  <li key={area.slug}>
-                    {page
-                      ? <Link to={page.path} className={`${chip} text-milquu-blue hover:border-milquu-gold`}>{area.name}</Link>
-                      : <span className={`${chip} text-gray-700`}>{area.name}</span>}
-                  </li>
-                );
-              })}
+        {/* Row 3: FAQs (rendered visibly — they're the source of the FAQ markup) */}
+        {product.faqs.length > 0 && (
+          <section className={pageClass} aria-labelledby="product-faqs">
+            <h2 id="product-faqs" className="text-2xl font-serif font-bold mb-6">Frequently asked questions</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {product.faqs.map((faq) => (
+                <div key={faq.question} className="p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+                  <h3 className="font-bold text-gray-800 mb-1.5">{faq.question}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Row 4: Related products */}
+        {related.length > 0 && (
+          <section aria-labelledby="related-products">
+            <h2 id="related-products" className="text-2xl font-serif font-bold mb-4">You may also like</h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link to={`/product/${r.slug}`} className="block h-full bg-white/80 border border-white/60 rounded-2xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    <img src={versionedImg(r.image)} alt={`${r.displayName} from MilQuuFresh`} loading="lazy" decoding="async" className="mx-auto h-28 object-contain mb-3" />
+                    <span className="text-base font-bold text-milquu-dark">{r.displayName}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </section>
+        )}
 
-          {/* FAQs (rendered visibly — they're the source of the FAQ markup) */}
-          {product.faqs.length > 0 && (
-            <section className={`${pageClass} max-w-2xl`} aria-labelledby="product-faqs">
-              <h2 id="product-faqs" className="text-2xl font-serif font-bold mb-4">Frequently asked questions</h2>
-              <div className="space-y-4">
-                {product.faqs.map((faq) => (
-                  <div key={faq.question}>
-                    <h3 className="font-bold text-gray-800 mb-1">{faq.question}</h3>
-                    <p className="text-gray-600 text-sm leading-relaxed">{faq.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Related products */}
-          {related.length > 0 && (
-            <section className="max-w-2xl" aria-labelledby="related-products">
-              <h2 id="related-products" className="text-2xl font-serif font-bold mb-4">You may also like</h2>
-              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {related.map((r) => (
-                  <li key={r.slug}>
-                    <Link to={`/product/${r.slug}`} className="block h-full bg-white/80 border border-white/60 rounded-2xl p-4 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                      <img src={r.image} alt={`${r.displayName} from MilQuuFresh`} loading="lazy" decoding="async" className="mx-auto h-24 object-contain mb-3" />
-                      <span className="text-sm font-bold text-milquu-dark">{r.displayName}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-        </div>
       </div>
     </div>
   );
