@@ -313,38 +313,38 @@ const HeroCategoryScroll = () => {
             ))}
           </div>
 
-          {/* Right-side Editorial Hero Copy (open, frameless layout over sunlit sky) */}
+          {/* Right-side Editorial Hero Copy (Logo Navy + Leaf Green over sunlit sky) */}
           <div className="w-full lg:w-[43%] lg:self-center lg:pb-10 text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/10 backdrop-blur-sm border border-emerald-900/15 text-emerald-900 font-sans text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              Fresh · Trusted · Delivered Daily
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-milquu-blue/10 backdrop-blur-sm border border-milquu-blue/15 text-milquu-blue font-sans text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase mb-4">
+              <span className="w-2 h-2 rounded-full bg-milquu-gold animate-pulse" />
+              Fresh · Trusted · Delivered 4–7 AM
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-[3.65rem] font-serif font-bold text-[#132819] leading-[1.06] tracking-tight mb-4">
+            <h1 className="text-4xl sm:text-5xl xl:text-[3.65rem] font-serif font-bold text-milquu-blue leading-[1.06] tracking-tight mb-4">
               Fresh Milk Delivery{' '}
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#9A7116] to-[#C89B2B] italic font-semibold mt-1">
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#4C8B1E] to-[#6BC030] italic font-semibold mt-1">
                 in Navi Mumbai
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-[17px] text-[#2B3A2E]/90 font-sans leading-relaxed max-w-lg mb-7">
-              Fresh milk and dairy essentials sourced from trusted partners, delivered to your doorstep between 4:00 AM – 7:00 AM with the convenience your everyday routine deserves.
+            <p className="text-sm sm:text-base lg:text-[17px] text-milquu-dark/85 font-sans leading-relaxed max-w-lg mb-6">
+              Pure, quality-checked cow milk, A2 Gir cow milk, buffalo milk, bilona ghee &amp; fresh dahi delivered chilled to your doorstep between <strong>4:00 AM – 7:00 AM IST</strong>.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 mb-5">
               <Link
-                to="/products"
-                className="px-6 py-3.5 bg-[#132819] hover:bg-[#1E3D27] text-white rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-[0_10px_25px_rgba(19,40,25,0.22)] hover:-translate-y-0.5 inline-flex items-center gap-2 group"
+                to="/subscribe"
+                className="px-6 py-3.5 bg-milquu-blue hover:bg-[#081c36] text-white rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-[0_10px_25px_rgba(11,37,69,0.24)] hover:-translate-y-0.5 inline-flex items-center gap-2 group"
               >
-                Shop Fresh
+                Start Subscription
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
-                to="/subscribe"
-                className="px-6 py-3.5 bg-white/85 hover:bg-white text-[#132819] border border-[#132819]/15 backdrop-blur-sm rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 inline-flex items-center"
+                to="/products"
+                className="px-6 py-3.5 bg-white/90 hover:bg-white text-milquu-blue border border-milquu-blue/20 backdrop-blur-sm rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 inline-flex items-center"
               >
-                Start Subscription
+                Explore Products
               </Link>
 
               <a
@@ -355,11 +355,17 @@ const HeroCategoryScroll = () => {
                   trackGenerateLead('hero_whatsapp_order');
                   trackContact('whatsapp', 'hero');
                 }}
-                className="px-5 py-3.5 bg-emerald-600/95 hover:bg-emerald-700 text-white rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 inline-flex items-center gap-2"
+                className="px-5 py-3.5 bg-milquu-gold hover:bg-milquu-green text-white rounded-full font-sans font-bold text-sm sm:text-[15px] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 inline-flex items-center gap-2"
               >
                 <MessageCircle className="w-4 h-4" />
-                Order on WhatsApp
+                WhatsApp Order
               </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-milquu-dark/75">
+              <span>✓ ₹0 Delivery Fee</span>
+              <span>✓ 0% GST on Fresh Milk</span>
+              <span>✓ Pause Anytime Before 9 PM</span>
             </div>
           </div>
         </div>
@@ -369,7 +375,7 @@ const HeroCategoryScroll = () => {
       <section
         id="products"
         aria-labelledby="shop-by-category-heading"
-        className="relative bg-[#FDFBF7] pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-x-clip"
+        className="relative bg-milquu-cream pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-x-clip"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
           {/* Heading stays clear above the landing zone */}
