@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @theme {
+  /* Unified MilQuuFresh Logo Palette: Deep Dairy Navy + Fresh Leaf Green + Milk White */
   --color-milquu-white: #FFFFFF;
-  --color-milquu-cream: #FDFBF7;
-  --color-milquu-gold: #D4AF37;
-  --color-milquu-green: #2E7D32;
-  --color-milquu-blue: #0D47A1;
-  --color-milquu-dark: #1F2937;
-  --color-milquu-gray: #F9FAFB;
+  --color-milquu-cream: #F8FBF6;
+  --color-milquu-gold: #5FA829;
+  --color-milquu-green: #4C8B1E;
+  --color-milquu-blue: #0B2545;
+  --color-milquu-dark: #0F2744;
+  --color-milquu-gray: #F3F7F2;
   
   --font-sans: 'Outfit', sans-serif;
   --font-serif: 'Playfair Display', serif;

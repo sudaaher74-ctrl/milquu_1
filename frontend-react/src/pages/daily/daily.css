@@ -3,57 +3,55 @@
    sage tuning of the system: green is the action colour, the page is a washed
    green-white, and every surface that carries content is plain white. */
 .mq-app {
-  /* Same brand as the website's Tailwind theme (src/index.css: milquu-gold
-     #D4AF37, milquu-blue #0D47A1, milquu-green #2E7D32, milquu-dark #1F2937)
-     — a white page with the site's full accent set layered on top, instead
-     of one single hue standing in for the whole app. */
-  --mq-page: #ffffff;
+  /* Unified MilQuuFresh Logo Palette (matching src/index.css):
+     Deep Dairy Navy #0B2545, Fresh Leaf Green #5FA829, Milk White #F8FBF6. */
+  --mq-page: #f8fbf6;
   --mq-surface: #ffffff;
-  --mq-tint: #f3f4f6;
-  --mq-rail: #e5e7eb;
-  --mq-text: #1f2937;
-  --mq-divider: rgba(31, 41, 55, 0.14);
+  --mq-tint: #eff5ec;
+  --mq-rail: #dce7d8;
+  --mq-text: #0f2744;
+  --mq-divider: rgba(11, 37, 69, 0.12);
 
-  --mq-neutral-400: #9ca3af;
-  --mq-neutral-500: #6b7280;
-  --mq-neutral-600: #4b5563;
-  --mq-neutral-700: #374151;
-  --mq-neutral-800: #1f2937;
+  --mq-neutral-400: #8a99ad;
+  --mq-neutral-500: #5d6f85;
+  --mq-neutral-600: #3f5268;
+  --mq-neutral-700: #243850;
+  --mq-neutral-800: #0f2744;
 
-  /* Gold — primary action colour (buttons, active states, prices). */
-  --mq-sage-100: #faf0d6;
-  --mq-sage-200: #f0dfa3;
-  --mq-sage-300: #e2c670;
-  --mq-sage-400: #d4af37;
-  --mq-sage-600: #a9861f;
-  --mq-sage-700: #8c6d1a;
-  --mq-sage-800: #6b5313;
-  --mq-sage-900: #453609;
+  /* Leaf Green — primary fresh action colour (buttons, active states, highlights). */
+  --mq-sage-100: #edf7e5;
+  --mq-sage-200: #d5ecc4;
+  --mq-sage-300: #9dd372;
+  --mq-sage-400: #5fa829;
+  --mq-sage-600: #4c8b1e;
+  --mq-sage-700: #3d7217;
+  --mq-sage-800: #2d5610;
+  --mq-sage-900: #1b3808;
 
-  /* Blue — links, the active tab, informational accents. */
-  --mq-blue-100: #dbe7f6;
-  --mq-blue-200: #b3cceb;
-  --mq-blue-600: #0d47a1;
-  --mq-blue-700: #0a3980;
-  --mq-blue-900: #062350;
+  /* Deep Dairy Navy — links, headers, primary brand anchors. */
+  --mq-blue-100: #e6eef7;
+  --mq-blue-200: #bfd3ea;
+  --mq-blue-600: #0b2545;
+  --mq-blue-700: #081c36;
+  --mq-blue-900: #051326;
 
-  /* Green — success, trust badges, positive/confirmation states. */
-  --mq-green-100: #dcefdd;
-  --mq-green-200: #b3dcb6;
-  --mq-green-600: #2e7d32;
-  --mq-green-700: #256428;
-  --mq-green-900: #143a17;
+  /* Fresh Green — success, trust badges, positive/confirmation states. */
+  --mq-green-100: #edf7e5;
+  --mq-green-200: #cbe5b5;
+  --mq-green-600: #5fa829;
+  --mq-green-700: #4c8b1e;
+  --mq-green-900: #1e460a;
 
   --mq-heading: 'Playfair Display', Georgia, serif;
   --mq-body: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --mq-script: 'Caveat', cursive;
-  --mq-gold: #8c6b1b;
-  --mq-gold-hover: #735613;
-  --mq-gold-soft: #faf5eb;
-  --mq-gold-border: #ecdcb9;
-  --mq-shadow-sm: 0 1px 2px rgba(46, 43, 37, 0.14);
-  --mq-shadow-md: 0 3px 10px rgba(46, 43, 37, 0.16);
-  --mq-shadow-lg: 0 12px 32px rgba(46, 43, 37, 0.22);
+  --mq-gold: #5fa829;
+  --mq-gold-hover: #4c8b1e;
+  --mq-gold-soft: #eff8e8;
+  --mq-gold-border: #cbe5b5;
+  --mq-shadow-sm: 0 1px 2px rgba(11, 37, 69, 0.10);
+  --mq-shadow-md: 0 3px 10px rgba(11, 37, 69, 0.12);
+  --mq-shadow-lg: 0 12px 32px rgba(11, 37, 69, 0.18);
 
   background: var(--mq-page);
   color: var(--mq-text);
