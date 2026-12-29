@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -62,6 +62,15 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
   const [submitting, setSubmitting] = useState(false);
   const [submittedMessage, setSubmittedMessage] = useState('');
 
+  useEffect(() => {
+    if (!asModal) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [asModal]);
+
   const visibleProducts = [
     NEXT_BATCH_PRODUCTS[cardStartIndex % NEXT_BATCH_PRODUCTS.length],
     NEXT_BATCH_PRODUCTS[(cardStartIndex + 1) % NEXT_BATCH_PRODUCTS.length]
@@ -101,7 +110,7 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
       aria-label={asModal ? 'Priority Milk Waitlist' : undefined}
       className={
         asModal
-          ? 'fixed inset-0 z-[100] w-full overflow-y-auto overflow-x-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
+          ? 'fixed inset-0 z-[9999] w-full h-full overflow-y-auto overflow-x-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
           : 'min-h-screen w-full relative overflow-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
       }
     >
