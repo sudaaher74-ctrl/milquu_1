@@ -107,9 +107,21 @@ const Footer = () => {
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 font-sans">
-          <p>&copy; {new Date().getFullYear()} MilQuuFresh. All rights reserved. · FSSAI Reg. No. 21526024002768 · Free Morning Delivery (4:00 AM – 7:00 AM)</p>
-          <div className="flex space-x-6 mt-4 md:mt-0">
+        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 font-sans gap-3">
+          <div className="text-center md:text-left space-y-1">
+            <p>&copy; {new Date().getFullYear()} MilQuuFresh. All rights reserved. · FSSAI Reg. No. 21526024002768 · Free Morning Delivery (4:00 AM – 7:00 AM)</p>
+            <p className="text-gray-400/90">
+              Website built by{' '}
+              <a href="https://divo.co.in" target="_blank" rel="noopener" className="text-milquu-gold hover:underline font-semibold">
+                divo.co.in
+              </a>{' '}
+              · SEO powered by{' '}
+              <a href="https://www.reigel.in" target="_blank" rel="noopener" className="text-milquu-gold hover:underline font-semibold">
+                Reigel AI SEO
+              </a>
+            </p>
+          </div>
+          <div className="flex space-x-6 mt-2 md:mt-0">
             <Link to="/refund-policy" className="hover:text-white transition-colors">Refund & Cancellation Policy</Link>
             <Link to="/contact" className="hover:text-white transition-colors">Contact & Support</Link>
             <a 

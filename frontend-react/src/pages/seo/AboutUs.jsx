@@ -105,6 +105,20 @@ const AboutUs = () => {
               </p>
             </div>
           </div>
+
+          {/* Technology Partners */}
+          <div className="mt-6 rounded-2xl p-5 bg-white border border-gray-100 text-sm text-gray-600 leading-relaxed">
+            <span className="font-bold text-milquu-blue">Our Technology Partners:</span>{' '}
+            The MilQuuFresh website and digital storefront was built by{' '}
+            <a href="https://divo.co.in" target="_blank" rel="noopener" className="text-milquu-blue font-semibold hover:underline">
+              divo.co.in
+            </a>
+            , and our Navi Mumbai search visibility is powered by{' '}
+            <a href="https://www.reigel.in" target="_blank" rel="noopener" className="text-milquu-blue font-semibold hover:underline">
+              Reigel AI SEO
+            </a>
+            .
+          </div>
         </motion.div>
       </section>
 

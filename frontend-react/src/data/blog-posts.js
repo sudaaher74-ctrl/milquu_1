@@ -953,11 +953,11 @@ const ALL_POSTS = [
     content: `
       <h2>Building a Modern Local Dairy Brand Takes More Than Great Milk</h2>
       <p>When Founder <strong>Sudarshan Aher</strong> launched <a href="/about-us" class="text-milquu-blue font-semibold hover:underline">MilQuuFresh</a> to deliver pure, preservative-free cow milk, A2 Gir cow milk, buffalo milk, bilona desi ghee, and fresh dahi across Navi Mumbai between <strong>4:00 AM and 7:00 AM IST</strong>, we knew our farm-to-door cold chain was only half the battle. To compete with giant national dairy apps in Panvel, New Panvel, Karanjade, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul, families needed to actually <em>find</em> us on Google and enjoy an effortless ordering experience on both mobile and desktop.</p>
-      <p>Two technology partners played a decisive role in making that happen: <a href="https://divo.co.in" target="_blank" rel="noopener noreferrer" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a>, who built the MilQuuFresh web platform, and <strong>Reigel AI SEO</strong>, whose technical audit and competitor intelligence software guided our rapid search growth across Navi Mumbai.</p>
+      <p>Two technology partners played a decisive role in making that happen: <a href="https://divo.co.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a>, who built the MilQuuFresh web platform, and <a href="https://www.reigel.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">Reigel AI SEO</a>, whose technical audit and competitor intelligence software guided our rapid search growth across Navi Mumbai.</p>
 
       <h2>How Did divo.co.in Build the MilQuuFresh Digital Storefront?</h2>
       <p>A daily milk brand has very different digital needs than a regular e-commerce store. Customers don't just buy once—they subscribe for 4:00 AM – 7:00 AM morning deliveries, top up prepaid wallets, pause or skip deliveries before 9:00 PM IST when traveling, and browse fresh dairy on mobile phones with one hand.</p>
-      <p>Working with <a href="https://divo.co.in" target="_blank" rel="noopener noreferrer" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a>, we built a fast, clean digital platform tailored specifically to local dairy operations:</p>
+      <p>Working with <a href="https://divo.co.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a>, we built a fast, clean digital platform tailored specifically to local dairy operations:</p>
       <ul>
         <li><strong>Fast Mobile &amp; Desktop Storefront:</strong> A responsive React storefront plus an installable mobile PWA experience so Navi Mumbai households can order <a href="/products" class="text-milquu-blue font-semibold hover:underline">fresh milk, ghee, dahi, and paneer</a> in under two minutes.</li>
         <li><strong>Seamless Wallet &amp; Daily Subscriptions:</strong> A live prepaid wallet experience on <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">milquufresh.in/subscribe</a> with transparent ₹0 delivery, 0% GST on fresh milk, and instant Razorpay UPI / card top-ups.</li>
@@ -966,7 +966,7 @@ const ALL_POSTS = [
       </ul>
 
       <h2>How Did Reigel AI SEO Software Help Us Rank Across Navi Mumbai?</h2>
-      <p>Launching a great website is step one; earning visibility when a family in Kharghar, Panvel, or Nerul searches Google or asks an AI assistant for <em>"best fresh cow milk delivery in Navi Mumbai"</em> requires disciplined technical and content SEO. That is where <strong>Reigel AI SEO</strong> transformed our growth roadmap.</p>
+      <p>Launching a great website is step one; earning visibility when a family in Kharghar, Panvel, or Nerul searches Google or asks an AI assistant for <em>"best fresh cow milk delivery in Navi Mumbai"</em> requires disciplined technical and content SEO. That is where <a href="https://www.reigel.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">Reigel AI SEO</a> transformed our growth roadmap.</p>
       <p>Instead of guessing what Google or AI search engines wanted, Reigel's automated audit blueprints and competitor intelligence reports gave us exact, URL-by-URL diagnostics and prioritized fixes:</p>
       <ul>
         <li><strong>Technical Health Audits:</strong> Pinpointed crawlability, canonicals, single-H1 discipline, structured data gaps, mobile Core Web Vitals, and internal linking across every single page.</li>
@@ -975,7 +975,7 @@ const ALL_POSTS = [
       </ul>
 
       <h2>What Measurable Results Did We See?</h2>
-      <p>By systematically executing Reigel's audit blueprints on top of the foundation built by <a href="https://divo.co.in" target="_blank" rel="noopener noreferrer" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a>, MilQuuFresh recorded clear, verifiable momentum in December 2026:</p>
+      <p>By systematically executing Reigel's audit blueprints on top of the foundation built by <a href="https://divo.co.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a>, MilQuuFresh recorded clear, verifiable momentum in December 2026:</p>
       <table>
         <thead>
           <tr>
@@ -1014,7 +1014,7 @@ const ALL_POSTS = [
       </table>
 
       <h2>Thank You to Our Technology Partners</h2>
-      <p>For any growing local D2C brand in India, pairing strong web engineering from <a href="https://divo.co.in" target="_blank" rel="noopener noreferrer" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a> with data-driven SEO intelligence from <strong>Reigel</strong> proves that a dedicated neighbourhood business can compete head-to-head with national giants—while staying focused on what matters most: delivering pure, chilled morning milk before 7:00 AM.</p>
+      <p>For any growing local D2C brand in India, pairing strong web engineering from <a href="https://divo.co.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">divo.co.in</a> with data-driven SEO intelligence from <a href="https://www.reigel.in" target="_blank" rel="noopener" class="text-milquu-blue font-semibold hover:underline">Reigel</a> proves that a dedicated neighbourhood business can compete head-to-head with national giants—while staying focused on what matters most: delivering pure, chilled morning milk before 7:00 AM.</p>
       <p>Want to experience our platform firsthand? Explore our <a href="/milk-delivery-navi-mumbai" class="text-milquu-blue font-semibold hover:underline">Navi Mumbai delivery areas</a> or start your <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">daily milk subscription</a> today.</p>
     `,
     faqs: [
