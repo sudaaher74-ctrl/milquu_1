@@ -60,11 +60,11 @@ const withoutStock = ({ stock: _s, currentStockQty: _q, currentStockValue: _cv, 
  *                     description: The product name.
  */
 // @route   GET /api/products
-// @desc    Get all products
+// @desc    Get what is sold online, or with ?all=1 (admin screens) shop-only products too
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    res.json(await forShop(await Product.find({}).lean()));
+    res.json(await forShop(await Product.find(req.query.all ? {} : { shopOnly: { $ne: true } }).lean()));
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }

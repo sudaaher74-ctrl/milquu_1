@@ -18,7 +18,7 @@ export const milkPrice = (slug) =>
 export const packPrice = (slug) => `${rupees(priceOf(slug))} / ${PRICES[slug].unit}`;
 
 export const A2 = 'farm-fresh-cow-milk';
-export const POUCH = 'cow-milk-pouch';
+export const COW = 'premium-cow-milk';
 export const BUFFALO = 'pure-buffalo-milk';
 export const GHEE = 'desi-cow-ghee';
 export const PANEER = 'fresh-paneer';

@@ -102,7 +102,7 @@ const Reports = () => {
         }));
       }
       case 'inventory': {
-        const res = await api.get('/api/products');
+        const res = await api.get('/api/products?all=1');
         const list = Array.isArray(res.data) ? res.data : (res.data?.products || []);
         return list.map(p => ({
           Product: p.name,

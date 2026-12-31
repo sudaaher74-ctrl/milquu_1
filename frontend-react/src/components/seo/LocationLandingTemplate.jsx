@@ -84,7 +84,7 @@ const LocationLandingTemplate = ({
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl md:text-7xl font-bold font-serif mb-8 leading-tight drop-shadow-lg"
           >
-            Fresh Cow Milk (Pouch) &amp; Dairy Delivery in <span className="text-yellow-400">{locationName}</span>
+            Fresh Cow Milk &amp; Dairy Delivery in <span className="text-yellow-400">{locationName}</span>
           </motion.h1>
           
           <motion.p 

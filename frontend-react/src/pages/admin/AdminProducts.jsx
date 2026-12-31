@@ -30,7 +30,7 @@ const AdminProducts = () => {
 
   const fetchProducts = async () => {
     try {
-      const res = await api.get('/api/products');
+      const res = await api.get('/api/products?all=1');
       
       const mapped = res.data.map(p => ({
         id: p._id,
@@ -44,6 +44,7 @@ const AdminProducts = () => {
         stock: p.onHand ?? p.stock ?? 0,
         sellable: p.stock ?? 0,
         dailyLimit: p.dailyLimit ?? '',
+        shopOnly: Boolean(p.shopOnly),
         description: p.description || '',
         unit: p.unit || '1 Litre',
         labels: p.labels || [],
@@ -84,6 +85,7 @@ const AdminProducts = () => {
       price: product.sellingPrice,
       stock: product.stock,
       dailyLimit: product.dailyLimit,
+      shopOnly: product.shopOnly,
       description: product.description || '',
       unit: product.unit || '1 Litre',
       planPrice: product.planPrice ?? '',
@@ -135,6 +137,7 @@ const AdminProducts = () => {
         ...(!editingProductId || Number(formData.stock) !== products.find((p) => p.id === editingProductId)?.stock
           ? { stock: Number(formData.stock) || 0 } : {}),
         dailyLimit: formData.dailyLimit === '' || formData.dailyLimit === undefined ? null : Number(formData.dailyLimit),
+        shopOnly: Boolean(formData.shopOnly),
         unit: formData.unit || '1 Litre',
         description: formData.description || '',
         planPrice: formData.planPrice === '' || formData.planPrice === null ? null : Number(formData.planPrice),
@@ -420,7 +423,14 @@ const AdminProducts = () => {
                   <input type="number" step="any" name="stock" value={formData.stock} onChange={handleInputChange} className="w-full border rounded-lg p-2" />
                 </div>
               </div>
-              {formData.category === 'milk' && (
+              <label className="flex items-start gap-3 border rounded-lg p-3 cursor-pointer">
+                <input type="checkbox" checked={Boolean(formData.shopOnly)} onChange={(e) => setFormData({ ...formData, shopOnly: e.target.checked })} className="mt-1 h-4 w-4" />
+                <span className="text-sm">
+                  <span className="block font-medium text-gray-700">Shop only</span>
+                  <span className="text-gray-500">Sell in Shop POS, but never show or sell it on the website or app.</span>
+                </span>
+              </label>
+              {formData.category === 'milk' && !formData.shopOnly && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Most to sell online per day</label>
                   <input type="number" step="any" min="0" name="dailyLimit" value={formData.dailyLimit ?? ''} onChange={handleInputChange} placeholder="Leave blank to sell only what is on the shelf" className="w-full border rounded-lg p-2" />

@@ -256,7 +256,7 @@ const ALL_POSTS = [
           </tr>
           <tr>
             <td><strong>Packaging</strong></td>
-            <td>Fresh pouch &amp; returnable glass bottles</td>
+            <td>Returnable glass bottles</td>
             <td>Open steel cans / loose plastic</td>
             <td>Single-use LDPE plastic</td>
           </tr>
@@ -276,7 +276,7 @@ const ALL_POSTS = [
       </table>
 
       <h2>Which Areas in Navi Mumbai Does MilQuuFresh Cover?</h2>
-      <p>We operate dedicated hyper-local morning routes across 8 verified Navi Mumbai nodes so every bottle and pouch stays chilled from dispatch to your doorstep:</p>
+      <p>We operate dedicated hyper-local morning routes across 8 verified Navi Mumbai nodes so every bottle stays chilled from dispatch to your doorstep:</p>
       <ul>
         <li><a href="/milk-delivery-panvel" class="text-milquu-blue font-semibold hover:underline">Milk Delivery in Panvel</a> &amp; <a href="/milk-delivery-new-panvel" class="text-milquu-blue font-semibold hover:underline">New Panvel</a> — covering sectors 1–19, Sukapur, and nearby townships.</li>
         <li><a href="/milk-delivery-karanjade" class="text-milquu-blue font-semibold hover:underline">Milk Delivery in Karanjade</a> — fast early-morning doorstep drops for residential societies.</li>
@@ -289,7 +289,7 @@ const ALL_POSTS = [
       <p>Unlike mass-market dairy brands that stockpile processed milk in warehouses, MilQuuFresh works with limited daily farm-fresh allocations. Because demand across Panvel, New Panvel, and Navi Mumbai is high, fresh morning batches and small-batch <a href="/product/desi-cow-ghee" class="text-milquu-blue font-semibold hover:underline">Bilona A2 Cow Ghee</a> drops often sell out within 10 to 15 minutes of opening. Starting a daily subscription or joining the priority waitlist locks in your household's morning allocation.</p>
 
       <h2>How Do You Start Your Morning Milk Subscription in 2 Minutes?</h2>
-      <p>Visit our <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">daily milk subscription page</a>, pick your preferred product—<a href="/product/cow-milk-pouch" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk (Pouch)</a>, <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, or <a href="/product/pure-buffalo-milk" class="text-milquu-blue font-semibold hover:underline">Full-Cream Buffalo Milk</a>—choose 500 ml or 1 litre, select your delivery days, and confirm before 9:00 PM IST. Your chilled morning milk arrives at your doorstep between 4:00 AM and 7:00 AM IST the very next day.</p>
+      <p>Visit our <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">daily milk subscription page</a>, pick your preferred product—<a href="/product/premium-cow-milk" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a>, <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, or <a href="/product/pure-buffalo-milk" class="text-milquu-blue font-semibold hover:underline">Full-Cream Buffalo Milk</a>—choose 500 ml or 1 litre, select your delivery days, and confirm before 9:00 PM IST. Your chilled morning milk arrives at your doorstep between 4:00 AM and 7:00 AM IST the very next day.</p>
     `,
     faqs: [
       {
@@ -481,7 +481,7 @@ const ALL_POSTS = [
       </table>
 
       <h2>When Is Cow Milk the Better Choice for Your Family?</h2>
-      <p>Whether you choose everyday <a href="/product/cow-milk-pouch" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk (Pouch)</a> or glass-bottled <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, cow milk shines for light, daily nourishment:</p>
+      <p>Whether you choose everyday <a href="/product/premium-cow-milk" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a> or glass-bottled <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, cow milk shines for light, daily nourishment:</p>
       <ul>
         <li><strong>Growing Children &amp; Seniors:</strong> Smaller fat globules and moderate fat (~4.0–4.1%) make cow milk gentler on sensitive or developing digestive systems.</li>
         <li><strong>Weight-Conscious &amp; Active Adults:</strong> Delivers quality protein and calcium with roughly 30% fewer calories per glass than full-cream buffalo milk.</li>
@@ -524,7 +524,7 @@ const ALL_POSTS = [
       },
       {
         question: 'Can I order both cow milk and buffalo milk from MilQuuFresh?',
-        answer: 'Yes. You can order Fresh Cow Milk (Pouch), A2 Gir Cow Milk, and Full-Cream Buffalo Milk together or on custom days, delivered between 4:00 AM and 7:00 AM IST across Navi Mumbai.'
+        answer: 'Yes. You can order Fresh Cow Milk, A2 Gir Cow Milk, and Full-Cream Buffalo Milk together or on custom days, delivered between 4:00 AM and 7:00 AM IST across Navi Mumbai.'
       }
     ]
   },
@@ -810,7 +810,7 @@ const ALL_POSTS = [
       </ul>
 
       <h2>Why Do Many Nutritionists Prefer Natural Whole Cow Milk Over Processed Low-Fat Packets?</h2>
-      <p>For the vast majority of healthy adults, children, and seniors, naturally light <a href="/product/cow-milk-pouch" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a> or <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a> (~4.0–4.1% fat) offers three clear advantages over industrial low-fat packets:</p>
+      <p>For the vast majority of healthy adults, children, and seniors, naturally light <a href="/product/premium-cow-milk" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a> or <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a> (~4.0–4.1% fat) offers three clear advantages over industrial low-fat packets:</p>
       <ol>
         <li><strong>Better Absorption of Fat-Soluble Vitamins:</strong> Vitamins A, D, E, and K require dietary fat to be absorbed properly in the intestine. Stripping milk fat reduces natural vitamin bioavailability.</li>
         <li><strong>Stronger Satiety &amp; Fewer Cravings:</strong> A 200 ml glass of whole cow milk has only ~40 calories more than double-toned milk—roughly half a biscuit—yet keeps you satisfied much longer, often preventing mid-morning snacking.</li>
@@ -818,10 +818,10 @@ const ALL_POSTS = [
       </ol>
 
       <h2>Easy Home Tip: How to Make Fresh Low-Fat Milk Naturally Without Buying Toned Packets</h2>
-      <p>Want the purity of farm-fresh cow milk with even lower fat? Here is the traditional Indian kitchen trick: boil your morning <a href="/product/cow-milk-pouch" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a> gently, let it cool completely, and refrigerate it for 4–6 hours. Because unhomogenized milk naturally separates its cream to the surface, you can simply skim off the top layer of malai with a spoon! You get clean, preservative-free lower-fat milk for drinking, while saving the malai for cooking or homemade butter.</p>
+      <p>Want the purity of farm-fresh cow milk with even lower fat? Here is the traditional Indian kitchen trick: boil your morning <a href="/product/premium-cow-milk" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a> gently, let it cool completely, and refrigerate it for 4–6 hours. Because unhomogenized milk naturally separates its cream to the surface, you can simply skim off the top layer of malai with a spoon! You get clean, preservative-free lower-fat milk for drinking, while saving the malai for cooking or homemade butter.</p>
 
       <h2>Order Fresh Cow Milk Daily in Navi Mumbai</h2>
-      <p>Whether you want naturally light <a href="/product/cow-milk-pouch" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk (Pouch)</a> or easy-to-digest <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, MilQuuFresh delivers fresh every morning between <strong>4:00 AM and 7:00 AM IST</strong> across Panvel, New Panvel, Karanjade, Kharghar, Taloja, Kamothe, CBD Belapur, and Nerul with ₹0 delivery fee. Start or customize your <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">daily milk subscription</a> before 9:00 PM IST.</p>
+      <p>Whether you want naturally light <a href="/product/premium-cow-milk" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a> or easy-to-digest <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, MilQuuFresh delivers fresh every morning between <strong>4:00 AM and 7:00 AM IST</strong> across Panvel, New Panvel, Karanjade, Kharghar, Taloja, Kamothe, CBD Belapur, and Nerul with ₹0 delivery fee. Start or customize your <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">daily milk subscription</a> before 9:00 PM IST.</p>
     `,
     faqs: [
       {
@@ -860,7 +860,7 @@ const ALL_POSTS = [
       <h2>How Does the MilQuuFresh Daily Milk Subscription Work?</h2>
       <p>Setting up your morning dairy routine takes less than two minutes on <a href="/subscribe" class="text-milquu-blue font-semibold hover:underline">milquufresh.in/subscribe</a>:</p>
       <ol>
-        <li><strong>Choose Your Milk &amp; Pack Size:</strong> Pick <a href="/product/cow-milk-pouch" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk (Pouch)</a>, <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, or <a href="/product/pure-buffalo-milk" class="text-milquu-blue font-semibold hover:underline">Full-Cream Buffalo Milk</a> in 500 ml or 1 litre options.</li>
+        <li><strong>Choose Your Milk &amp; Pack Size:</strong> Pick <a href="/product/premium-cow-milk" class="text-milquu-blue font-semibold hover:underline">Fresh Cow Milk</a>, <a href="/product/farm-fresh-cow-milk" class="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</a>, or <a href="/product/pure-buffalo-milk" class="text-milquu-blue font-semibold hover:underline">Full-Cream Buffalo Milk</a> in 500 ml or 1 litre options.</li>
         <li><strong>Set Your Schedule:</strong> Select Daily, Alternate Days, Weekdays Only, or Custom Days to match your household consumption.</li>
         <li><strong>Confirm Before 9:00 PM IST:</strong> Any new subscription or schedule adjustment placed before 9:00 PM IST automatically takes effect from the very next morning round.</li>
         <li><strong>Wake Up to Chilled Doorstep Delivery:</strong> Our hyper-local delivery team drops your fresh milk between 4:00 AM and 7:00 AM IST across Panvel, New Panvel, Karanjade, Kharghar, Taloja, Kamothe, CBD Belapur, and Nerul.</li>

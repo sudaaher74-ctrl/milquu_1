@@ -43,9 +43,7 @@ const REFRIGERATED_STORAGE =
 const DB_MATCH = {
   'farm-fresh-cow-milk': { names: ['A2 Cow Milk'], images: ['A2milk'] },
   'premium-cow-milk': { names: ['Premium Cow Milk', 'Pure Cow Milk'], images: ['cowmilk'] },
-  'cow-milk-pouch': { names: ['Cow Milk (Pouch)'], images: ['cowmilkplasticbag', 'cow-milk-pouch'] },
   'pure-buffalo-milk': { names: ['Premium Buffalo Milk'], images: ['buffalomilk'] },
-  'buffalo-milk-pouch': { names: ['Buffalo Milk (Pouch)'], images: ['buffalomilkplasticbag', 'buffalo-milk-pouch'] },
   'desi-cow-ghee': { names: ['A2 Cow Ghee', 'Bilona A2 Cow Ghee'], images: ['A2ghee'] },
   'fresh-paneer': { names: ['Soft Paneer', 'Fresh Malai Paneer'], images: ['panner'] },
   'fresh-dahi': { names: ['Fresh Dahi', 'Dahi'], images: ['Dahi'] },
@@ -170,7 +168,7 @@ export const productSEOData = {
       MORNING_ROUND_FAQ('this milk'),
       AREAS_FAQ,
     ],
-    related: ['pure-buffalo-milk', 'cow-milk-pouch', 'desi-cow-ghee'],
+    related: ['pure-buffalo-milk', 'premium-cow-milk', 'desi-cow-ghee'],
   }),
 
   'premium-cow-milk': defineProduct({
@@ -231,40 +229,6 @@ export const productSEOData = {
         answer: 'You can order Premium Cow Milk in 500 ml or 1 litre returnable glass bottles.',
       },
       BOTTLE_FAQ,
-      MORNING_ROUND_FAQ('this milk'),
-      AREAS_FAQ,
-    ],
-    related: ['farm-fresh-cow-milk', 'cow-milk-pouch', 'pure-buffalo-milk'],
-  }),
-
-  'cow-milk-pouch': defineProduct({
-    name: 'Cow Milk (Pouch)',
-    displayName: 'Fresh Cow Milk (Pouch)',
-    slug: 'cow-milk-pouch',
-    title: 'Fresh Cow Milk Delivery | MilQuuFresh',
-    description:
-      'Fresh cow milk in pouches, delivered every morning across Navi Mumbai. Choose 500 ml or 1 litre and order online or subscribe to daily delivery.',
-    price: priceOf('cow-milk-pouch'),
-    image: '/img/products/cow-milk-pouch.webp',
-    sku: 'MQ-COW-POUCH',
-    packaging: 'pouch',
-    lastmod: '2026-10-12',
-    summary:
-      'Everyday fresh cow milk in a convenient pouch, delivered to your door in Navi Mumbai. A simple option for a regular morning order.',
-    highlights: [
-      'Pouch packaging',
-      '500 ml and 1 litre options',
-      'Fat 4.0% · SNF 8.5% as listed in our app',
-      'Daily or custom-day subscription, pause any time',
-    ],
-    details:
-      'Our cow milk pouch is the everyday option: fresh cow milk with about 4.0% fat as listed in our customer app, packed in a pouch and delivered with your morning round.',
-    storage: REFRIGERATED_STORAGE,
-    faqs: [
-      {
-        question: 'Which sizes can I order?',
-        answer: 'You can order 500 ml or 1 litre. The price shown on this page updates with the size you pick.',
-      },
       MORNING_ROUND_FAQ('this milk'),
       AREAS_FAQ,
     ],
@@ -335,31 +299,6 @@ export const productSEOData = {
       AREAS_FAQ,
     ],
     related: ['farm-fresh-cow-milk', 'fresh-paneer', 'fresh-dahi'],
-  }),
-
-  'buffalo-milk-pouch': defineProduct({
-    name: 'Buffalo Milk (Pouch)',
-    displayName: 'Buffalo Milk (Pouch)',
-    slug: 'buffalo-milk-pouch',
-    title: 'Buffalo Milk Pouch Delivery | MilQuuFresh',
-    description:
-      'Buffalo milk in pouches, delivered every morning across Navi Mumbai. Choose 500 ml or 1 litre and order online.',
-    price: 72,
-    image: '/img/products/buffalo-milk-pouch.webp',
-    sku: 'MQ-BUFF-POUCH',
-    packaging: 'pouch',
-    // Same milk as the glass-bottle Buffalo Milk page in a different pack:
-    // kept reachable for existing links but out of the index/sitemap to avoid
-    // near-duplicate pages competing with /product/pure-buffalo-milk.
-    indexable: false,
-    robots: 'noindex, follow',
-    lastmod: '2026-10-12',
-    summary: 'Full-cream buffalo milk in a pouch, delivered to your door in Navi Mumbai.',
-    highlights: ['Pouch packaging', '500 ml and 1 litre options', 'Fat 6.5% · SNF 9.2% as listed in our app'],
-    details: 'The pouch version of our buffalo milk, for households that prefer pouch packaging.',
-    storage: REFRIGERATED_STORAGE,
-    faqs: [MORNING_ROUND_FAQ('this milk'), AREAS_FAQ],
-    related: ['pure-buffalo-milk', 'farm-fresh-cow-milk', 'fresh-paneer'],
   }),
 
   'desi-cow-ghee': defineProduct({

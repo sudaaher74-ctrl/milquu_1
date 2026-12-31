@@ -36,7 +36,7 @@ export class PricingError extends Error {
  * delivery, and the cost of a typical month at the given rhythm. Throws a
  * PricingError naming the offending item if a product id is unknown.
  */
-export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPlan = true, milkOnly = false, inStock = false, deliveryDate } = {}) => {
+export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPlan = true, milkOnly = false, inStock = false, deliveryDate, keep = [] } = {}) => {
   const ids = items.map((i) => {
     let pid = i.product;
     if (typeof pid === 'string' && pid.includes('-')) {
@@ -47,7 +47,7 @@ export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPla
   // An id that is not an ObjectId would make find() throw a CastError (a 500);
   // it is simply an unknown product, reported as such below.
   const validIds = ids.filter((id) => /^[0-9a-fA-F]{24}$/.test(String(id)));
-  const products = await Product.find({ _id: { $in: validIds } }).select('name price planPrice image unit category stock dailyLimit');
+  const products = await Product.find({ _id: { $in: validIds } }).select('name price planPrice image unit category stock dailyLimit shopOnly');
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   // Standing-order plans are cow or buffalo milk only — ghee, paneer, dahi and
@@ -71,6 +71,11 @@ export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPla
     const product = byId.get(String(cleanProductId));
     if (!product) {
       throw new PricingError('One of the items in your crate is no longer available', 'items');
+    }
+    // Only new online orders and plans are refused. Money already taken, and a
+    // milk already on the customer's plan (`keep`), still go through.
+    if (product.shopOnly && (milkOnly || inStock) && !keep.includes(String(product._id))) {
+      throw new PricingError(`${product.name} is sold only in our shop`, 'items');
     }
     if (milkOnly && product.category !== 'milk') {
       throw new PricingError(`${product.name} can't be added to a standing plan — try a one-off order instead`, 'items');

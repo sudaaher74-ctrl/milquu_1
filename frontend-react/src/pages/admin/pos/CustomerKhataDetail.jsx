@@ -151,7 +151,7 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
   // Live milk products + prices, same source as the Shop POS
   useEffect(() => {
     let cancelled = false;
-    api.get('/api/products')
+    api.get('/api/products?all=1')
       .then(({ data }) => {
         if (cancelled || !Array.isArray(data)) return;
         const milk = data

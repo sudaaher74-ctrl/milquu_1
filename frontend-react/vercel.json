@@ -55,6 +55,16 @@
       "permanent": false
     },
     {
+      "source": "/product/cow-milk-pouch",
+      "destination": "/product/premium-cow-milk",
+      "permanent": false
+    },
+    {
+      "source": "/product/buffalo-milk-pouch",
+      "destination": "/product/pure-buffalo-milk",
+      "permanent": false
+    },
+    {
       "source": "/free-sample",
       "destination": "/",
       "permanent": false

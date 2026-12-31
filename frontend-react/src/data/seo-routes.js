@@ -28,7 +28,7 @@ import {
 import { productSEOData } from './products-seo.js';
 import { allBlogPosts } from './blog-posts.js';
 import { LOCATION_PAGES, SERVED_AREAS, AREAS_WITHOUT_PAGE, areaBySlug } from './locations.js';
-import { perLitre, packPrice, isInStock, A2, POUCH, GHEE } from './prices.js';
+import { perLitre, packPrice, isInStock, A2, COW, GHEE } from './prices.js';
 import { isGlassBottlePageReady } from './glass-bottle.js';
 
 /**
@@ -200,7 +200,7 @@ const staticEntries = () => [
     type: 'page',
     title: 'A2 Gir Cow Milk vs Regular Cow Milk: Complete Guide | MilQuuFresh',
     description:
-      `Compare A2 Gir cow milk (${perLitre(A2)}) vs regular pure cow milk (${perLitre(POUCH)}) for digestion, nutrition, and morning delivery in Navi Mumbai.`,
+      `Compare A2 Gir cow milk (${perLitre(A2)}) vs regular pure cow milk (${perLitre(COW)}) for digestion, nutrition, and morning delivery in Navi Mumbai.`,
     h1: 'A2 Gir Cow Milk vs Regular Cow Milk',
     summary: 'Nutritional and pricing comparison of A2 Gir cow milk vs regular cow milk in Navi Mumbai.',
     lastmod: '2026-12-18',
@@ -318,7 +318,7 @@ const staticEntries = () => [
       buildFAQSchema([
         {
           question: 'Which dairy products does MilQuuFresh deliver in Navi Mumbai?',
-          answer: 'MilQuuFresh offers Fresh Cow Milk (Pouch), A2 Gir Cow Milk, Full-Cream Buffalo Milk, Bilona A2 Cow Ghee, Fresh Malai Paneer, and Fresh Dahi across 8 Navi Mumbai areas.',
+          answer: 'MilQuuFresh offers Fresh Cow Milk, A2 Gir Cow Milk, Full-Cream Buffalo Milk, Bilona A2 Cow Ghee, Fresh Malai Paneer, and Fresh Dahi across 8 Navi Mumbai areas.',
         },
         {
           question: 'Is there any delivery fee or minimum order?',
@@ -333,7 +333,7 @@ const staticEntries = () => [
     type: 'page',
     title: 'Daily Milk Subscription in Navi Mumbai | MilQuuFresh',
     description:
-      `Start a daily milk subscription in Navi Mumbai with MilQuuFresh. Fresh cow milk (${perLitre(POUCH)}), A2 cow milk (${perLitre(A2)}), and buffalo milk delivered 4–7 AM.`,
+      `Start a daily milk subscription in Navi Mumbai with MilQuuFresh. Fresh cow milk (${perLitre(COW)}), A2 cow milk (${perLitre(A2)}), and buffalo milk delivered 4–7 AM.`,
     h1: 'Daily Milk Subscription in Navi Mumbai',
     summary: 'Choose your milk, quantity and delivery days, and manage your subscription from your MilQuuFresh account.',
     lastmod: '2026-12-28',
@@ -515,7 +515,7 @@ const staticEntries = () => [
     type: 'areas-hub',
     title: 'Fresh Cow Milk Delivery in Navi Mumbai | MilQuuFresh',
     description:
-      `Fresh cow milk delivery in Navi Mumbai. Get Cow Milk (Pouch) ${perLitre(POUCH)}, A2 Gir cow milk, and paneer delivered 4–7 AM. Subscribe daily.`,
+      `Fresh cow milk delivery in Navi Mumbai. Get Cow Milk ${perLitre(COW)}, A2 Gir cow milk, and paneer delivered 4–7 AM. Subscribe daily.`,
     h1: 'Farm-Fresh Milk Delivery in Navi Mumbai',
     summary: `MilQuuFresh currently delivers in ${SERVED_AREAS.map((a) => a.name).join(', ')}.`,
     lastmod: '2026-12-18',

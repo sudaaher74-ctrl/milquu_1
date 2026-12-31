@@ -26,7 +26,7 @@ const Wastage = () => {
 
   const [products, setProducts] = useState([]);
   useEffect(() => {
-    api.get('/api/products').then(({ data }) => setProducts(data)).catch(() => setProducts([]));
+    api.get('/api/products?all=1').then(({ data }) => setProducts(data)).catch(() => setProducts([]));
   }, []);
 
   useEffect(() => {

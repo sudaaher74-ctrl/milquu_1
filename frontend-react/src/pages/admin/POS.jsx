@@ -143,7 +143,7 @@ const POS = () => {
   // Initial Data Fetching
   const fetchProducts = async () => {
     try {
-      const { data } = await api.get('/api/products');
+      const { data } = await api.get('/api/products?all=1');
       setProducts(data.map(p => ({
         id: p._id,
         name: p.name,

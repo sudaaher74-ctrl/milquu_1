@@ -14,6 +14,7 @@ export const productSchema = z.object({
       z.number().positive('Subscription price must be greater than zero').nullable().optional()
     ),
     purchasePrice: z.coerce.number().min(0).optional(),
+    shopOnly: z.boolean().optional(),
     dailyLimit: z.preprocess(
       (val) => (val === '' || val === null ? null : val === undefined ? undefined : Number(val)),
       z.number().min(0, 'Daily limit cannot be negative').nullable().optional()
@@ -37,6 +38,7 @@ export const updateProductSchema = z.object({
       z.number().positive('Subscription price must be greater than zero').nullable().optional()
     ),
     purchasePrice: z.coerce.number().min(0).optional(),
+    shopOnly: z.boolean().optional(),
     dailyLimit: z.preprocess(
       (val) => (val === '' || val === null ? null : val === undefined ? undefined : Number(val)),
       z.number().min(0, 'Daily limit cannot be negative').nullable().optional()

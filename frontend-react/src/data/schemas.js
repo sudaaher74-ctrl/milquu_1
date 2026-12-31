@@ -36,7 +36,7 @@ export const LocalBusinessSchema = {
   name: BRAND_NAME,
   founder: { '@type': 'Person', name: 'Sudarshan Aher' },
   description:
-    'Fresh milk and dairy products delivered to homes in Navi Mumbai, including Fresh Cow Milk (Pouch), A2 cow milk, buffalo milk, Bilona A2 cow ghee and paneer.',
+    'Fresh milk and dairy products delivered to homes in Navi Mumbai, including Fresh Cow Milk, A2 cow milk, buffalo milk, Bilona A2 cow ghee and paneer.',
   url: BASE_URL,
   telephone: PHONE,
   email: EMAIL,
@@ -58,7 +58,7 @@ export const LocalBusinessSchema = {
 export const buildAreaServiceSchema = (areaName, path) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: `Fresh Cow Milk (Pouch) & Dairy Delivery in ${areaName}`,
+  name: `Fresh Cow Milk & Dairy Delivery in ${areaName}`,
   serviceType: 'Daily Fresh Milk & Dairy Delivery',
   provider: { '@id': `${BASE_URL}/#localbusiness` },
   areaServed: {

@@ -16,7 +16,6 @@ const DEFAULT_PRODUCTS = [
   { id: 'a2', name: 'A2 Cow Milk', basePrice: priceOf('farm-fresh-cow-milk'), image: '/img/products/A2milk.webp' },
   { id: 'buffalo', name: 'Premium Buffalo Milk', basePrice: priceOf('pure-buffalo-milk'), image: '/img/products/buffalomilk.webp' },
   { id: 'cow', name: 'Premium Cow Milk', basePrice: priceOf('premium-cow-milk'), image: '/img/products/cowmilk.webp' },
-  { id: 'cow-pouch', name: 'Cow Milk (Pouch)', basePrice: priceOf('cow-milk-pouch'), image: '/img/products/cowmilkplasticbag.webp' },
 ];
 
 const frequencies = [
@@ -43,7 +42,7 @@ const Subscription = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
-  const [selectedProduct, setSelectedProduct] = useState('cow-pouch');
+  const [selectedProduct, setSelectedProduct] = useState('cow');
   const [selectedUnit, setSelectedUnit] = useState('1 Litre');
   const [quantity, setQuantity] = useState(1);
   const [selectedFreq, setSelectedFreq] = useState('daily');
@@ -356,7 +355,7 @@ const Subscription = () => {
                   <div className="w-20 text-center bg-white py-1.5 px-3 rounded-2xl border border-gray-200 shadow-inner">
                     <span className="text-xl font-bold text-milquu-dark font-sans block">{quantity}</span>
                     <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">
-                      {selectedUnit === '500 ml' ? (quantity === 1 ? 'Pouch' : 'Pouches') : (quantity === 1 ? 'Litre' : 'Litres')}
+                      {selectedUnit === '500 ml' ? (quantity === 1 ? 'Pack' : 'Packs') : (quantity === 1 ? 'Litre' : 'Litres')}
                     </span>
                   </div>
                   <button

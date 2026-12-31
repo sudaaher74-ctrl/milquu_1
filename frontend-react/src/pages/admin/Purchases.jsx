@@ -97,7 +97,7 @@ const Purchases = () => {
 
       const [purchaseRes, productRes, vendorRes, finRes] = await Promise.all([
         api.get('/api/erp/purchases'),
-        api.get('/api/products'),
+        api.get('/api/products?all=1'),
         api.get('/api/erp/vendors/summary'),
         api.get('/api/erp/financiers').catch(() => ({ data: { financiers: [] } }))
       ]);

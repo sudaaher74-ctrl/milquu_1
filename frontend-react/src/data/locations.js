@@ -10,7 +10,7 @@
 // Plain ESM with no JSX so the build-time sitemap + prerender scripts
 // can load it in Node.
 
-import { perLitre, POUCH } from './prices.js';
+import { perLitre, COW } from './prices.js';
 
 export const SERVED_AREAS = [
   { slug: 'new-panvel', name: 'New Panvel' },
@@ -32,49 +32,49 @@ export const LOCATION_PAGES = [
   {
     areaSlug: 'panvel',
     path: '/milk-delivery-panvel',
-    title: 'Fresh Cow Milk (Pouch) Delivery in Panvel | MilQuuFresh',
+    title: 'Fresh Cow Milk Delivery in Panvel | MilQuuFresh',
     description:
-      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near Panvel. Delivered 4–7 AM; batches sell out in 10–15 min—join waitlist.`,
+      `Best Fresh Cow Milk ${perLitre(COW)}, A2 cow milk & Bilona A2 ghee near Panvel. Delivered 4–7 AM; batches sell out in 10–15 min—join waitlist.`,
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'new-panvel',
     path: '/milk-delivery-new-panvel',
-    title: 'Fresh Cow Milk (Pouch) in New Panvel | MilQuuFresh',
+    title: 'Fresh Cow Milk in New Panvel | MilQuuFresh',
     description:
-      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)} & Bilona A2 Cow Ghee near New Panvel. Delivered 4–7 AM. Join our priority waitlist when batches sell out.`,
+      `Best Fresh Cow Milk ${perLitre(COW)} & Bilona A2 Cow Ghee near New Panvel. Delivered 4–7 AM. Join our priority waitlist when batches sell out.`,
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'karanjade',
     path: '/milk-delivery-karanjade',
-    title: 'Fresh Cow Milk (Pouch) Delivery in Karanjade | MilQuuFresh',
+    title: 'Fresh Cow Milk Delivery in Karanjade | MilQuuFresh',
     description:
-      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near Karanjade. Delivered 4–7 AM with ₹0 delivery fee—subscribe online.`,
+      `Best Fresh Cow Milk ${perLitre(COW)}, A2 cow milk & Bilona A2 ghee near Karanjade. Delivered 4–7 AM with ₹0 delivery fee—subscribe online.`,
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'kharghar',
     path: '/organic-milk-kharghar',
-    title: 'Fresh Cow Milk (Pouch) Delivery in Kharghar | MilQuuFresh',
+    title: 'Fresh Cow Milk Delivery in Kharghar | MilQuuFresh',
     description:
-      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, buffalo milk & Bilona A2 ghee near Kharghar. Delivered 4–7 AM daily—subscribe or order online.`,
+      `Best Fresh Cow Milk ${perLitre(COW)}, buffalo milk & Bilona A2 ghee near Kharghar. Delivered 4–7 AM daily—subscribe or order online.`,
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'belapur',
     path: '/fresh-cow-milk-belapur',
-    title: 'Fresh Cow Milk (Pouch) in CBD Belapur | MilQuuFresh',
+    title: 'Fresh Cow Milk in CBD Belapur | MilQuuFresh',
     description:
-      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near CBD Belapur. Delivered 4–7 AM daily—subscribe or order online.`,
+      `Best Fresh Cow Milk ${perLitre(COW)}, A2 cow milk & Bilona A2 ghee near CBD Belapur. Delivered 4–7 AM daily—subscribe or order online.`,
     lastmod: '2026-12-24',
   },
   {
     areaSlug: 'nerul',
     path: '/farm-fresh-milk-nerul',
-    title: 'Fresh Cow Milk (Pouch) Delivery in Nerul | MilQuuFresh',
+    title: 'Fresh Cow Milk Delivery in Nerul | MilQuuFresh',
     description:
-      `Best Fresh Cow Milk (Pouch) ${perLitre(POUCH)}, A2 cow milk & Bilona A2 ghee near Nerul. Delivered 4–7 AM daily—start your subscription online.`,
+      `Best Fresh Cow Milk ${perLitre(COW)}, A2 cow milk & Bilona A2 ghee near Nerul. Delivered 4–7 AM daily—start your subscription online.`,
     lastmod: '2026-12-24',
   },
   {
@@ -88,7 +88,7 @@ export const LOCATION_PAGES = [
   {
     areaSlug: 'kamothe',
     path: '/milk-delivery-kamothe',
-    title: 'Fresh Cow Milk (Pouch) Delivery in Kamothe | MilQuuFresh',
+    title: 'Fresh Cow Milk Delivery in Kamothe | MilQuuFresh',
     description:
       'Daily cow milk, buffalo milk, paneer and desi ghee delivered across all sectors of Kamothe by MilQuuFresh.',
     lastmod: '2026-12-18',

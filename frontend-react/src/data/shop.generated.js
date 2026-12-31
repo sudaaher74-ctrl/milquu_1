@@ -63,13 +63,5 @@ export const SHOP = [
     "unit": "1 kg",
     "category": "by-products",
     "image": "/img/products/A2ghee.webp"
-  },
-  {
-    "id": "6a1e90f5db96db81aa2125d3",
-    "name": "Cow Milk (Pouch)",
-    "price": 66,
-    "unit": "1 Litre",
-    "category": "milk",
-    "image": "/img/products/cowmilkplasticbag.png"
   }
 ];

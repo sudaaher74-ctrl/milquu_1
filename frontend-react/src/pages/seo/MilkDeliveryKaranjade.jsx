@@ -1,4 +1,4 @@
-import { perLitre, milkPrice, A2, POUCH, BUFFALO } from '../../data/prices';
+import { perLitre, milkPrice, A2, COW, BUFFALO } from '../../data/prices';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -17,17 +17,17 @@ const MilkDeliveryKaranjade = () => {
         },
         {
           question: 'What are the milk prices in Karanjade?',
-          answer: `Fresh Cow Milk (Pouch) is ${perLitre(POUCH)}, A2 Gir Cow Milk is ${perLitre(A2)}, and Premium Buffalo Milk is ${perLitre(BUFFALO)} with ₹0 delivery charge and 0% GST.`
+          answer: `Fresh Cow Milk is ${perLitre(COW)}, A2 Gir Cow Milk is ${perLitre(A2)}, and Premium Buffalo Milk is ${perLitre(BUFFALO)} with ₹0 delivery charge and 0% GST.`
         }
       ]}
       mainContent={
         <>
-          <h2>Fresh Cow Milk (Pouch) Delivery in Karanjade — Live Pricing</h2>
+          <h2>Fresh Cow Milk Delivery in Karanjade — Live Pricing</h2>
           <p>
-            As Karanjade grows, so does the need for reliable daily dairy. MilQuuFresh is trusted for <strong>Fresh Cow Milk (Pouch) in Karanjade</strong> and <strong>Bilona A2 Cow Ghee</strong> delivered between <strong>4:00 AM and 7:00 AM IST</strong> across Karanjade sectors.
+            As Karanjade grows, so does the need for reliable daily dairy. MilQuuFresh is trusted for <strong>Fresh Cow Milk in Karanjade</strong> and <strong>Bilona A2 Cow Ghee</strong> delivered between <strong>4:00 AM and 7:00 AM IST</strong> across Karanjade sectors.
           </p>
           <ul>
-            <li><strong>Fresh Cow Milk (Pouch):</strong> {milkPrice(POUCH)}</li>
+            <li><strong>Fresh Cow Milk:</strong> {milkPrice(COW)}</li>
             <li><strong>A2 Gir Cow Milk:</strong> {milkPrice(A2)}</li>
             <li><strong>Premium Buffalo Milk:</strong> {milkPrice(BUFFALO)}</li>
           </ul>

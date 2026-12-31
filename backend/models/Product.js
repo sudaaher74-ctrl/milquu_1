@@ -24,6 +24,8 @@ const productSchema = new mongoose.Schema({
   // ordered, so it sells up to this, not up to what is on the shelf. Null
   // sells from stock.
   dailyLimit: { type: Number, default: null },
+  // Sold at the counter only: never listed or sold on the website or app.
+  shopOnly: { type: Boolean, default: false },
   stockValue: { type: Number, default: 0 },
   
   // New Inventory Tracking & COGS Fields

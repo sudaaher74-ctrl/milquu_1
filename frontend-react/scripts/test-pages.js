@@ -30,7 +30,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 const catalogue = Object.entries({
-  'farm-fresh-cow-milk': 'A2 Cow Milk', 'cow-milk-pouch': 'Cow Milk (Pouch)', 'pure-buffalo-milk': 'Premium Buffalo Milk', 'premium-cow-milk': 'Premium Cow Milk',
+  'farm-fresh-cow-milk': 'A2 Cow Milk', 'pure-buffalo-milk': 'Premium Buffalo Milk', 'premium-cow-milk': 'Premium Cow Milk',
   'desi-cow-ghee': 'A2 Cow Ghee', 'fresh-paneer': 'Soft Paneer', 'fresh-dahi': 'Dahi',
 }).map(([slug, name], i) => ({ _id: String(i), name, price: PRICES[slug].price, unit: PRICES[slug].unit, stock: PRICES[slug].inStock ? 5 : 0, category: /milk/i.test(name) ? 'milk' : 'by-products' }));
 

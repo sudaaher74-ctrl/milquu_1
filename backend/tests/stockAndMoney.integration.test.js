@@ -9,6 +9,7 @@ import { makeUser, makeProduct, makeSubscription } from './helpers/factories.js'
 import generateToken from '../utils/generateToken.js';
 import { runSubscriptionEngine } from '../cron/subscriptionEngine.js';
 import { inProductUnit, moveStock } from '../services/stock.js';
+import { priceBasket, priceCrate } from '../services/subscriptionPricing.js';
 import { getReconciliationSnapshot } from '../services/financialService.js';
 import { istDateKey, istStartOfDay, istTomorrow } from '../utils/ist.js';
 import Financier from '../models/Financier.js';
@@ -176,6 +177,25 @@ describe('selling online', () => {
     // Tomorrow's orders are still to be bought, and are not missing from today's shelf
     expect(await milkRow()).toMatchObject({ left: 0 });
     expect((await problems())).toEqual([]);
+  });
+
+  it('a shop-only product is sold at the counter but never online', async () => {
+    const buyer = await makeUser({ walletBalance: 1000 });
+    const plan = await makeSubscription(buyer, milk, { price: 66, quantity: 1 });
+    await moveStock({ productId: milk._id, qty: 10, type: 'correction' });
+    await ok('put', `/api/products/${milk._id}`, { shopOnly: true });
+    expect(await shown()).toBeUndefined();
+    expect((await ok('get', '/api/products?all=1')).find((p) => p.name === milk.name)).toMatchObject({ onHand: 10, shopOnly: true });
+    const order = await send('post', '/api/orders/checkout', cart(1), buyer);
+    expect([order.status, order.body.message]).toEqual([400, expect.stringMatching(/only in our shop/)]);
+    const items = [{ product: String(milk._id), quantity: 1 }];
+    await expect(priceCrate(items, { milkOnly: true })).rejects.toThrow(/only in our shop/);
+    // Already paid, or already on their plan
+    expect((await priceBasket(items)).total).toBeGreaterThan(0);
+    expect((await priceCrate(items, { milkOnly: true, keep: [String(plan.items[0].product)] })).dailyTotal).toBeGreaterThan(0);
+    await ok('post', '/api/erp/orders', shopSale({}, { quantity: 2 }));
+    expect(await stock()).toBe(8);
+    expect(await runSubscriptionEngine()).toMatchObject({ ordered: 1, errors: 0 });
   });
 
   it('without a limit it sells from the shelf', async () => {

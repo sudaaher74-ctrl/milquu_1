@@ -1,4 +1,4 @@
-import { perLitre, packPrice, A2, POUCH, BUFFALO, GHEE } from '../../data/prices';
+import { perLitre, packPrice, A2, COW, BUFFALO, GHEE } from '../../data/prices';
 import SeoGuideTemplate from '../../components/seo/SeoGuideTemplate';
 
 export const OfficeMilkSupplierNaviMumbai = () => (
@@ -7,7 +7,7 @@ export const OfficeMilkSupplierNaviMumbai = () => (
     badge="B2B Office Pantry Supply"
     title="Office Tea & Coffee Milk Supplier in Navi Mumbai"
     subtitle="Reliable 6:00 AM doorstep milk delivery for corporate offices, IT parks, coworking spaces, and commercial towers across CBD Belapur, Vashi, Airoli, Kharghar, and Panvel."
-    quickAnswer={`MilQuuFresh supplies fresh, unadulterated Cow Milk (${perLitre(POUCH)}) and Buffalo Milk (${perLitre(BUFFALO)}) to corporate office pantries in Navi Mumbai before 7:00 AM with convenient Cash on Delivery (COD) and instant UPI payment on delivery.`}
+    quickAnswer={`MilQuuFresh supplies fresh, unadulterated Cow Milk (${perLitre(COW)}) and Buffalo Milk (${perLitre(BUFFALO)}) to corporate office pantries in Navi Mumbai before 7:00 AM with convenient Cash on Delivery (COD) and instant UPI payment on delivery.`}
     comparisonTable={{
       heading: 'Office Pantry Supply Plans',
       headers: ['Plan Tier', 'Recommended Office Size', 'Daily Volume', 'Payment Mode'],
@@ -56,7 +56,7 @@ export const BulkMilkHotelsCafesNaviMumbai = () => (
         body: 'Consistent milk fat and zero water adulteration directly improve espresso microfoam, chai thickness, and homemade paneer/curd yield.',
         bullets: [
           `Pure Buffalo Milk (${perLitre(BUFFALO)}) for thick coffee froth, rabri, kheer, and mithai`,
-          `Pure Cow Milk (${perLitre(POUCH)}) for daily tea, bakery batters, and kitchen prep`,
+          `Pure Cow Milk (${perLitre(COW)}) for daily tea, bakery batters, and kitchen prep`,
           'Fresh Malai Paneer & Dahi delivered on the same morning dispatch'
         ]
       }
@@ -78,12 +78,12 @@ export const A2VsRegularCowMilk = () => (
     badge="AI & Nutrition Guide"
     title="A2 Gir Cow Milk vs Regular Cow Milk: Which Is Better for Your Family?"
     subtitle="A clear, science-backed comparison of A2 beta-casein Gir cow milk vs regular cow milk, digestion, price in Navi Mumbai, and daily delivery."
-    quickAnswer={`A2 Cow Milk (${perLitre(A2)} at MilQuuFresh) comes from indigenous Gir cows carrying only the A2 beta-casein protein, which many people find gentler on digestion. Regular Pure Cow Milk (${perLitre(POUCH)}) is a balanced, lighter everyday milk ideal for families, tea, and coffee.`}
+    quickAnswer={`A2 Cow Milk (${perLitre(A2)} at MilQuuFresh) comes from indigenous Gir cows carrying only the A2 beta-casein protein, which many people find gentler on digestion. Regular Pure Cow Milk (${perLitre(COW)}) is a balanced, lighter everyday milk ideal for families, tea, and coffee.`}
     comparisonTable={{
       heading: 'A2 Cow Milk vs Regular Cow Milk Comparison',
       headers: ['Feature', 'A2 Gir Cow Milk', 'Pure Cow Milk'],
       rows: [
-        ['Price (1 Litre)', perLitre(A2), perLitre(POUCH)],
+        ['Price (1 Litre)', perLitre(A2), perLitre(COW)],
         ['Beta-Casein Protein', '100% A2 protein (Gir cow)', 'Standard A1/A2 cow milk'],
         ['Best For', 'Children, seniors, sensitive digestion', 'Everyday family use, tea & coffee'],
         ['Delivery Window', '4:00 AM – 7:00 AM IST', '4:00 AM – 7:00 AM IST']

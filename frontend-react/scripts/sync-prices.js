@@ -13,7 +13,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/
 // Page slug → product name(s) in the shop's database.
 const NAMES = {
   'farm-fresh-cow-milk': ['A2 Cow Milk'],
-  'cow-milk-pouch': ['Cow Milk (Pouch)'],
   'pure-buffalo-milk': ['Premium Buffalo Milk'],
   'premium-cow-milk': ['Premium Cow Milk'],
   'desi-cow-ghee': ['A2 Cow Ghee', 'Bilona A2 Cow Ghee'],

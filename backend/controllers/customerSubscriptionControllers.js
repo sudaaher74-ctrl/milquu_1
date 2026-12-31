@@ -153,6 +153,7 @@ export const updateMySubscription = async (req, res) => {
       subscription.deliverySlot = SLOT_WINDOWS[slotWindow]?.deliverySlot || 'Morning';
     }
 
+    const keep = subscription.items.map((i) => String(i.product));
     if (items !== undefined) {
       subscription.items = items;
     }
@@ -162,7 +163,7 @@ export const updateMySubscription = async (req, res) => {
     const rhythmNow = normaliseRhythm(subscription.frequency);
     const priced = await priceCrate(
       subscription.items.map((i) => ({ product: i.product, quantity: i.quantity, unit: i.unit })),
-      { rhythm: rhythmNow, weekdays: subscription.weekdays || [], milkOnly: true }
+      { rhythm: rhythmNow, weekdays: subscription.weekdays || [], milkOnly: true, keep }
     );
 
     // Only a heavier crate needs re-checking — a customer trimming their plan

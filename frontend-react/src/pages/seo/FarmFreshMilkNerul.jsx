@@ -1,4 +1,4 @@
-import { perLitre, milkPrice, A2, POUCH, BUFFALO } from '../../data/prices';
+import { perLitre, milkPrice, A2, COW, BUFFALO } from '../../data/prices';
 import 'react';
 import LocationLandingTemplate from '../../components/seo/LocationLandingTemplate';
 
@@ -17,17 +17,17 @@ const FarmFreshMilkNerul = () => {
         },
         {
           question: 'Can I pause my Buffalo Milk subscription when I am away from Nerul?',
-          answer: `Yes! Log in to your MilQuuFresh account and pause or skip your Buffalo Milk (${perLitre(BUFFALO)}) or Cow Milk (${perLitre(POUCH)}) subscription anytime before 9:00 PM IST for next-morning deliveries, with zero cancellation charges.`
+          answer: `Yes! Log in to your MilQuuFresh account and pause or skip your Buffalo Milk (${perLitre(BUFFALO)}) or Cow Milk (${perLitre(COW)}) subscription anytime before 9:00 PM IST for next-morning deliveries, with zero cancellation charges.`
         }
       ]}
       mainContent={
         <>
-          <h2>Fresh Cow Milk (Pouch) Delivery in Nerul — Morning Schedule &amp; Pricing</h2>
+          <h2>Fresh Cow Milk Delivery in Nerul — Morning Schedule &amp; Pricing</h2>
           <p>
-            MilQuuFresh provides <strong>Fresh Cow Milk (Pouch) in Nerul</strong> (Nerul East &amp; Nerul West) and <strong>Bilona A2 Cow Ghee</strong> between <strong>4:00 AM and 7:00 AM IST</strong>, delivered fresh with ₹0 delivery fee and 0% GST.
+            MilQuuFresh provides <strong>Fresh Cow Milk in Nerul</strong> (Nerul East &amp; Nerul West) and <strong>Bilona A2 Cow Ghee</strong> between <strong>4:00 AM and 7:00 AM IST</strong>, delivered fresh with ₹0 delivery fee and 0% GST.
           </p>
           <ul>
-            <li><strong>Fresh Cow Milk (Pouch):</strong> {milkPrice(POUCH)}</li>
+            <li><strong>Fresh Cow Milk:</strong> {milkPrice(COW)}</li>
             <li><strong>A2 Gir Cow Milk:</strong> {milkPrice(A2)}</li>
             <li><strong>Premium Buffalo Milk:</strong> {milkPrice(BUFFALO)}</li>
           </ul>
