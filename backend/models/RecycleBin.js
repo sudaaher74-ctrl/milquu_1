@@ -4,7 +4,7 @@ const recycleBinSchema = new mongoose.Schema({
   itemType: {
     type: String,
     required: true,
-    enum: ['Order', 'Customer', 'KhataBill', 'Purchase'],
+    enum: ['Order', 'Customer', 'KhataBill', 'Purchase', 'Product'],
     index: true
   },
   originalId: {

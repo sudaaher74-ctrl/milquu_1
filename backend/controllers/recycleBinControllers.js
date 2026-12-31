@@ -4,7 +4,9 @@ import Order from '../models/Order.js';
 import User from '../models/User.js';
 import KhataBill from '../models/KhataBill.js';
 import Purchase from '../models/Purchase.js';
+import Product from '../models/Product.js';
 import { recordAudit } from '../utils/audit.js';
+import { holdsStock, takeOrderStock } from '../services/stock.js';
 import { escapeRegex } from '../utils/regex.js';
 
 // @desc    Get all deleted items in Recycle Bin
@@ -39,7 +41,8 @@ export const getRecycleBinItems = async (req, res) => {
       all: await RecycleBin.countDocuments({}),
       Order: await RecycleBin.countDocuments({ itemType: 'Order' }),
       Customer: await RecycleBin.countDocuments({ itemType: 'Customer' }),
-      KhataBill: await RecycleBin.countDocuments({ itemType: 'KhataBill' })
+      KhataBill: await RecycleBin.countDocuments({ itemType: 'KhataBill' }),
+      Product: await RecycleBin.countDocuments({ itemType: 'Product' })
     };
 
     res.json({
@@ -71,6 +74,9 @@ export const restoreRecycleBinItem = async (req, res) => {
       const existing = await Order.findById(originalId);
       if (!existing) {
         await Order.collection.insertOne(data);
+        // Deleting it put these goods back in stock
+        const tracked = (data.orderItems || []).some((i) => i.stockQty != null);
+        if (tracked && holdsStock(data)) await takeOrderStock(data, Order);
       }
       // If linked to a KhataBill that is still active, add order back to bill
       if (data.khataBill) {
@@ -129,6 +135,10 @@ export const restoreRecycleBinItem = async (req, res) => {
         await Purchase.collection.insertOne(data);
       }
       restoredSummary = `Restored purchase order ${data.poNumber || ''}`;
+
+    } else if (itemType === 'Product') {
+      if (!await Product.findById(originalId)) await Product.collection.insertOne(data);
+      restoredSummary = `Restored product ${data.name}`;
     }
 
     // Remove from Recycle Bin

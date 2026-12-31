@@ -71,6 +71,8 @@ const isQueueable = (config) => {
   if (config._fromSync) return false;
   // Never queue login calls
   if (config.url?.includes('/login')) return false;
+  // A count is true only at the moment it is made
+  if (/\/count$|\/match-financier$/.test(config.url || '')) return false;
   return QUEUEABLE_PATHS.some((p) => config.url?.includes(p));
 };
 

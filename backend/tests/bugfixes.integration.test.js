@@ -121,14 +121,15 @@ describe('the 9 pm cut-off', () => {
   });
 });
 
-describe('milk purchases and website stock', () => {
-  it('editing or deleting one leaves the stock alone', async () => {
+describe('milk purchases and stock', () => {
+  it('adding, editing and deleting one each move the stock by exactly that much', async () => {
     const product = await makeProduct({ stock: 50, currentStockQty: 50 });
     const body = { supplierName: 'Farm', productName: product.name, category: 'Milk', quantity: 20, rate: 40, unit: 'Litre', date: istStartOfDay() };
     const created = await send('post', '/api/erp/purchases', body);
     expect(created.status).toBe(201);
+    expect((await Product.findById(product._id)).stock).toBe(70);
     expect((await send('put', `/api/erp/purchases/${created.body._id}`, { ...body, quantity: 25 })).status).toBe(200);
-    expect((await Product.findById(product._id)).stock).toBe(50);
+    expect((await Product.findById(product._id)).stock).toBe(75);
     expect((await send('delete', `/api/erp/purchases/${created.body._id}`)).status).toBe(200);
     expect((await Product.findById(product._id)).stock).toBe(50);
   });

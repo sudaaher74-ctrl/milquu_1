@@ -26,6 +26,7 @@ import { istStartOfDay, istTomorrow, istDateKey } from '../utils/ist.js';
 import { isDeliveryDay } from '../utils/rhythm.js';
 import { toPaise, toRupees, sumItemsPaise } from '../utils/money.js';
 import { sendEmail } from '../utils/email.js';
+import { takeOrderStock } from '../services/stock.js';
 
 /** Cost of one delivery, in integer paise, from the stored item prices. */
 const dailyCostPaise = (sub) => {
@@ -90,7 +91,7 @@ const resumeIfDue = async (sub, today, costPaise) => {
 /** Build the order line items, taking names and images from the products. */
 const buildOrderItems = async (sub, session) => {
   const ids = (sub.items || []).map((i) => i.product).filter(Boolean);
-  const products = await Product.find({ _id: { $in: ids } }).select('name image').session(session).lean();
+  const products = await Product.find({ _id: { $in: ids } }).select('name image unit').session(session).lean();
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   return (sub.items || []).map((item) => {
@@ -101,6 +102,7 @@ const buildOrderItems = async (sub, session) => {
       qty: item.quantity || 1,
       image: product?.image || '/placeholder.jpg',
       price: item.price,
+      unit: item.unit || product?.unit,
       product: item.product
     };
   });
@@ -129,6 +131,7 @@ const processSubscription = async (sub, deliveryDate, today) => {
   // Commit every financial write together. The transaction callback may be retried,
   // so customer notifications are sent only after a successful commit.
   let remainingPaise;
+  let placedOrder;
   try {
     remainingPaise = await mongoose.connection.transaction(async (session) => {
       const [claim] = await SubscriptionDelivery.create([{
@@ -183,6 +186,7 @@ const processSubscription = async (sub, deliveryDate, today) => {
         description: `Milk delivery ${istDateKey(deliveryDate)} (subscription)`,
         balanceAfter: debited.walletBalance
       }], { session });
+      placedOrder = order;
       claim.status = 'charged';
       claim.order = order._id;
       await claim.save({ session });
@@ -195,6 +199,12 @@ const processSubscription = async (sub, deliveryDate, today) => {
       return 'already-processed';
     }
     throw new Error(`Delivery claim for subscription ${sub._id} on ${istDateKey(deliveryDate)} requires reconciliation`);
+  }
+
+  if (placedOrder && remainingPaise !== null) {
+    // The customer is charged and the order stands whatever happens here.
+    await takeOrderStock(placedOrder).catch((error) =>
+      logger.error(`[engine] stock was not updated for order ${placedOrder._id}: ${error.message}`));
   }
 
   if (remainingPaise === null) {

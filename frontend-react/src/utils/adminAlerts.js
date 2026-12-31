@@ -111,7 +111,7 @@ export const buildAlerts = (today, role) => {
     category: 'Stock',
     title: 'Low stock',
     message: today.lowStock.items.map((p) => `${p.name} (${p.stock})`).join(', '),
-    link: '/admin/inventory',
+    link: '/admin/daily-check',
     count: today.lowStock.items.length
   });
 

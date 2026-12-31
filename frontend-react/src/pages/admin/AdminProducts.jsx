@@ -26,6 +26,7 @@ const AdminProducts = () => {
     planPrice: '',
   });
   const [imageFile, setImageFile] = useState(null);
+  const [deleting, setDeleting] = useState(null);
 
   const fetchProducts = async () => {
     try {
@@ -39,12 +40,15 @@ const AdminProducts = () => {
         purchasePrice: p.purchasePrice || 0, 
         sellingPrice: p.price,
         planPrice: p.planPrice ?? '',
-        stock: p.stock ?? 0,
+        // What is really on the shelf; `stock` is what customers can still order
+        stock: p.onHand ?? p.stock ?? 0,
+        sellable: p.stock ?? 0,
+        dailyLimit: p.dailyLimit ?? '',
         description: p.description || '',
         unit: p.unit || '1 Litre',
         labels: p.labels || [],
         image: p.image,
-        status: (p.stock || 0) > 20 ? 'Active' : ((p.stock || 0) > 0 ? 'Low Stock' : 'Out of Stock')
+        status: (p.stock || 0) > 20 ? 'Active' : ((p.stock || 0) > 0 ? (p.dailyLimit != null ? 'Active' : 'Low Stock') : 'Out of Stock')
       }));
       
       setProducts(mapped);
@@ -79,6 +83,7 @@ const AdminProducts = () => {
       category: product.category,
       price: product.sellingPrice,
       stock: product.stock,
+      dailyLimit: product.dailyLimit,
       description: product.description || '',
       unit: product.unit || '1 Litre',
       planPrice: product.planPrice ?? '',
@@ -88,15 +93,15 @@ const AdminProducts = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
-      try {
-        await api.delete(`/api/products/${id}`);
-        fetchProducts();
-      } catch (error) {
-        console.error("Delete error:", error);
-        toast.error("Failed to delete product");
-      }
+  const handleDelete = async () => {
+    try {
+      await api.delete(`/api/products/${deleting.id}`);
+      toast.success(`${deleting.name} was moved to the Recycle Bin`);
+      fetchProducts();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to delete product');
+    } finally {
+      setDeleting(null);
     }
   };
 
@@ -126,7 +131,10 @@ const AdminProducts = () => {
         name: formData.name.trim(),
         category: formData.category,
         price: Number(formData.price),
-        stock: Number(formData.stock),
+        // Only a number typed here counts; sales since the form opened stay
+        ...(!editingProductId || Number(formData.stock) !== products.find((p) => p.id === editingProductId)?.stock
+          ? { stock: Number(formData.stock) || 0 } : {}),
+        dailyLimit: formData.dailyLimit === '' || formData.dailyLimit === undefined ? null : Number(formData.dailyLimit),
         unit: formData.unit || '1 Litre',
         description: formData.description || '',
         planPrice: formData.planPrice === '' || formData.planPrice === null ? null : Number(formData.planPrice),
@@ -319,8 +327,9 @@ const AdminProducts = () => {
                     <td className="px-6 py-4">
                       <div className="flex flex-col space-y-1">
                         <p className={`text-sm font-bold ${product.stock < 20 ? 'text-red-600' : 'text-milquu-dark'}`}>
-                          {product.stock} units
+                          {product.stock} on shelf
                         </p>
+                        <p className="text-xs text-gray-500">{product.sellable} left to order online</p>
                         <p className="text-xs text-gray-500">Val: ₹{(stockValue).toLocaleString()}</p>
                       </div>
                     </td>
@@ -337,7 +346,7 @@ const AdminProducts = () => {
                       <button onClick={() => openEditModal(product)} className="p-1.5 text-gray-400 hover:text-milquu-blue hover:bg-blue-50 rounded transition-colors mx-1">
                         <Edit2 size={16} />
                       </button>
-                      <button onClick={() => handleDelete(product.id)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors mx-1">
+                      <button aria-label={`Delete ${product.name}`} onClick={() => setDeleting(product)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors mx-1">
                         <Trash2 size={16} />
                       </button>
                       <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors mx-1">
@@ -358,6 +367,18 @@ const AdminProducts = () => {
           </table>
         </div>
       </div>
+      {deleting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div role="alertdialog" aria-labelledby="delete-title" className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+            <h2 id="delete-title" className="text-lg font-bold">Delete {deleting.name}?</h2>
+            <p className="text-sm text-gray-600 mt-2">₹{deleting.sellingPrice} · {deleting.unit}. Customers will no longer see it. You can bring it back from the Recycle Bin.</p>
+            <div className="flex justify-end gap-3 mt-5">
+              <button type="button" onClick={() => setDeleting(null)} className="px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg">Keep it</button>
+              <button type="button" onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-lg">Delete {deleting.name}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Add Product Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -395,10 +416,16 @@ const AdminProducts = () => {
                   <input required type="number" step="any" min="0" name="price" value={formData.price} onChange={handleInputChange} className="w-full border rounded-lg p-2" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Initial Stock</label>
-                  <input required type="number" step="any" min="0" name="stock" value={formData.stock} onChange={handleInputChange} className="w-full border rounded-lg p-2" />
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Stock on shelf</label>
+                  <input type="number" step="any" name="stock" value={formData.stock} onChange={handleInputChange} className="w-full border rounded-lg p-2" />
                 </div>
               </div>
+              {formData.category === 'milk' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Most to sell online per day</label>
+                  <input type="number" step="any" min="0" name="dailyLimit" value={formData.dailyLimit ?? ''} onChange={handleInputChange} placeholder="Leave blank to sell only what is on the shelf" className="w-full border rounded-lg p-2" />
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Subscription Price (₹ per litre/unit, on a plan)</label>
                 <input type="number" step="any" min="0" name="planPrice" value={formData.planPrice} onChange={handleInputChange} placeholder="Leave blank if this product has no plan pricing" className="w-full border rounded-lg p-2" />

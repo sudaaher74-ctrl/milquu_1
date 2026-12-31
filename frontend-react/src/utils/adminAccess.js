@@ -45,6 +45,7 @@ const PAGE_ACCESS = {
   '/admin/customers': MANAGER_ROLES,
   '/admin/subscriptions': MANAGER_ROLES,
   '/admin/products': MANAGER_ROLES,
+  '/admin/daily-check': MANAGER_ROLES,
   '/admin/inventory': MANAGER_ROLES,
   '/admin/purchases': MANAGER_ROLES,
   '/admin/procurement': MANAGER_ROLES,

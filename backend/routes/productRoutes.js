@@ -1,11 +1,25 @@
 import express from 'express';
 import Product from '../models/Product.js';
+import RecycleBin from '../models/RecycleBin.js';
+import Subscription from '../models/Subscription.js';
+import { sellableOnline } from '../services/availability.js';
+import { moveStock } from '../services/stock.js';
 import { protect, managerUp } from '../middleware/authMiddleware.js';
 import { recordAudit } from '../utils/audit.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { productSchema, updateProductSchema } from '../validations/productValidations.js';
 
 const router = express.Router();
+
+/** Customers see what they can still order as `stock`; `onHand` is the shelf. */
+const forShop = async (products) => {
+  const sellable = await sellableOnline(products);
+  return products.map((p) => ({ ...p, stock: sellable.get(String(p._id)), onHand: p.stock || 0 }));
+};
+
+/** Only moveStock writes these; a form cannot. */
+const withoutStock = ({ stock: _s, currentStockQty: _q, currentStockValue: _cv, stockValue: _v, stockBatches: _b,
+  stockCountedAt: _c, onHand: _h, ...rest }) => rest;
 
 /**
  * @swagger
@@ -35,8 +49,7 @@ const router = express.Router();
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    const products = await Product.find({});
-    res.json(products);
+    res.json(await forShop(await Product.find({}).lean()));
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
@@ -60,8 +73,11 @@ router.get('/', async (req, res) => {
 // @access  Private/Admin
 router.post('/', protect, managerUp, validateRequest(productSchema), async (req, res) => {
   try {
-    const product = new Product(req.body);
-    const createdProduct = await product.save();
+    const saved = await new Product(withoutStock(req.body)).save();
+    const opening = await moveStock({
+      productId: saved._id, qty: req.body.stock || 0, type: 'correction', note: 'Opening stock', by: req.user?.name
+    });
+    const createdProduct = opening.product;
     await recordAudit(req, {
       action: 'product.create',
       entity: 'Product',
@@ -79,9 +95,9 @@ router.post('/', protect, managerUp, validateRequest(productSchema), async (req,
 // @access  Public
 router.get('/:id', async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).lean();
     if (product) {
-      res.json(product);
+      res.json((await forShop([product]))[0]);
     } else {
       res.status(404).json({ message: 'Product not found' });
     }
@@ -96,10 +112,17 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', protect, managerUp, validateRequest(updateProductSchema), async (req, res) => {
   try {
     const before = await Product.findById(req.params.id).lean();
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
+    let product = await Product.findByIdAndUpdate(req.params.id, withoutStock(req.body), { returnDocument: 'after' });
+    if (product && req.body.stock !== undefined && req.body.stock !== product.stock) {
+      const moved = await moveStock({
+        productId: product._id, qty: req.body.stock - (product.stock || 0), type: 'correction',
+        note: 'Stock changed in Products', by: req.user?.name
+      });
+      product = moved.product;
+    }
     if (product) {
       // Price and stock changes are what an owner most needs to trace.
-      const tracked = ['price', 'planPrice', 'stock', 'name', 'purchasePrice'];
+      const tracked = ['price', 'planPrice', 'stock', 'name', 'purchasePrice', 'dailyLimit'];
       const changes = tracked
         .filter((k) => req.body[k] !== undefined && String(before?.[k]) !== String(product[k]))
         .map((k) => `${k} ${before?.[k] ?? '—'} → ${product[k]}`);
@@ -125,6 +148,20 @@ router.put('/:id', protect, managerUp, validateRequest(updateProductSchema), asy
 // @access  Private/Admin
 router.delete('/:id', protect, managerUp, async (req, res) => {
   try {
+    const onPlans = await Subscription.countDocuments({ status: { $in: ['Active', 'Paused'] }, 'items.product': req.params.id });
+    if (onPlans) {
+      return res.status(409).json({
+        message: `${onPlans} customer plan(s) use this product, so it cannot be deleted. Set its stock or daily limit to 0 to stop selling it.`
+      });
+    }
+    const found = await Product.findById(req.params.id).lean();
+    if (found) {
+      await RecycleBin.create({
+        itemType: 'Product', originalId: found._id, name: `Product: ${found.name}`,
+        summary: `₹${found.price} • ${found.unit}`, data: found,
+        deletedBy: req.user?._id, deletedByName: req.user?.name || 'Admin'
+      });
+    }
     const product = await Product.findByIdAndDelete(req.params.id);
     if (product) {
       await recordAudit(req, {
@@ -133,7 +170,7 @@ router.delete('/:id', protect, managerUp, async (req, res) => {
         entityId: product._id,
         summary: `Deleted product ${product.name}`
       });
-      res.json({ message: 'Product removed' });
+      res.json({ message: 'Product moved to the Recycle Bin' });
     } else {
       res.status(404).json({ message: 'Product not found' });
     }

@@ -38,7 +38,7 @@ export const createMyOrder = async (req, res) => {
 
     // Priced at the one-off rate, from the Product collection. Nothing the
     // client sent about price or total is read.
-    const basket = await priceBasket(items, { inStock: true });
+    const basket = await priceBasket(items, { inStock: true, deliveryDate });
     if (basket.totalPaise <= 0) {
       return res.status(400).json({ message: 'Add something to your crate first' });
     }
@@ -65,6 +65,7 @@ export const createMyOrder = async (req, res) => {
         qty: item.quantity,
         image: item.image || '/placeholder.jpg',
         price: item.price,
+        unit: item.unit,
         product: item.product
       })),
       shippingAddress: {

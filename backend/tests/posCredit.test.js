@@ -31,6 +31,7 @@ vi.mock('../models/Purchase.js');
 vi.mock('../models/Expense.js');
 vi.mock('../models/Procurement.js');
 vi.mock('../models/Wastage.js');
+vi.mock('../models/KhataPayment.js');
 vi.mock('../models/Subscription.js');
 vi.mock('../models/DeliveryStaff.js');
 vi.mock('../models/RecycleBin.js', () => ({

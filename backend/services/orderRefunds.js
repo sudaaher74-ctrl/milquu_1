@@ -4,13 +4,13 @@
 
 import Order from '../models/Order.js';
 import OrderRefund from '../models/OrderRefund.js';
-import Product from '../models/Product.js';
 import User from '../models/User.js';
 import WalletTransaction from '../models/WalletTransaction.js';
 import { razorpayClient, isGatewayConfigured } from '../utils/razorpay.js';
 import { recordAudit } from '../utils/audit.js';
 import { notifyCustomer } from '../utils/notifyCustomer.js';
 import logger from '../utils/logger.js';
+import { returnOrderStock } from './stock.js';
 import { roundMoney } from './financialService.js';
 
 /** A refusal with the status code and message to show. */
@@ -167,20 +167,6 @@ export const refundOrder = async ({ order, amount, method, reason, req }) => {
   return refund;
 };
 
-/** Put a cancelled order's items back on the shelf, at the cost they left at. */
-const restock = async (order) => {
-  for (const item of order.orderItems || []) {
-    if (!item.product) continue;
-    const value = item.cogs || 0;
-    await Product.updateOne({ _id: item.product }, {
-      $inc: { stock: item.qty, currentStockQty: item.qty, currentStockValue: value, stockValue: value },
-      ...(value > 0
-        ? { $push: { stockBatches: { $each: [{ qty: item.qty, costPerUnit: value / item.qty }], $position: 0 } } }
-        : {})
-    });
-  }
-};
-
 /** Close an undelivered order so it leaves the round. Null if it is past that. */
 const markCancelled = (order, reason) => Order.findOneAndUpdate(
   { _id: order._id, isDelivered: false, deliveryStatus: { $nin: ['Cancelled', 'Delivered'] } },
@@ -196,7 +182,7 @@ export const closeIfFullyRefunded = async (orderId, reason) => {
   const order = await Order.findById(orderId);
   if (order?.refundStatus !== 'Full' || order.deliveryStatus === 'Failed') return;
   const cancelled = await markCancelled(order, reason);
-  if (cancelled) await restock(cancelled);
+  if (cancelled) await returnOrderStock(cancelled, 'Order cancelled');
 };
 
 /**
@@ -235,7 +221,7 @@ export const cancelOrder = async ({ order, reason, req }) => {
   }
 
   // A failed delivery's milk already left the dairy; it does not come back.
-  if (order.deliveryStatus !== 'Failed') await restock(cancelled);
+  if (order.deliveryStatus !== 'Failed') await returnOrderStock(cancelled, 'Order cancelled');
 
   await recordAudit(req, {
     action: 'order.cancel',

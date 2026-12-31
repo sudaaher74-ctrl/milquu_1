@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import Product from './Product.js';
+import { takeOrderStock } from '../services/stock.js';
 
 const orderSchema = new mongoose.Schema({
   user: {
@@ -24,6 +24,9 @@ const orderSchema = new mongoose.Schema({
       image: { type: String, default: '/img/categories/logo.png' },
       price: { type: Number, required: true },
       cogs: { type: Number, default: 0 },
+      unit: { type: String },
+      // What this item took out of stock, in the product's own unit
+      stockQty: { type: Number },
       product: {
         type: mongoose.Schema.Types.ObjectId,
         required: false,
@@ -105,66 +108,19 @@ orderSchema.index(
   { unique: true, partialFilterExpression: { razorpayPaymentId: { $type: 'string' } } }
 );
 
-// Pre-save hook to calculate COGS using FIFO.
-// Takes no `next`: Mongoose 9 does not pass one to a hook that returns a
-// promise, and calling it threw on every single order save.
+// A new order takes its goods out of stock once it is safely saved. An order
+// written inside a transaction does this itself after it commits, so a stock
+// problem can never undo a payment.
 orderSchema.pre('save', async function() {
-  if (this.isNew) {
-    try {
-      let orderTotalCogs = 0;
-      
-      for (const item of this.orderItems) {
-        if (item.product) {
-          const product = await Product.findById(item.product);
-          if (product) {
-            let qtyToFulfill = item.qty;
-            let itemCogs = 0;
-            
-            // Deduct from currentStockQty
-            product.currentStockQty -= item.qty;
-            product.stock -= item.qty; // Keep legacy stock updated just in case
-            
-            // FIFO logic
-            while (qtyToFulfill > 0 && product.stockBatches && product.stockBatches.length > 0) {
-              const batch = product.stockBatches[0];
-              if (batch.qty <= qtyToFulfill) {
-                // Consume entire batch
-                itemCogs += batch.qty * batch.costPerUnit;
-                qtyToFulfill -= batch.qty;
-                product.stockBatches.shift(); // Remove the empty batch
-              } else {
-                // Consume partial batch
-                itemCogs += qtyToFulfill * batch.costPerUnit;
-                batch.qty -= qtyToFulfill;
-                qtyToFulfill = 0;
-              }
-            }
-            
-            // If still qtyToFulfill > 0, it means we don't have enough purchase batches to cover.
-            // We use openingStockValue or 0 cost for the remainder.
-            if (qtyToFulfill > 0) {
-              // Assume 0 cost or average cost. For simplicity, assuming 0 cost.
-            }
-            
-            item.cogs = itemCogs;
-            orderTotalCogs += itemCogs;
-            
-            // Update currentStockValue
-            let newValue = 0;
-            product.stockBatches.forEach(b => newValue += (b.qty * b.costPerUnit));
-            product.currentStockValue = newValue;
-            product.stockValue = newValue; // Keep legacy updated
-            
-            await product.save();
-          }
-        }
-      }
-      
-      this.totalCogs = orderTotalCogs;
-      this.grossProfit = this.totalPrice - this.totalCogs;
-    } catch (err) {
-      console.error('Error calculating COGS in Order pre-save hook:', err);
-    }
+  this.$locals.takeStock = this.isNew && !this.$session();
+});
+orderSchema.post('save', async function() {
+  if (!this.$locals.takeStock) return;
+  this.$locals.takeStock = false;
+  try {
+    await takeOrderStock(this);
+  } catch (err) {
+    console.error(`Stock was not updated for order ${this._id}:`, err);
   }
 });
 

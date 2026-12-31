@@ -19,6 +19,10 @@ const purchaseSchema = new mongoose.Schema({
   paidByFinancier: { type: Boolean, default: false },
   financierId: { type: mongoose.Schema.Types.ObjectId, ref: 'Financier', default: null },
   financierName: { type: String, default: '' },
+  // The product this added to and how much, so an edit or delete can undo it.
+  // Missing on purchases older than stock tracking, which never added any.
+  stockProduct: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+  stockQty: { type: Number },
   notes: { type: String, default: '' },
   payments: [
     {

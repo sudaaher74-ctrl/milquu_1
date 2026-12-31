@@ -54,6 +54,7 @@ export const createWebOrder = (checkout, payment, { fromWallet = false } = {}) =
     qty: item.quantity,
     image: item.image || '/img/categories/logo.png',
     price: item.price,
+    unit: item.unit,
     product: item.product
   })),
   shippingAddress: {

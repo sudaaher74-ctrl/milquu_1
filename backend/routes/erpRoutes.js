@@ -1,7 +1,7 @@
 import express from 'express';
 import {
   getPurchases, createPurchase, updatePurchase, deletePurchase,
-  recordVendorPayment, getVendorsSummary, getVendorLedger,
+  recordVendorPayment, getVendorsSummary, getVendorLedger, matchPurchaseToFinancier,
   getExpenses, createExpense,
   getProcurements, createProcurement,
   getWastages, createWastage,
@@ -38,12 +38,20 @@ import { protect, managerUp, staffUp } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { assignAreaSchema } from '../validations/adminValidations.js';
 
+import { dailyCheck, countStock, countCash } from '../controllers/dailyCheckControllers.js';
+
 const router = express.Router();
 
 // staffUp — the counter and the round (POS, khata, orders, wastage, deliveries)
 // managerUp — purchasing, expenses, procurement, staff records, analytics
 
+// Daily Check: the day's goods and money, and the shelf and drawer counts
+router.get('/daily-check', protect, managerUp, dailyCheck);
+router.post('/stock/count', protect, managerUp, countStock);
+router.post('/cash/count', protect, managerUp, countCash);
+
 router.route('/purchases').get(protect, managerUp, getPurchases).post(protect, managerUp, createPurchase);
+router.post('/purchases/:id/match-financier', protect, managerUp, matchPurchaseToFinancier);
 router.route('/purchases/:id').put(protect, managerUp, updatePurchase).delete(protect, managerUp, deletePurchase);
 
 // Vendor Accounting & Ledger (Khata)

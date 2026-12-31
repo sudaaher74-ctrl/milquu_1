@@ -24,6 +24,11 @@ const Wastage = () => {
     lossValue: ''
   });
 
+  const [products, setProducts] = useState([]);
+  useEffect(() => {
+    api.get('/api/products').then(({ data }) => setProducts(data)).catch(() => setProducts([]));
+  }, []);
+
   useEffect(() => {
     const fetchWastages = async () => {
       try {
@@ -56,6 +61,7 @@ const Wastage = () => {
       const newEntry = {
         product: formData.product,
         quantity: parseFloat(formData.qty),
+        unit: products.find((p) => p.name === formData.product)?.unit,
         reason: formData.reason,
         lossValue: parseFloat(formData.lossValue),
         date: new Date().toISOString(),
@@ -226,7 +232,11 @@ const Wastage = () => {
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">Product Name</label>
-                <input required type="text" name="product" value={formData.product} onChange={handleInputChange} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-red-300" />
+                <select required name="product" value={formData.product} onChange={handleInputChange} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-red-300">
+                  <option value="" disabled>Choose a product</option>
+                  {products.map((p) => <option key={p._id} value={p.name}>{p.name} ({p.unit})</option>)}
+                </select>
+                <p className="text-xs text-gray-500 mt-1">This takes it out of stock.</p>
               </div>
 
               <div>

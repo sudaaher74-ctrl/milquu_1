@@ -5,6 +5,8 @@
 import Product, { priceOf } from '../models/Product.js';
 import { toPaise, toRupees, sumItemsPaise } from '../utils/money.js';
 import { deliveriesPerMonth, RHYTHMS } from '../utils/rhythm.js';
+import { sellableOnline } from './availability.js';
+import { inProductUnit } from './stock.js';
 
 /** Map any accepted frequency spelling onto one of the app's three rhythms. */
 export const normaliseRhythm = (frequency) => {
@@ -34,7 +36,7 @@ export class PricingError extends Error {
  * delivery, and the cost of a typical month at the given rhythm. Throws a
  * PricingError naming the offending item if a product id is unknown.
  */
-export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPlan = true, milkOnly = false, inStock = false } = {}) => {
+export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPlan = true, milkOnly = false, inStock = false, deliveryDate } = {}) => {
   const ids = items.map((i) => {
     let pid = i.product;
     if (typeof pid === 'string' && pid.includes('-')) {
@@ -45,7 +47,7 @@ export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPla
   // An id that is not an ObjectId would make find() throw a CastError (a 500);
   // it is simply an unknown product, reported as such below.
   const validIds = ids.filter((id) => /^[0-9a-fA-F]{24}$/.test(String(id)));
-  const products = await Product.find({ _id: { $in: validIds } }).select('name price planPrice image unit category stock');
+  const products = await Product.find({ _id: { $in: validIds } }).select('name price planPrice image unit category stock dailyLimit');
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   // Standing-order plans are cow or buffalo milk only — ghee, paneer, dahi and
@@ -95,12 +97,14 @@ export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPla
 
   if (inStock) {
     const wanted = new Map();
-    for (const { product, quantity } of priced) {
-      wanted.set(String(product), (wanted.get(String(product)) || 0) + quantity);
+    for (const { product, quantity, unit } of priced) {
+      const amount = inProductUnit(quantity, unit, byId.get(String(product)).unit);
+      wanted.set(String(product), (wanted.get(String(product)) || 0) + amount);
     }
+    const available = await sellableOnline(products, deliveryDate);
     for (const [id, quantity] of wanted) {
-      const { name, stock } = byId.get(id);
-      const left = Math.max(0, Math.floor(Number(stock) || 0));
+      const { name } = byId.get(id);
+      const left = available.get(id);
       if (left < quantity) {
         throw new PricingError(left ? `Only ${left} of ${name} left. Please lower the quantity.` : `${name} is sold out right now`, 'items');
       }
@@ -130,8 +134,8 @@ export const priceCrate = async (items, { rhythm = 'daily', weekdays = [], onPla
  * Price a one-off basket, at the higher non-plan rate. `inStock` refuses items
  * that have sold out, as the shop pages do; leave it off once money is taken.
  */
-export const priceBasket = async (items, { inStock = false } = {}) => {
-  const { detailedItems } = await priceCrate(items, { onPlan: false, inStock });
+export const priceBasket = async (items, { inStock = false, deliveryDate } = {}) => {
+  const { detailedItems } = await priceCrate(items, { onPlan: false, inStock, deliveryDate });
   return {
     items: detailedItems,
     totalPaise: sumItemsPaise(detailedItems),

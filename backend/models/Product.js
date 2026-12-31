@@ -18,6 +18,12 @@ const productSchema = new mongoose.Schema({
   purchasePrice: { type: Number, default: 0 },
   marginPercentage: { type: Number, default: 0 },
   stock: { type: Number, default: 0 },
+  // When the shelf was last counted by hand
+  stockCountedAt: { type: Date },
+  // The most customers may order online for one day. Milk is bought after it is
+  // ordered, so it sells up to this, not up to what is on the shelf. Null
+  // sells from stock.
+  dailyLimit: { type: Number, default: null },
   stockValue: { type: Number, default: 0 },
   
   // New Inventory Tracking & COGS Fields

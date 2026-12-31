@@ -180,7 +180,7 @@ export const getCanonicalFinancialSummary = async ({ dateRange, startDate, endDa
       }
     ]),
     Expense.aggregate([
-      { $match: hasStart ? { createdAt: { $gte: bounds.startDate, $lte: bounds.endDate } } : {} },
+      { $match: hasStart ? { date: { $gte: bounds.startDate, $lte: bounds.endDate } } : {} },
       { $group: { _id: null, totalExpenses: { $sum: '$amount' }, expenseCount: { $sum: 1 } } }
     ])
   ]);

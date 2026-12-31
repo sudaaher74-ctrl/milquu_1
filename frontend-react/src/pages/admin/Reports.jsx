@@ -110,8 +110,8 @@ const Reports = () => {
           Category: p.category || 'General',
           SellingPrice: p.price || 0,
           PurchasePrice: p.purchasePrice || 0,
-          Stock: p.stock || 0,
-          Valuation: Math.round(((p.stock || 0) * (p.purchasePrice || 0)) * 100) / 100
+          Stock: p.onHand ?? p.stock ?? 0,
+          Valuation: Math.round(((p.onHand ?? p.stock ?? 0) * (p.purchasePrice || 0)) * 100) / 100
         }));
       }
       case 'procurement': {

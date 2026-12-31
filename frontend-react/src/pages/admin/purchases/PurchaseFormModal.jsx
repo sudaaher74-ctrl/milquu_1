@@ -136,6 +136,11 @@ const PurchaseFormModal = ({
                     className="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-milquu-blue"
                   />
                 </div>
+                {formData.productName && (
+                  products.some((p) => p.name.toLowerCase() === formData.productName.trim().toLowerCase())
+                    ? <p className="text-xs text-emerald-700 mt-1">This will be added to {formData.productName}&apos;s stock.</p>
+                    : <p className="text-xs text-amber-700 mt-1">This is not one of your products, so no stock will be added. If you sell it, pick it from the list.</p>
+                )}
               </div>
 
               <div className="grid grid-cols-3 gap-3">
@@ -144,7 +149,8 @@ const PurchaseFormModal = ({
                   <input
                     required
                     type="number"
-                    min="1"
+                    min="0.1"
+                    step="any"
                     name="quantity"
                     value={formData.quantity}
                     onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}

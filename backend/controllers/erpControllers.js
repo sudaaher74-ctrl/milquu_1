@@ -22,21 +22,134 @@ import {
   computeCustomerKhataStats,
   detectOverlappingKhataBills,
   filterUnbilledDeliveries,
+  getBillAllocatedOrderIds,
   roundMoney
 } from '../services/financialService.js';
+import {
+  moveStock, takeOrderStock, returnOrderStock, holdsStock, findProductByName, inProductUnit
+} from '../services/stock.js';
+import { channelOf, recordKhataPayment, shopCollections } from '../services/dayMoney.js';
 
 // --- PURCHASES ---
-/** Milk is bought and sold the same day, so its purchases never touch stock. */
-const isSameDayMilk = (purchase) =>
-  (purchase.category || '').toLowerCase().includes('milk') ||
-  (purchase.productName || '').toLowerCase().includes('milk');
+/** The fields a purchase form may send; the stock it added is worked out here. */
+const purchaseFields = ({ stockQty: _q, stockProduct: _p, ...rest }) => rest;
 
-/** Take a purchase's batch off a product. Stock is recounted only if it had one. */
-const removePurchaseBatch = (product, purchaseId) => {
-  const kept = product.stockBatches.filter((b) => String(b.purchaseId) !== String(purchaseId));
-  if (kept.length === product.stockBatches.length) return;
-  product.stockBatches = kept;
-  recalcStockTotals(product);
+/** Add a purchase to its product's stock and note on it what was added. */
+const addPurchaseStock = async (purchase, req) => {
+  const product = await findProductByName(purchase.productName);
+  purchase.stockProduct = product?._id;
+  purchase.stockQty = product ? inProductUnit(purchase.quantity, purchase.unit, product.unit) : 0;
+  if (purchase.stockQty) {
+    await moveStock({
+      productId: product._id, qty: purchase.stockQty, costPerUnit: purchase.totalCost / purchase.stockQty,
+      purchaseId: purchase._id, type: 'purchase', source: 'Vendor', date: purchase.date, ref: purchase._id,
+      note: `${purchase.poNumber} from ${purchase.supplierName}`, by: req.user?.name
+    });
+  }
+  await purchase.save();
+  return product;
+};
+
+/** Take back what a purchase added, before it is changed or deleted. */
+const undoPurchaseStock = async (purchase, note, req) => {
+  if (!purchase.stockQty) return;
+  await moveStock({
+    productId: purchase.stockProduct, qty: -purchase.stockQty, purchaseId: purchase._id,
+    type: 'purchase', source: 'Vendor', date: purchase.date, ref: purchase._id, note, by: req.user?.name
+  });
+};
+
+/** Remember what was last paid for a product and, if given, its new price. */
+const updateProductRates = async (product, rate, sellingPrice) => {
+  const set = { purchasePrice: rate };
+  const price = sellingPrice === undefined || sellingPrice === '' ? 0 : Number(sellingPrice);
+  if (price > 0) {
+    set.price = price;
+    set.marginPercentage = rate > 0 ? ((price - rate) / rate) * 100 : 100;
+  }
+  await Product.updateOne({ _id: product._id }, { $set: set });
+};
+
+/** The buying price in the product's own unit: ₹30 for a 500 ml pack is ₹60 a litre. */
+const ratePerUnit = (purchase) => (purchase.stockQty ? purchase.totalCost / purchase.stockQty : purchase.rate);
+
+/**
+ * Lower what is recorded as paid for a purchase by `excess`, newest first, so
+ * correcting a rate or quantity downwards also corrects the financier's khata.
+ */
+const reduceFinanced = async (purchase, excess) => {
+  let left = roundMoney(excess);
+  const rows = await FinancierTransaction.find({ purchaseId: purchase._id, type: 'FINANCED' }).sort({ createdAt: -1 });
+  for (const row of rows) {
+    if (left <= 0) break;
+    const cut = roundMoney(Math.min(row.amount, left));
+    left = roundMoney(left - cut);
+    const fin = await Financier.findById(row.financier);
+    if (fin) {
+      fin.totalFinanced = roundMoney(Math.max(0, (fin.totalFinanced || 0) - cut));
+      fin.currentOutstanding = roundMoney(Math.max(0, fin.totalFinanced - (fin.totalRepaid || 0)));
+      await fin.save();
+    }
+    if (cut >= row.amount) await row.deleteOne();
+    else {
+      row.amount = roundMoney(row.amount - cut);
+      if (fin) row.runningBalance = fin.currentOutstanding;
+      await row.save();
+    }
+  }
+};
+
+const reducePaid = async (purchase, excess) => {
+  let left = roundMoney(excess);
+  for (const row of await VendorPayment.find({ purchaseId: purchase._id }).sort({ createdAt: -1 })) {
+    if (left <= 0) break;
+    const cut = roundMoney(Math.min(row.amount, left));
+    left = roundMoney(left - cut);
+    if (cut >= row.amount) await row.deleteOne();
+    else {
+      row.amount = roundMoney(row.amount - cut);
+      await row.save();
+    }
+  }
+  await reduceFinanced(purchase, excess);
+};
+
+/** Make the financier's khata show exactly what was paid for one purchase. */
+export const matchPurchaseToFinancier = async (req, res) => {
+  try {
+    const purchase = await Purchase.findById(req.params.id);
+    if (!purchase) return res.status(404).json({ message: 'Purchase not found' });
+    const rows = await FinancierTransaction.find({ purchaseId: purchase._id, type: 'FINANCED' });
+    const financed = roundMoney(rows.reduce((sum, r) => sum + r.amount, 0));
+    const difference = roundMoney((purchase.paidAmount || 0) - financed);
+    if (Math.abs(difference) < 0.01) return res.json({ message: 'Already matched', difference: 0 });
+
+    if (difference < 0) {
+      await reduceFinanced(purchase, -difference);
+    } else {
+      const fin = (purchase.financierId && await Financier.findById(purchase.financierId))
+        || await Financier.findOne({ isActive: true });
+      if (!fin) return res.status(400).json({ message: 'Add a financier first' });
+      fin.totalFinanced = roundMoney((fin.totalFinanced || 0) + difference);
+      fin.currentOutstanding = roundMoney(Math.max(0, fin.totalFinanced - (fin.totalRepaid || 0)));
+      await fin.save();
+      await FinancierTransaction.create({
+        transactionId: `FTX-${Date.now()}`, financier: fin._id, financierName: fin.name, type: 'FINANCED',
+        amount: difference, date: purchase.date, paymentMode: purchase.paymentMode || 'Cash',
+        reference: `PO: ${purchase.poNumber}`, linkedVendor: purchase.supplierName, purchaseId: purchase._id,
+        notes: `Purchase ${purchase.poNumber} added to khata later`, runningBalance: fin.currentOutstanding
+      });
+      Object.assign(purchase, { paidByFinancier: true, financierId: fin._id, financierName: fin.name });
+      await purchase.save();
+    }
+    await recordAudit(req, {
+      action: 'financier.match', entity: 'Purchase', entityId: purchase._id,
+      summary: `Matched ${purchase.poNumber} to the financier khata (₹${financed} → ₹${purchase.paidAmount || 0})`
+    });
+    res.json({ message: `${purchase.poNumber} now matches`, difference });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 export const getPurchases = async (req, res) => {
@@ -50,7 +163,7 @@ export const getPurchases = async (req, res) => {
 
 export const createPurchase = async (req, res) => {
   try {
-    const { sellingPrice, ...purchaseData } = req.body;
+    const { sellingPrice, ...purchaseData } = purchaseFields(req.body);
     
     const quantity = Number(purchaseData.quantity) || 0;
     const rate = Number(purchaseData.rate) || 0;
@@ -146,54 +259,13 @@ export const createPurchase = async (req, res) => {
       }
     }
 
-    const product = await Product.findOne({ name: purchaseData.productName });
-    if (product) {
-      product.purchasePrice = rate;
-      
-      if (sellingPrice !== undefined && sellingPrice !== '') {
-        const sp = Number(sellingPrice);
-        product.price = sp;
-        if (rate > 0) {
-          product.marginPercentage = ((sp - rate) / rate) * 100;
-        } else {
-          product.marginPercentage = 100;
-        }
-      }
-      
-      if (!isSameDayMilk(purchaseData)) {
-        product.stock += quantity;
-        product.currentStockQty += quantity;
-        
-        product.stockBatches.push({
-          qty: quantity,
-          costPerUnit: rate,
-          date: purchaseData.date || Date.now(),
-          purchaseId: createdPurchase._id
-        });
-
-        recalcStockTotals(product);
-      }
-      await product.save();
-    }
+    const product = await addPurchaseStock(createdPurchase, req);
+    if (product) await updateProductRates(product, ratePerUnit(createdPurchase), sellingPrice);
 
     res.status(201).json(createdPurchase);
   } catch (error) {
     res.status(400).json({ message: 'Invalid purchase data', error: error.message });
   }
-};
-
-/** Recompute a product's stock totals from its stockBatches after they change. */
-const recalcStockTotals = (product) => {
-  let qty = 0;
-  let value = 0;
-  product.stockBatches.forEach((b) => {
-    qty += b.qty;
-    value += b.qty * b.costPerUnit;
-  });
-  product.stock = qty;
-  product.currentStockQty = qty;
-  product.stockValue = value;
-  product.currentStockValue = value;
 };
 
 export const updatePurchase = async (req, res) => {
@@ -203,48 +275,18 @@ export const updatePurchase = async (req, res) => {
       return res.status(404).json({ message: 'Purchase not found' });
     }
 
-    const { sellingPrice, ...purchaseData } = req.body;
+    const { sellingPrice, ...purchaseData } = purchaseFields(req.body);
     const quantity = Number(purchaseData.quantity) || 0;
     const rate = Number(purchaseData.rate) || 0;
     const totalCost = quantity * rate;
-    const oldProductName = purchase.productName;
-    const newProductName = purchaseData.productName ?? oldProductName;
-
-    // Move the linked stock batch off the old product if this purchase now
-    // points at a different one, then apply the new batch to the current product.
-    if (oldProductName !== newProductName) {
-      const oldProduct = await Product.findOne({ name: oldProductName });
-      if (oldProduct) {
-        removePurchaseBatch(oldProduct, purchase._id);
-        await oldProduct.save();
-      }
-    }
-
-    const product = await Product.findOne({ name: newProductName });
-    if (product) {
-      const batch = product.stockBatches.find((b) => String(b.purchaseId) === String(purchase._id));
-      if (batch) {
-        batch.qty = quantity;
-        batch.costPerUnit = rate;
-        batch.date = purchaseData.date || batch.date;
-        recalcStockTotals(product);
-      } else if (!isSameDayMilk({ category: purchaseData.category ?? purchase.category, productName: newProductName })) {
-        product.stockBatches.push({
-          qty: quantity,
-          costPerUnit: rate,
-          date: purchaseData.date || Date.now(),
-          purchaseId: purchase._id
-        });
-        recalcStockTotals(product);
-      }
-      product.purchasePrice = rate;
-      if (sellingPrice !== undefined && sellingPrice !== '') {
-        const sp = Number(sellingPrice);
-        product.price = sp;
-        product.marginPercentage = rate > 0 ? ((sp - rate) / rate) * 100 : 100;
-      }
-      await product.save();
-    }
+    const nextDate = purchaseData.date ? new Date(purchaseData.date) : purchase.date;
+    // Purchases older than stock tracking never added stock, so editing them
+    // must not either. Marking one paid changes nothing on the shelf.
+    const stockChanges = purchase.stockQty != null && (
+      quantity !== purchase.quantity || rate !== purchase.rate
+      || (purchaseData.productName ?? purchase.productName) !== purchase.productName
+      || (purchaseData.unit ?? purchase.unit) !== purchase.unit
+      || nextDate.getTime() !== purchase.date.getTime());
 
     const previousPaidAmount = purchase.paidAmount || 0;
     let paidAmount = purchaseData.paidAmount !== undefined ? Number(purchaseData.paidAmount) : previousPaidAmount;
@@ -317,8 +359,25 @@ export const updatePurchase = async (req, res) => {
       }
     }
 
-    Object.assign(purchase, purchaseData, { quantity, rate, totalCost, paidAmount, balanceAmount, status, payments });
+    if (paidAmount < previousPaidAmount) {
+      const excess = roundMoney(previousPaidAmount - paidAmount);
+      await reducePaid(purchase, excess);
+      let left = excess;
+      for (const p of [...payments].reverse()) {
+        const cut = Math.min(p.amount, left);
+        p.amount = roundMoney(p.amount - cut);
+        left = roundMoney(left - cut);
+      }
+    }
+
+    if (stockChanges) await undoPurchaseStock(purchase, `${purchase.poNumber} edited`, req);
+    Object.assign(purchase, purchaseData, {
+      quantity, rate, totalCost, paidAmount, balanceAmount, status, payments: payments.filter((p) => p.amount > 0)
+    });
     const updatedPurchase = await purchase.save();
+    if (stockChanges) await addPurchaseStock(updatedPurchase, req);
+    const product = await findProductByName(updatedPurchase.productName);
+    if (product) await updateProductRates(product, ratePerUnit(updatedPurchase), sellingPrice);
     await recordAudit(req, {
       action: 'purchase.update',
       entity: 'Purchase',
@@ -339,11 +398,7 @@ export const deletePurchase = async (req, res) => {
       return res.status(404).json({ message: 'Purchase not found' });
     }
 
-    const product = await Product.findOne({ name: purchase.productName });
-    if (product) {
-      removePurchaseBatch(product, purchase._id);
-      await product.save();
-    }
+    await undoPurchaseStock(purchase, `${purchase.poNumber} deleted`, req);
 
     // Reverse any FinancierTransactions tied to this purchase
     const finTxs = await FinancierTransaction.find({ purchaseId: purchase._id });
@@ -852,6 +907,14 @@ export const createWastage = async (req, res) => {
     }
     const wastage = new Wastage(data);
     const createdWastage = await wastage.save();
+    const product = await findProductByName(createdWastage.productName);
+    if (product) {
+      await moveStock({
+        productId: product._id, qty: -inProductUnit(createdWastage.quantity, createdWastage.unit, product.unit),
+        type: 'wastage', source: 'Shop', date: createdWastage.date, ref: createdWastage._id,
+        note: createdWastage.reason, by: createdWastage.reportedBy
+      });
+    }
     await recordAudit(req, {
       action: 'wastage.create',
       entity: 'Wastage',
@@ -877,77 +940,18 @@ export const getPOSDaybookSummary = async (req, res) => {
     const end = istTomorrow(target);
     const dateKey = istDateKey(target);
 
-    // 1. Direct POS orders collected on that day
-    const directOrders = await Order.find({
-      orderSource: 'POS',
-      isPaid: true,
-      $or: [
-        { paidAt: { $gte: start, $lt: end } },
-        { createdAt: { $gte: start, $lt: end } }
-      ]
-    }).populate('user', 'name phone').sort({ createdAt: -1 }).lean();
-
-    // 2. Khata bills settled on that day
-    const settledBills = await KhataBill.find({
-      settledAt: { $gte: start, $lt: end }
-    }).sort({ settledAt: -1 }).lean();
-
-    // Avoid double-counting orders if they were part of settledBills
-    const billOrderIds = new Set();
-    settledBills.forEach(b => (b.orders || []).forEach(id => billOrderIds.add(id.toString())));
-
-    const uniqueDirectOrders = directOrders.filter(o => !billOrderIds.has(o._id.toString()));
-
-    // Collections calculation
+    // Counter sales, and what credit customers paid that day
+    const collectionsList = await shopCollections(start, end);
     let cashCollected = 0;
     let upiCollected = 0;
     let cardCollected = 0;
     let otherCollected = 0;
-
-    const collectionsList = [];
-
-    // From direct POS orders
-    for (const ord of uniqueDirectOrders) {
-      const amt = Number(ord.totalPrice) || 0;
-      const method = (ord.paymentMethod || 'Cash').toUpperCase();
-      if (method.includes('CASH')) cashCollected += amt;
-      else if (method.includes('UPI')) upiCollected += amt;
-      else if (method.includes('CARD')) cardCollected += amt;
-      else otherCollected += amt;
-
-      collectionsList.push({
-        _id: ord._id,
-        type: 'Counter Sale',
-        customerName: ord.name || ord.user?.name || 'Walk-in Customer',
-        phone: ord.phone || ord.user?.phone || '',
-        amount: amt,
-        paymentMethod: ord.paymentMethod || 'Cash',
-        time: ord.paidAt || ord.createdAt,
-        itemsCount: ord.orderItems?.length || 1,
-        itemsSummary: (ord.orderItems || []).map(i => `${i.qty}x ${i.name}`).join(', ')
-      });
-    }
-
-    // From Khata settlements
-    for (const b of settledBills) {
-      const amt = Number(b.paidAmount) || Number(b.totalAmount) || 0;
-      const method = (b.settledMethod || 'Cash').toUpperCase();
-      if (method.includes('CASH')) cashCollected += amt;
-      else if (method.includes('UPI')) upiCollected += amt;
-      else if (method.includes('CARD')) cardCollected += amt;
-      else otherCollected += amt;
-
-      collectionsList.push({
-        _id: b._id,
-        type: 'Khata Settlement',
-        customerName: b.customerName,
-        phone: b.customerPhone || '',
-        amount: amt,
-        paymentMethod: b.settledMethod || 'Cash',
-        time: b.settledAt,
-        billNumber: b.billNumber,
-        itemsSummary: `Khata Bill ${b.billNumber} (${b.dateRangeStr || ''})`
-      });
+    for (const { amount, paymentMethod } of collectionsList) {
+      const channel = channelOf(paymentMethod);
+      if (channel === 'Cash') cashCollected += amount;
+      else if (channel === 'UPI') upiCollected += amount;
+      else if (channel === 'Card') cardCollected += amount;
+      else otherCollected += amount;
     }
 
     const totalCollected = cashCollected + upiCollected + cardCollected + otherCollected;
@@ -1324,8 +1328,12 @@ export const updateOrder = async (req, res) => {
       return res.status(409).json({ message: 'This order is already paid. Refund the difference in Refunds, or cancel the order.' });
     }
 
+    // Entries older than stock tracking never took any, so edits must not either
+    const before = order.toObject();
+    const tracked = before.orderItems.some((i) => i.stockQty != null);
+
     if (orderItems && Array.isArray(orderItems) && orderItems.length > 0) {
-      order.orderItems = orderItems;
+      order.orderItems = orderItems.map(({ stockQty: _q, cogs: _c, ...item }) => item);
     } else if (qty !== undefined || price !== undefined || productName || unit) {
       const existingItem = (order.orderItems && order.orderItems[0]) || {};
       const newQty = Number(qty ?? quantity ?? existingItem.qty ?? 1);
@@ -1333,8 +1341,12 @@ export const updateOrder = async (req, res) => {
       const newUnit = unit || (productName?.includes('500') ? '500 ml' : '1 Litre');
       const newName = productName ? `${productName} (${newUnit})` : (existingItem.name || 'Milk');
 
+      const { stockQty: _q, cogs: _c, ...kept } = existingItem._doc || {};
+      const named = productName ? await findProductByName(productName.replace(/\s*\(.*\)\s*$/, '')) : null;
+
       order.orderItems = [{
-        ...existingItem._doc,
+        ...kept,
+        ...(named && { product: named._id }),
         name: newName,
         qty: newQty,
         price: newPrice,
@@ -1369,6 +1381,10 @@ export const updateOrder = async (req, res) => {
     if (entryTimestamp) {
       await Order.collection.updateOne({ _id: order._id }, { $set: { createdAt: entryTimestamp } });
       updated.createdAt = entryTimestamp;
+    }
+    if (tracked && holdsStock(before) && (changesBill || entryTimestamp)) {
+      await returnOrderStock(before, 'Entry edited');
+      await takeOrderStock(updated);
     }
     res.json(updated);
   } catch (error) {
@@ -1442,7 +1458,8 @@ export const deleteOrder = async (req, res) => {
       }
     }
 
-    await Order.findByIdAndDelete(req.params.id);
+    const removed = await Order.findByIdAndDelete(req.params.id);
+    if (removed && holdsStock(removed)) await returnOrderStock(removed, 'Entry deleted');
     res.json({ message: 'Order moved to Recycle Bin successfully' });
   } catch (error) {
     console.error('Error deleting order:', error);
@@ -2103,6 +2120,34 @@ export const getCreditCustomers = async (req, res) => {
   }
 };
 
+/**
+ * Put a payment against credit entries, oldest first. The last one it reaches
+ * may be part-paid. Within a rupee counts as settled.
+ */
+const payOldestFirst = async (orders, payment, method) => {
+  let remaining = payment;
+  const settledOrders = [];
+  const partiallyPaidOrders = [];
+  for (const order of orders) {
+    if (remaining <= 0) break;
+    const due = Math.max(0, (order.totalPrice || 0) - (order.creditPaidAmount || 0));
+    order.creditSettledMethod = method;
+    if (remaining >= due || due - remaining < 1) {
+      Object.assign(order, {
+        creditPaidAmount: order.totalPrice, isPaid: true, paidAt: new Date(), paymentStatus: 'PAID', creditSettledAt: new Date()
+      });
+      settledOrders.push(order._id);
+      remaining = roundMoney(Math.max(0, remaining - due));
+    } else {
+      order.creditPaidAmount = roundMoney((order.creditPaidAmount || 0) + remaining);
+      partiallyPaidOrders.push(order._id);
+      remaining = 0;
+    }
+    await order.save();
+  }
+  return { remaining, settledOrders, partiallyPaidOrders };
+};
+
 export const settleCreditCustomer = async (req, res) => {
   try {
     const { id } = req.params; // customerId (userId or guest key)
@@ -2116,12 +2161,15 @@ export const settleCreditCustomer = async (req, res) => {
       if (!order) {
         return res.status(404).json({ message: 'Order not found' });
       }
+      if (order.isPaid) return res.status(409).json({ message: 'This entry is already paid' });
+      const received = (order.totalPrice || 0) - (order.creditPaidAmount || 0);
       order.isPaid = true;
       order.paidAt = new Date();
       order.paymentStatus = 'PAID';
       order.creditSettledAt = new Date();
       order.creditSettledMethod = settledMethod;
       await order.save();
+      await recordKhataPayment({ orders: [order], amount: received, method: settledMethod, req });
       await recordAudit(req, {
         action: 'khata.settle',
         entity: 'Order',
@@ -2148,32 +2196,17 @@ export const settleCreditCustomer = async (req, res) => {
     }
 
     const unpaidOrders = await Order.find(query).sort({ createdAt: 1 });
-    let remainingPayment = payment;
-    const settledOrders = [];
-    const partiallyPaidOrders = [];
-
-    for (const order of unpaidOrders) {
-      if (remainingPayment <= 0) break;
-      const due = Math.max(0, (order.totalPrice || 0) - (order.creditPaidAmount || 0));
-      // Within a rupee counts as settled, as before.
-      if (remainingPayment >= due || due - remainingPayment < 1) {
-        order.creditPaidAmount = order.totalPrice;
-        order.isPaid = true;
-        order.paidAt = new Date();
-        order.paymentStatus = 'PAID';
-        order.creditSettledAt = new Date();
-        order.creditSettledMethod = settledMethod;
-        await order.save();
-        remainingPayment -= due;
-        settledOrders.push(order._id);
-      } else {
-        order.creditPaidAmount = (order.creditPaidAmount || 0) + remainingPayment;
-        order.creditSettledMethod = settledMethod;
-        await order.save();
-        partiallyPaidOrders.push(order._id);
-        remainingPayment = 0;
-      }
+    const totalDue = roundMoney(unpaidOrders.reduce((sum, o) => sum + (o.totalPrice || 0) - (o.creditPaidAmount || 0), 0));
+    if (payment > totalDue + 1) {
+      return res.status(400).json({ message: `They owe only ₹${totalDue}. Enter that or less.` });
     }
+
+    const { remaining: remainingPayment, settledOrders, partiallyPaidOrders } =
+      await payOldestFirst(unpaidOrders, payment, settledMethod);
+    await recordKhataPayment({
+      orders: [...settledOrders, ...partiallyPaidOrders], amount: payment - remainingPayment, method: settledMethod,
+      name: unpaidOrders[0]?.name, user: unpaidOrders[0]?.user, req
+    });
 
     // Also update any KhataBill for this customer where underlying orders are now all paid
     let billQ = id.startsWith('guest_') ? { guestId: id, status: { $ne: 'Settled' } } : { user: id, status: { $ne: 'Settled' } };
@@ -2221,12 +2254,15 @@ export const markPOSOrderPaid = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
+    if (order.isPaid) return res.status(409).json({ message: 'This entry is already paid' });
+    const received = (order.totalPrice || 0) - (order.creditPaidAmount || 0);
     order.isPaid = true;
     order.paidAt = new Date();
     order.paymentStatus = 'PAID';
     order.creditSettledAt = new Date();
     order.creditSettledMethod = paymentMethod;
     await order.save();
+    if (order.orderSource === 'POS') await recordKhataPayment({ orders: [order], amount: received, method: paymentMethod, req });
     await recordAudit(req, {
       action: 'order.mark-paid',
       entity: 'Order',
@@ -2591,66 +2627,61 @@ export const settleCreditBill = async (req, res) => {
       return res.status(404).json({ message: 'Bill not found' });
     }
 
-    const settleAmt = amount !== undefined ? Number(amount) : (bill.totalAmount - bill.paidAmount);
-    bill.paidAmount = Math.min(bill.totalAmount, (bill.paidAmount || 0) + settleAmt);
-    bill.status = bill.paidAmount >= bill.totalAmount ? 'Settled' : 'Partially Paid';
+    const due = roundMoney((bill.totalAmount || 0) - (bill.paidAmount || 0));
+    if (due <= 0) return res.status(409).json({ message: 'This bill is already settled' });
+    const settleAmt = amount !== undefined ? Number(amount) : due;
+    if (!Number.isFinite(settleAmt) || settleAmt <= 0) {
+      return res.status(400).json({ message: 'Enter the amount received' });
+    }
+    if (settleAmt > due + 1) {
+      return res.status(400).json({ message: `Only ₹${due} is left on this bill` });
+    }
+
+    // The entries on this bill. Bills older than that list go by their dates.
+    const ids = [...getBillAllocatedOrderIds(bill)];
+    let entries;
+    if (ids.length) {
+      entries = await Order.find({ _id: { $in: ids }, isPaid: false, deliveryStatus: { $ne: 'Cancelled' } });
+    } else {
+      const orderQuery = { orderSource: 'POS', isPaid: false, deliveryStatus: { $ne: 'Cancelled' } };
+      if (bill.user) {
+        orderQuery.user = bill.user;
+      } else if (bill.guestId) {
+        const gName = bill.guestId.replace('guest_', '');
+        orderQuery.$or = [{ phone: gName }, { name: gName }];
+      }
+      const billStartKey = localDateKey(new Date(bill.startDate));
+      const billEndKey = localDateKey(new Date(bill.endDate));
+      entries = (await Order.find(orderQuery)).filter((o) => {
+        const k = orderEntryDateKey(o);
+        return k && k >= billStartKey && k <= billEndKey;
+      });
+    }
+    entries.sort((a, b) => a.createdAt - b.createdAt);
+
+    const full = due - settleAmt < 1;
+    bill.paidAmount = full ? bill.totalAmount : roundMoney((bill.paidAmount || 0) + settleAmt);
+    bill.status = full ? 'Settled' : 'Partially Paid';
     bill.settledAt = new Date();
     bill.settledMethod = paymentMethod;
     await bill.save();
 
-    // Settle associated orders
-    const now = new Date();
-    if (bill.orders && bill.orders.length > 0) {
-      await Order.updateMany(
-        { _id: { $in: bill.orders } },
-        {
-          $set: {
-            isPaid: true,
-            paidAt: now,
-            paymentStatus: 'PAID',
-            creditSettledAt: now,
-            creditSettledMethod: paymentMethod,
-            creditPaidAmount: bill.totalAmount
-          }
-        }
-      );
-    }
-
-    // Also mark any orders matching date range for this customer as paid
-    let orderQuery = { orderSource: 'POS' };
-    if (bill.user) {
-      orderQuery.user = bill.user;
-    } else if (bill.guestId) {
-      const gName = bill.guestId.replace('guest_', '');
-      orderQuery.$or = [{ phone: gName }, { name: gName }];
-    }
-    const billStartKey = localDateKey(new Date(bill.startDate));
-    const billEndKey = localDateKey(new Date(bill.endDate));
-    const rangeOrderIds = (await Order.find(orderQuery).select('notes createdAt scheduledDeliveryDate').lean())
-      .filter((o) => {
-        const k = orderEntryDateKey(o);
-        return k && k >= billStartKey && k <= billEndKey;
-      })
-      .map((o) => o._id);
-    await Order.updateMany({ _id: { $in: rangeOrderIds } }, {
-      $set: {
-        isPaid: true,
-        paidAt: now,
-        paymentStatus: 'PAID',
-        creditSettledAt: now,
-        creditSettledMethod: paymentMethod
-      }
+    // A part-payment clears only the oldest entries it covers.
+    const { settledOrders, partiallyPaidOrders } =
+      await payOldestFirst(entries, full ? Infinity : settleAmt, paymentMethod);
+    await recordKhataPayment({
+      orders: [...settledOrders, ...partiallyPaidOrders], bill, amount: settleAmt, method: paymentMethod, req
     });
 
     await recordAudit(req, {
       action: 'khata.settle-bill',
       entity: 'KhataBill',
       entityId: bill._id,
-      summary: `Settled bill ${bill.billNumber} for ₹${settleAmt} (${paymentMethod})`
+      summary: `${full ? 'Settled' : 'Part-paid'} bill ${bill.billNumber}: ₹${settleAmt} (${paymentMethod})`
     });
 
     res.json({
-      message: `Bill ${bill.billNumber} settled successfully`,
+      message: full ? `Bill ${bill.billNumber} settled` : `₹${settleAmt} received. ₹${roundMoney(due - settleAmt)} is still left on ${bill.billNumber}`,
       bill
     });
   } catch (err) {

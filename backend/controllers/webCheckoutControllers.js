@@ -50,7 +50,7 @@ export const placeWebOrder = async (req, res) => {
       return res.status(created ? 201 : 200).json(order);
     }
 
-    const basket = await priceBasket(items, { inStock: !payment });
+    const basket = await priceBasket(items, { inStock: !payment, deliveryDate: deliveryDateFor(deliverySlot) });
     if (basket.totalPaise <= 0) {
       return res.status(400).json({ message: 'Your cart is empty' });
     }

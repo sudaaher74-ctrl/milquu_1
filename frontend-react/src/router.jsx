@@ -63,7 +63,7 @@ const AdminSubscriptions = lazy(() => import('./pages/admin/AdminSubscriptions')
 const PaymentsAndWallets = lazy(() => import('./pages/admin/PaymentsAndWallets'));
 const Deliveries = lazy(() => import('./pages/admin/Deliveries'));
 const Revenue = lazy(() => import('./pages/admin/Revenue'));
-const Inventory = lazy(() => import('./pages/admin/Inventory'));
+const DailyCheck = lazy(() => import('./pages/admin/DailyCheck'));
 const Notifications = lazy(() => import('./pages/admin/Notifications'));
 const Settings = lazy(() => import('./pages/admin/Settings'));
 const DeliveryBoys = lazy(() => import('./pages/admin/DeliveryBoys'));
@@ -239,7 +239,8 @@ export const routes = [
           { path: "delivery-boys", element: <DeliveryBoys /> },
           { path: "refunds", element: <AdminWithdrawals /> },
           { path: "revenue", element: <Revenue /> },
-          { path: "inventory", element: <Inventory /> },
+          { path: "daily-check", element: <DailyCheck /> },
+          { path: "inventory", element: <Navigate to="/admin/daily-check" replace /> },
           { path: "pos", element: <POS /> },
           { path: "pos/customer/:id", element: <CustomerKhataDetail /> },
           { path: "purchases", element: <Purchases /> },

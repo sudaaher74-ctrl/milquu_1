@@ -8,7 +8,7 @@ import {
   CalendarDays,
   Truck,
   Bike,
-  CheckCircle2,
+  CheckCircle2, ClipboardCheck,
   Store,
   Landmark,
   ShoppingCart,
@@ -81,6 +81,7 @@ const AdminLayout = () => {
   // Clean navigation items — Milk Procurement & Customer Credit (Khata) removed
   const allNavItems = [
     { name: 'Overview', path: '/admin', icon: LayoutGrid, wing: 'all', end: true },
+    { name: 'Daily Check', path: '/admin/daily-check', icon: ClipboardCheck, wing: 'all' },
     // Website & Delivery
     { name: 'Online Orders & COD', path: '/admin/orders', icon: ShoppingBag, wing: 'web' },
     { name: 'Payments & Wallets', path: '/admin/payments', icon: Wallet, wing: 'web' },
