@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Scissors, Sparkles } from 'lucide-react';
 
-const STORAGE_KEY = 'milquu_inauguration_seen_v2';
+// In-memory flag so the inauguration ceremony shows on EVERY fresh visit or
+// page reload (Desktop & Mobile), while staying dismissed during in-app navigation.
+let seenThisPageLoad = false;
 
 // Deterministic celebratory confetti pieces
 const CONFETTI = Array.from({ length: 48 }, (_, i) => {
@@ -31,11 +33,7 @@ const LaunchWelcomeModal = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (/bot|crawl|spider|slurp|lighthouse|playwright/i.test(navigator.userAgent)) return;
-    try {
-      if (sessionStorage.getItem(STORAGE_KEY) === '1') return;
-    } catch {
-      // ignore storage errors
-    }
+    if (seenThisPageLoad) return;
 
     const timer = setTimeout(() => setStage('ready'), 120);
     return () => clearTimeout(timer);
@@ -58,11 +56,7 @@ const LaunchWelcomeModal = () => {
   }, [stage]);
 
   const markSeen = () => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
+    seenThisPageLoad = true;
   };
 
   const handleSkip = () => {
