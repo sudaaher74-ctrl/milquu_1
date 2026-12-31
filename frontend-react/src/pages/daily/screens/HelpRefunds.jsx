@@ -646,7 +646,7 @@ export default function HelpRefunds() {
                   24-Hour Review
                 </span>
                 <span style={{ fontSize: 11, color: '#926a19', lineHeight: 1.35 }}>
-                  Withdrawals processed within 24 hours via UPI / IMPS.
+                  We review withdrawal requests within 24 hours.
                 </span>
               </div>
             </div>
@@ -682,7 +682,7 @@ export default function HelpRefunds() {
                   <strong style={{ color: '#1e293b' }}>No Minimum Amount:</strong> There is no minimum penalty or balance threshold for withdrawals.
                 </li>
                 <li>
-                  <strong style={{ color: '#1e293b' }}>Instant UPI / IMPS:</strong> Approved refunds reflect in your bank account or UPI within 1–3 business days.
+                  <strong style={{ color: '#1e293b' }}>UPI or bank transfer:</strong> Approved refunds reflect in your bank account or UPI within 3–5 business days.
                 </li>
               </ul>
 

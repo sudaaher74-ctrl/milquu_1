@@ -346,6 +346,17 @@ export default function Account() {
             <Icon name="next" size={16} color="#94a3b8" />
           </button>
 
+          <button type="button" className="mq-list-row" onClick={() => navigate('/privacy-policy')}>
+            <div className="mq-row-icon">
+              <Icon name="shield-check" size={18} color="#785a15" strokeWidth={2} />
+            </div>
+            <div className="mq-row-text">
+              <span className="mq-row-title">Privacy and terms</span>
+              <span className="mq-row-subtitle">How we use your details, and our terms</span>
+            </div>
+            <Icon name="next" size={16} color="#94a3b8" />
+          </button>
+
           <button
             type="button"
             className="mq-list-row"

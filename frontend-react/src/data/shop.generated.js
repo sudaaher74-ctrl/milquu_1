@@ -3,7 +3,7 @@ export const SHOP = [
   {
     "id": "6a192d24e2f5374ee6c89e32",
     "name": "Premium Buffalo Milk",
-    "price": 120,
+    "price": 90,
     "unit": "1 Litre",
     "category": "milk",
     "image": "/img/products/buffalomilk.webp"
@@ -19,23 +19,15 @@ export const SHOP = [
   {
     "id": "6a192d24e2f5374ee6c89e31",
     "name": "A2 Cow Milk",
-    "price": 140,
+    "price": 100,
     "unit": "1 Litre",
     "category": "milk",
     "image": "/img/products/A2milk.webp"
   },
   {
-    "id": "6a192d24e2f5374ee6c89e35",
-    "name": "Sweet Lassi",
-    "price": 25,
-    "unit": "200 ml",
-    "category": "by-products",
-    "image": "/img/products/lassi.webp"
-  },
-  {
     "id": "6a192d24e2f5374ee6c89e33",
     "name": "Premium Cow Milk",
-    "price": 80,
+    "price": 70,
     "unit": "1 Litre",
     "category": "milk",
     "image": "/img/products/cowmilk.webp"
@@ -51,7 +43,7 @@ export const SHOP = [
   {
     "id": "6a192d24e2f5374ee6c89e36",
     "name": "Soft Paneer",
-    "price": 600,
+    "price": 500,
     "unit": "1 kg",
     "category": "by-products",
     "image": "/img/products/panner.webp"
@@ -59,7 +51,7 @@ export const SHOP = [
   {
     "id": "6a192d24e2f5374ee6c89e37",
     "name": "A2 Cow Ghee",
-    "price": 4000,
+    "price": 3000,
     "unit": "1 kg",
     "category": "by-products",
     "image": "/img/products/A2ghee.webp"

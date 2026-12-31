@@ -31,6 +31,8 @@ const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const MyAccount = lazy(() => import('./pages/MyAccount'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Terms = lazy(() => import('./pages/Terms'));
 
 // Admin Pages
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -152,6 +154,9 @@ export const routes = [
       { path: "subscribe", element: <MobileHomeGate to="/app/plan"><Subscription /></MobileHomeGate> },
       { path: "cart", element: <MobileHomeGate to="/app/cart"><Cart /></MobileHomeGate> },
       { path: "refund-policy", element: <MobileHomeGate to="/app/help?tab=refunds"><RefundPolicy /></MobileHomeGate> },
+      // Open on phones too: Google and Razorpay check these addresses.
+      { path: "privacy-policy", element: <PrivacyPolicy /> },
+      { path: "terms", element: <Terms /> },
       { path: "free-sample", element: <Navigate to="/" replace /> },
       
       { path: "login", element: <MobileHomeGate to="/app/login"><Login /></MobileHomeGate> },

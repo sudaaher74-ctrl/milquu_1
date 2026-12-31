@@ -4,6 +4,7 @@ import { ArrowLeft, ShieldCheck, Clock, CreditCard, AlertCircle } from 'lucide-r
 import { Link } from 'react-router-dom';
 import SEOHead from '../components/seo/SEOHead';
 import { enter } from '../utils/firstPage';
+import { GrievanceOfficer } from '../components/legal/LegalPage';
 
 const RefundPolicy = () => {
   useEffect(() => {
@@ -38,8 +39,8 @@ const RefundPolicy = () => {
               <div className="bg-blue-50 p-6 rounded-2xl flex items-start gap-4 border border-blue-100">
                 <ShieldCheck className="w-8 h-8 text-blue-600 shrink-0" />
                 <div>
-                  <h3 className="font-bold text-gray-900 mb-1">100% Secure</h3>
-                  <p className="text-sm text-gray-600">Your funds are securely held in your MilQuu wallet and can be withdrawn at any time.</p>
+                  <h3 className="font-bold text-gray-900 mb-1">Your Money Stays Yours</h3>
+                  <p className="text-sm text-gray-600">You can ask for unused wallet money back at any time.</p>
                 </div>
               </div>
               <div className="bg-green-50 p-6 rounded-2xl flex items-start gap-4 border border-green-100">
@@ -80,7 +81,7 @@ const RefundPolicy = () => {
                     <strong className="text-gray-800">Admin Review:</strong> Our team reviews the request within 24 hours to ensure no deliveries are currently in transit.
                   </li>
                   <li>
-                    <strong className="text-gray-800">Processing:</strong> Once approved, the funds are initiated via Razorpay Payouts.
+                    <strong className="text-gray-800">Processing:</strong> Once approved, our team sends the money to the UPI ID or bank account you gave.
                   </li>
                   <li>
                     <strong className="text-gray-800">Crediting:</strong> The amount reflects in your selected bank account or UPI within 3 to 5 business days, depending on your bank.
@@ -94,14 +95,17 @@ const RefundPolicy = () => {
             <section>
               <h2 className="text-2xl font-bold text-gray-900 mb-4 font-serif flex items-center gap-3">
                 <AlertCircle className="w-6 h-6 text-orange-500" />
-                Cancellation & Non-Refundable Items
+                Cancellations, Returns & Replacements
               </h2>
               <ul className="list-disc pl-5 space-y-2 text-gray-600">
-                <li>Products that have already been delivered to your doorstep are <strong className="text-gray-800">non-refundable</strong> due to their perishable nature.</li>
+                <li>We <strong className="text-gray-800">refund or replace</strong> products that arrive spoiled, damaged, wrong, missing or not as described, and orders we deliver late, unless the delay was caused by events beyond our control.</li>
+                <li>Because dairy is perishable, we cannot take back a correct product in good condition after delivery because you changed your mind.</li>
                 <li>If you wish to cancel tomorrow's delivery, please pause your subscription or cancel the order before 9:00 PM IST tonight. Deliveries cancelled after the 9:00 PM IST cut-off time will be charged normally.</li>
-                <li>If you receive a damaged or spoiled product, please contact support within 2 hours of delivery with a photo, and we will credit the full amount back to your MilQuu wallet.</li>
+                <li>If something is wrong, please tell us as soon as you can, ideally within 2 hours of delivery and with a photo, so we can check it quickly. You can choose a replacement, wallet credit or a refund to your original payment method.</li>
               </ul>
             </section>
+
+            <GrievanceOfficer />
 
             <div className="bg-blue-50 p-8 rounded-2xl text-center mt-12 border border-blue-100">
               <h3 className="text-xl font-bold text-gray-900 mb-2 font-serif">Still have questions?</h3>

@@ -1,3 +1,4 @@
+import PolicyConsent from '../../../components/legal/PolicyConsent';
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Screen, TopBar } from '../ui';
@@ -117,6 +118,8 @@ export default function AppLogin() {
             Create an account
           </Link>
         </p>
+
+        <PolicyConsent />
 
         <div className="mq-fill" />
       </form>

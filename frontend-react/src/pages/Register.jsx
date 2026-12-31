@@ -1,3 +1,4 @@
+import PolicyConsent from '../components/legal/PolicyConsent';
 import SEOHead from '../components/seo/SEOHead';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -185,6 +186,8 @@ const Register = () => {
               </button>
             </div>
           </form>
+
+          <PolicyConsent />
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">

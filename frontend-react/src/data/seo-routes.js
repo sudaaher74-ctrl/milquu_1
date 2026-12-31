@@ -595,6 +595,38 @@ const staticEntries = () => [
     ],
     links: [link('/', 'Home'), link('/contact', 'Contact us')],
   }),
+  base({
+    path: '/privacy-policy',
+    type: 'page',
+    indexable: true,
+    inSitemap: true,
+    robots: 'index, follow',
+    title: 'Privacy Policy | MilQuuFresh',
+    description:
+      'What MilQuuFresh collects, including through Google sign-in, why we need it, who we share it with and how to delete it.',
+    h1: 'Privacy Policy',
+    summary: 'What MilQuuFresh collects, including through Google sign-in, why we need it, who we share it with and how to delete it.',
+    lastmod: '2026-12-31',
+    source: 'src/pages/PrivacyPolicy.jsx',
+    schema: [buildBreadcrumbSchema([{ name: 'Home', url: '/' }, { name: 'Privacy Policy', url: '/privacy-policy' }])],
+    links: [link('/', 'Home'), link('/contact', 'Contact us')],
+  }),
+  base({
+    path: '/terms',
+    type: 'page',
+    indexable: true,
+    inSitemap: true,
+    robots: 'index, follow',
+    title: 'Terms & Conditions | MilQuuFresh',
+    description:
+      'The terms for ordering milk and dairy, milk plans, wallet payments, delivery and refunds at MilQuuFresh.',
+    h1: 'Terms & Conditions',
+    summary: 'The terms for ordering milk and dairy, milk plans, wallet payments, delivery and refunds at MilQuuFresh.',
+    lastmod: '2026-12-31',
+    source: 'src/pages/Terms.jsx',
+    schema: [buildBreadcrumbSchema([{ name: 'Home', url: '/' }, { name: 'Terms & Conditions', url: '/terms' }])],
+    links: [link('/', 'Home'), link('/contact', 'Contact us')],
+  }),
   (() => {
     const ready = isGlassBottlePageReady();
     return base({
