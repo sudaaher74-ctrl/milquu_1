@@ -24,7 +24,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-'.padEnd(64, 'x'
 const app = express();
 app.use(express.json());
 for (const [path, file] of Object.entries({
-  erp: 'erpRoutes', products: 'productRoutes', orders: 'checkoutRoutes', 'recycle-bin': 'recycleBinRoutes'
+  erp: 'erpRoutes', products: 'productRoutes', orders: 'checkoutRoutes', 'recycle-bin': 'recycleBinRoutes', users: 'userRoutes'
 })) app.use(`/api/${path}`, (await import(`../routes/${file}.js`)).default);
 
 let admin, milk;
@@ -170,13 +170,35 @@ describe('selling online', () => {
     const buyer = await makeUser();
     await makeSubscription(buyer, milk, { price: 66, startDate: daysAgo(3) });
     await Product.updateOne({ _id: milk._id }, { dailyLimit: 5 });
-    expect(await shown()).toMatchObject({ stock: 3, onHand: 0 });
+    expect(await shown()).toMatchObject({ stock: 3 });
     expect((await send('post', '/api/orders/checkout', cart(4), buyer)).status).toBe(400);
     await ok('post', '/api/orders/checkout', cart(3), buyer);
     expect((await shown()).stock).toBe(0);
     // Tomorrow's orders are still to be bought, and are not missing from today's shelf
     expect(await milkRow()).toMatchObject({ left: 0 });
     expect((await problems())).toEqual([]);
+  });
+
+  it('purchase prices, profit and shelf figures reach staff only', async () => {
+    const figures = /purchasePrice|marginPercentage|dailyLimit|onHand|tockValue|stockBatches|tockQty|ogs"|grossProfit/;
+    const buyer = await makeUser({ walletBalance: 1000 });
+    await Product.updateOne({ _id: milk._id }, { purchasePrice: 55, dailyLimit: 5 });
+    await makeSubscription(buyer, milk, { price: 66 });
+    const placed = await ok('post', '/api/orders/checkout', cart(1), buyer);
+    const replies = [
+      placed,
+      await ok('get', '/api/products', undefined, null),
+      await ok('get', '/api/products', undefined, buyer),
+      await ok('get', `/api/products/${milk._id}`, undefined, null),
+      await ok('get', '/api/users/orders', undefined, buyer),
+      await ok('get', '/api/users/subscriptions', undefined, buyer)
+    ];
+    for (const reply of replies) {
+      expect(JSON.stringify(reply)).toContain(milk.name);
+      expect(JSON.stringify(reply)).not.toMatch(figures);
+    }
+    for (const user of [null, buyer]) expect((await send('get', '/api/products?all=1', undefined, user)).status).toBe(401);
+    expect((await ok('get', '/api/products')).find((p) => p.name === milk.name)).toMatchObject({ purchasePrice: 55, dailyLimit: 5, onHand: expect.any(Number) });
   });
 
   it('a shop-only product is sold at the counter but never online', async () => {

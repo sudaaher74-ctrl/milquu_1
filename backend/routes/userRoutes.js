@@ -33,7 +33,10 @@ import {
 } from '../validations/subscriptionValidations.js';
 import { openForOrders } from '../config/launch.js';
 
+import { hidePrivateFigures } from '../middleware/hidePrivateFigures.js';
+
 const router = express.Router();
+router.use(hidePrivateFigures);
 
 router.post('/register', validateRequest(registerSchema), registerUser);
 router.post('/login', validateRequest(loginSchema), loginUser);

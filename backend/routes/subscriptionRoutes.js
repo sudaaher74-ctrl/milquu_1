@@ -12,7 +12,10 @@ import { istStartOfDay, istTomorrow, istDayOfWeek, istDateKey } from '../utils/i
 import { isDeliveryDay } from '../utils/rhythm.js';
 import { apiLimiter } from '../middleware/rateLimiters.js';
 
+import { hidePrivateFigures } from '../middleware/hidePrivateFigures.js';
+
 const router = express.Router();
+router.use(hidePrivateFigures);
 
 // @route   POST /api/subscriptions
 // @desc    Create a new subscription/order

@@ -4,7 +4,10 @@ import { protect, deliveryOnly } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { deliveryLoginSchema, updateDeliveryStatusSchema, locationSchema } from '../validations/deliveryValidations.js';
 
+import { hidePrivateFigures } from '../middleware/hidePrivateFigures.js';
+
 const router = express.Router();
+router.use(hidePrivateFigures);
 
 router.post('/login', validateRequest(deliveryLoginSchema), loginDeliveryStaff);
 // Everything else is for signed-in delivery staff only — a customer's token

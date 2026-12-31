@@ -5,13 +5,16 @@ import RecycleBin from '../models/RecycleBin.js';
 import Subscription from '../models/Subscription.js';
 import { sellableOnline } from '../services/availability.js';
 import { moveStock } from '../services/stock.js';
-import { protect, managerUp } from '../middleware/authMiddleware.js';
+import { optionalProtect, protect, managerUp } from '../middleware/authMiddleware.js';
 import { recordAudit } from '../utils/audit.js';
 import { exactCaseInsensitive } from '../utils/regex.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { productSchema, updateProductSchema } from '../validations/productValidations.js';
 
+import { hidePrivateFigures, isOfficeStaff } from '../middleware/hidePrivateFigures.js';
+
 const router = express.Router();
+router.use(hidePrivateFigures);
 
 /** Customers see what they can still order as `stock`; `onHand` is the shelf. */
 const forShop = async (products) => {
@@ -61,9 +64,13 @@ const withoutStock = ({ stock: _s, currentStockQty: _q, currentStockValue: _cv, 
  */
 // @route   GET /api/products
 // @desc    Get what is sold online, or with ?all=1 (admin screens) shop-only products too
-// @access  Public
-router.get('/', async (req, res) => {
+// @access  Public; ?all=1 and the business figures are for staff
+router.get('/', optionalProtect, async (req, res) => {
+  if (req.query.all && !isOfficeStaff(req.user)) {
+    return res.status(401).json({ message: 'Please sign in as staff' });
+  }
   try {
+    res.vary('Authorization');
     res.json(await forShop(await Product.find(req.query.all ? {} : { shopOnly: { $ne: true } }).lean()));
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
@@ -109,10 +116,10 @@ router.post('/', protect, managerUp, validateRequest(productSchema), async (req,
 // @route   GET /api/products/:id
 // @desc    Get product by ID
 // @access  Public
-router.get('/:id', async (req, res) => {
+router.get('/:id', optionalProtect, async (req, res) => {
   try {
     const product = await Product.findById(req.params.id).lean();
-    if (product) {
+    if (product && (!product.shopOnly || isOfficeStaff(req.user))) {
       res.json((await forShop([product]))[0]);
     } else {
       res.status(404).json({ message: 'Product not found' });
