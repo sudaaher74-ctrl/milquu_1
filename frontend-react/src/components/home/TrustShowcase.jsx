@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ShieldCheck, Clock, Snowflake, Award } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { versionedImg } from '../../utils/assetUrl';
 
 const highlights = [
   {
@@ -25,20 +26,20 @@ const highlights = [
 
 const TrustShowcase = () => {
   return (
-    <section className="py-20 lg:py-28 bg-gradient-to-b from-[#FDFBF7] to-white relative overflow-hidden">
+    <section className="py-20 lg:py-28 bg-gradient-to-b from-milquu-cream to-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="text-milquu-gold font-bold tracking-widest text-xs uppercase mb-3 block">
             Trusted Across Navi Mumbai
           </span>
-          <h2 className="text-3xl md:text-5xl font-serif font-bold text-gray-900 mb-4 tracking-tight">
+          <h2 className="text-3xl md:text-5xl font-serif font-bold text-milquu-blue mb-4 tracking-tight">
             From Farm to Your Doorstep{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-milquu-blue to-indigo-600 italic">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4C8B1E] to-[#6BC030] italic">
               Before 7 AM
             </span>
           </h2>
           <p className="text-gray-600 font-sans text-base">
-            Serving families in New Panvel, Panvel, Karanjade, Kharghar, CBD Belapur, and Nerul with verified purity and flexible subscriptions.
+            Serving families in New Panvel, Panvel, Karanjade, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul with verified purity and flexible subscriptions.
           </p>
         </div>
 
@@ -53,19 +54,16 @@ const TrustShowcase = () => {
               transition={{ duration: 0.5, delay: idx * 0.1 }}
               className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
             >
-              <div className="h-56 w-full overflow-hidden relative bg-gray-50">
+              <div className="aspect-[16/9] w-full overflow-hidden relative bg-[#F8FBF6]">
                 <img
-                  src={item.image}
+                  src={versionedImg(item.image)}
                   alt={item.title}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
                 />
-                <span className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-milquu-dark text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
-                  {item.badge}
-                </span>
               </div>
               <div className="p-6 flex-1 flex flex-col">
-                <h3 className="text-xl font-serif font-bold text-gray-900 mb-2">{item.title}</h3>
+                <h3 className="text-xl font-serif font-bold text-milquu-blue mb-2">{item.title}</h3>
                 <p className="text-sm text-gray-600 font-sans leading-relaxed">{item.caption}</p>
               </div>
             </motion.div>
@@ -107,7 +105,7 @@ const TrustShowcase = () => {
 
           <Link
             to="/products"
-            className="bg-milquu-gold hover:bg-yellow-500 text-milquu-dark font-bold text-sm px-6 py-3 rounded-full transition-colors whitespace-nowrap shadow-md"
+            className="bg-milquu-gold hover:bg-milquu-green text-white font-bold text-sm px-6 py-3 rounded-full transition-colors whitespace-nowrap shadow-md"
           >
             Order Fresh Dairy &rarr;
           </Link>
