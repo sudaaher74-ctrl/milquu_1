@@ -5,7 +5,7 @@ import { istStartOfDay } from '../utils/ist.js';
  * charged for one, before this date. FIRST_DELIVERY_DATE overrides it.
  */
 export const firstDeliveryDate = () =>
-  istStartOfDay(new Date(`${process.env.FIRST_DELIVERY_DATE || '2027-01-01'}T00:00:00+05:30`));
+  istStartOfDay(new Date(`${process.env.FIRST_DELIVERY_DATE || '2027-01-02'}T00:00:00+05:30`));
 
 /**
  * 6 am the day before the first delivery, so customers can top up in time for
@@ -25,6 +25,6 @@ export const openForOrders = (req, res, next) => {
   const opens = ordersOpenAt();
   if (Date.now() >= opens.getTime() || req.body?.razorpay_payment_id) return next();
   return res.status(409).json({
-    message: `We launch on ${dayName(firstDeliveryDate())}. Orders and wallet top-ups open on ${dayName(opens)} at 6 am.`
+    message: `Orders and wallet top-ups open on ${dayName(opens)} at 6 am. First deliveries are on ${dayName(firstDeliveryDate())}.`
   });
 };

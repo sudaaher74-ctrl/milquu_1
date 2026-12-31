@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
 import express from 'express';
-import { openForOrders } from '../config/launch.js';
+import { openForOrders, ordersOpenAt } from '../config/launch.js';
+import { isDeliveryDay } from '../utils/rhythm.js';
 import { deliveryDateFor } from '../services/razorpayPayments.js';
 import checkoutRoutes from '../routes/checkoutRoutes.js';
 import paymentRoutes from '../routes/paymentRoutes.js';
@@ -45,6 +46,14 @@ describe('before launch day', () => {
     const launch = new Date('2027-01-01T00:00:00+05:30');
     expect(deliveryDateFor('Evening', at)).toEqual(launch);
     expect(deliveryDateFor('Morning', at)).toEqual(launch);
+  });
+
+  it('as set for launch, tonight charges nobody and orders open on 1 January', async () => {
+    vi.stubEnv('FIRST_DELIVERY_DATE', '');
+    const plan = { status: 'Active', frequency: 'Daily', startDate: new Date('2026-12-01T00:00:00+05:30') };
+    expect(isDeliveryDay(plan, new Date('2027-01-01T00:00:00+05:30'))).toBe(false);
+    expect(isDeliveryDay(plan, new Date('2027-01-02T00:00:00+05:30'))).toBe(true);
+    expect(ordersOpenAt()).toEqual(new Date('2027-01-01T06:00:00+05:30'));
   });
 
   it('is open after launch day', async () => {
