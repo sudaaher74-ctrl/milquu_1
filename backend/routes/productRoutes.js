@@ -1,11 +1,13 @@
 import express from 'express';
 import Product from '../models/Product.js';
+import AuditLog from '../models/AuditLog.js';
 import RecycleBin from '../models/RecycleBin.js';
 import Subscription from '../models/Subscription.js';
 import { sellableOnline } from '../services/availability.js';
 import { moveStock } from '../services/stock.js';
 import { protect, managerUp } from '../middleware/authMiddleware.js';
 import { recordAudit } from '../utils/audit.js';
+import { exactCaseInsensitive } from '../utils/regex.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { productSchema, updateProductSchema } from '../validations/productValidations.js';
 
@@ -15,6 +17,19 @@ const router = express.Router();
 const forShop = async (products) => {
   const sellable = await sellableOnline(products);
   return products.map((p) => ({ ...p, stock: sellable.get(String(p._id)), onHand: p.stock || 0 }));
+};
+
+/**
+ * The ID a deleted product of this name had, so that adding it again connects
+ * the plans and past sales that still point to it. Undefined if there is none
+ * or something is using it.
+ */
+const previousId = async (name) => {
+  const deletions = await AuditLog.find({
+    action: 'product.delete', summary: exactCaseInsensitive(`Deleted product ${String(name).trim()}`)
+  }).sort({ createdAt: -1 }).limit(1).lean();
+  const id = deletions[0]?.entityId;
+  return /^[0-9a-f]{24}$/i.test(id || '') && !await Product.exists({ _id: id }) ? id : undefined;
 };
 
 /** Only moveStock writes these; a form cannot. */
@@ -73,7 +88,8 @@ router.get('/', async (req, res) => {
 // @access  Private/Admin
 router.post('/', protect, managerUp, validateRequest(productSchema), async (req, res) => {
   try {
-    const saved = await new Product(withoutStock(req.body)).save();
+    const oldId = await previousId(req.body.name);
+    const saved = await new Product({ ...withoutStock(req.body), ...(oldId && { _id: oldId }) }).save();
     const opening = await moveStock({
       productId: saved._id, qty: req.body.stock || 0, type: 'correction', note: 'Opening stock', by: req.user?.name
     });

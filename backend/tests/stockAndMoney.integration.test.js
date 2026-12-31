@@ -133,6 +133,31 @@ describe('stock', () => {
   });
 });
 
+describe('adding a deleted product again', () => {
+  const add = (over = {}) => ok('post', '/api/products', { name: 'Cow Milk (Pouch)', category: 'milk', price: 68, unit: '1 Litre', stock: 0, ...over });
+
+  it('takes back its ID, so its plans connect and tonight takes stock', async () => {
+    await ok('delete', `/api/products/${milk._id}`);
+    const buyer = await makeUser();
+    await makeSubscription(buyer, milk, { price: 66, quantity: 1 });
+    expect((await problems())[0].title).toMatch(/deleted/);
+    expect((await add({ stock: 5, dailyLimit: 40 }))._id).toBe(String(milk._id));
+    expect(await problems()).toEqual([]);
+    expect((await today()).buy.rows[0]).toMatchObject({ plans: 1 });
+    expect(await runSubscriptionEngine()).toMatchObject({ ordered: 1, errors: 0 });
+    expect((await Order.findOne()).orderItems[0]).toMatchObject({ name: 'Cow Milk (Pouch)', price: 66, stockQty: 1 });
+    expect(await stock()).toBe(4);
+  });
+
+  it('gets a new ID when the name differs or the old one is in use', async () => {
+    await ok('delete', `/api/products/${milk._id}`);
+    expect((await add({ name: 'Cow Milk' }))._id).not.toBe(String(milk._id));
+    await add();
+    expect((await add())._id).not.toBe(String(milk._id));
+    expect(await Product.countDocuments()).toBe(3);
+  });
+});
+
 describe('selling online', () => {
   const cart = (quantity) => ({
     name: 'Asha', phone: '9820098200', deliverySlot: 'Morning', paymentMethod: 'COD',
