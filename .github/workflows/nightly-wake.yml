@@ -1,18 +1,17 @@
 # The backend's host puts it to sleep when nobody is using it, and a sleeping
-# server cannot make tomorrow's milk orders at 9:30 pm. This visits it around
-# that time. The server does the rest: it checks whether tonight's run is done
-# and runs it if not, so extra or late visits are harmless.
+# server cannot make tomorrow's milk orders at 9:30 pm. This keeps it awake
+# around that time. The server does the rest: it checks whether tonight's run is
+# done and runs it if not, so extra or late visits are harmless.
+#
+# GitHub starts scheduled jobs late, by as much as six hours. So jobs are asked
+# for from early afternoon, and one that starts early waits for the evening.
 name: Wake the backend for the nightly run
 
 on:
   schedule:
-    # UTC. In India: 9:20 pm, 9:35 pm, 10:05 pm, 11:05 pm, 12:35 am, 2:35 am
-    - cron: "50 15 * * *"
-    - cron: "5 16 * * *"
-    - cron: "35 16 * * *"
-    - cron: "35 17 * * *"
-    - cron: "5 19 * * *"
-    - cron: "5 21 * * *"
+    # UTC. In India: hourly from 2:47 pm to 10:47 pm, then 12:47 am and 2:47 am
+    - cron: "17 9-17 * * *"
+    - cron: "17 19,21 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -20,11 +19,17 @@ permissions: {}
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 350
     steps:
-      # A sleeping server can take a minute to answer; the second visit keeps it
-      # up while the run finishes.
       - run: |
-          curl -fsS --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 https://milquu-backend.onrender.com/
-          sleep 90
-          curl -fsS --max-time 60 https://milquu-backend.onrender.com/
+          visit() { curl -fsS --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 https://milquu-backend.onrender.com/ || true; echo; }
+          now=$(date -u +%s)
+          start=$(date -u -d "today 15:55" +%s)  # 9:25 pm in India
+          end=$(date -u -d "today 16:45" +%s)    # 10:15 pm
+          # Started after midnight UTC or once the evening is over: visit twice,
+          # long enough for the server to notice and finish a missed run.
+          if [ "$now" -ge "$end" ] || [ "$now" -lt "$((start - 5 * 3600 - 1800))" ]; then
+            visit; sleep 90; visit; exit 0
+          fi
+          [ "$now" -lt "$start" ] && sleep "$((start - now))"
+          while [ "$(date -u +%s)" -lt "$end" ]; do visit; sleep 300; done
