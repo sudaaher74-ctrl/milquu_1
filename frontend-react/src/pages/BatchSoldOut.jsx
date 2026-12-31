@@ -110,27 +110,27 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
       aria-label={asModal ? 'Priority Milk Waitlist' : undefined}
       className={
         asModal
-          ? 'fixed inset-0 z-[9999] w-full h-full overflow-y-auto overflow-x-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
-          : 'min-h-screen w-full relative overflow-hidden bg-[#F4F3EC] text-[#181818] font-sans flex flex-col'
+          ? 'fixed inset-0 z-[9999] w-full h-full overflow-y-auto overflow-x-hidden bg-[#F8FBF6] text-[#0F2744] font-sans flex flex-col'
+          : 'min-h-screen w-full relative overflow-hidden bg-[#F8FBF6] text-[#0F2744] font-sans flex flex-col'
       }
     >
-      {/* Two-tone Split Background (Desktop: 66% cream / 34% butter-gold) */}
+      {/* Two-tone Split Background (Desktop: 66% milk-white / 34% Deep Logo Navy) */}
       <div
         aria-hidden="true"
-        className="hidden lg:block fixed top-0 right-0 bottom-0 w-[34%] bg-[#F1CE6A] pointer-events-none z-0"
+        className="hidden lg:block fixed top-0 right-0 bottom-0 w-[34%] bg-[#0B2545] pointer-events-none z-0"
       />
 
       {/* Minimal Top Header */}
       <header className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between">
         <div className="flex items-center gap-12">
-          <div className="text-2xl font-extrabold tracking-tight text-[#181818] flex items-center">
-            MilQuuFresh<span className="text-[#E5B83B] ml-0.5">.</span>
+          <div className="text-2xl font-extrabold tracking-tight text-[#0B2545] flex items-center">
+            MilQuuFresh<span className="text-[#5FA829] ml-0.5">.</span>
           </div>
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-stone-600">
+          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-slate-600">
             <span>Fresh Dairy</span>
             <span>Farm Direct</span>
             <span>Morning Delivery</span>
-            <a href="tel:+918767067884" className="hover:text-[#181818] transition-colors">
+            <a href="tel:+918767067884" className="hover:text-[#0B2545] transition-colors">
               +91 87670 67884
             </a>
           </nav>
@@ -141,19 +141,19 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
             <button
               type="button"
               onClick={onExploreSite}
-              className="px-4 py-2 rounded-full bg-white text-[#181818] text-xs font-semibold shadow-sm border border-black/5 hover:bg-stone-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-full bg-white text-[#0B2545] text-xs font-bold shadow-sm border border-[#0B2545]/10 hover:bg-[#EDF7E5] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <span>Explore Website</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={13} className="text-[#5FA829]" />
             </button>
           )}
-          <span className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-white/80 lg:bg-[#F7DF95] text-[#181818] text-xs font-semibold shadow-2xs">
+          <span className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-[#5FA829] text-white text-xs font-bold shadow-2xs">
             Waitlist Open
           </span>
           <Link
             to="/login"
             title="Admin / Member Login"
-            className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-[#181818] hover:scale-105 transition-transform"
+            className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-[#0B2545] hover:scale-105 transition-transform"
           >
             <User size={18} />
           </Link>
@@ -165,16 +165,16 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
         {/* Left Column: Hero Copy + Waitlist Form + Mini Cards */}
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1.5 rounded-full bg-white/90 border border-black/5 shadow-2xs text-[11px] font-bold text-[#181818]">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#0B2545]/10 shadow-2xs text-[11px] font-bold text-[#0B2545]">
+              <span className="w-2 h-2 rounded-full bg-[#5FA829] animate-pulse" />
               <span>Navi Mumbai &amp; Mumbai&apos;s Most In-Demand Fresh Milk</span>
             </div>
-            <h2 className="text-5xl sm:text-6xl font-black tracking-tight text-[#181818] leading-[1.04]">
+            <h2 className="text-5xl sm:text-6xl font-black tracking-tight text-[#0B2545] leading-[1.04]">
               Batch is
               <br />
               Sold Out
             </h2>
-            <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full bg-[#F1CE6A] text-[#181818] text-xs font-bold">
+            <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full bg-[#EDF7E5] border border-[#5FA829]/30 text-[#2E5E0E] text-xs font-bold">
               Every Fresh Batch Sells Out in 10–15 Minutes
             </div>
           </div>
@@ -236,7 +236,7 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-3.5 rounded-full bg-[#181818] text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition-colors shadow-lg flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
+                className="px-6 py-3.5 rounded-full bg-[#0B2545] text-white text-xs sm:text-sm font-semibold hover:bg-[#5FA829] transition-colors shadow-lg flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 <span>{submitting ? 'Saving...' : 'Notify Me'}</span>
                 <ArrowRight size={15} />
@@ -271,7 +271,7 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
                     type="button"
                     onClick={() => setSelectedProduct(p.name)}
                     className={`flex-1 min-w-[140px] bg-white rounded-2xl p-3.5 shadow-md text-left flex items-center gap-3 transition-all cursor-pointer border ${
-                      active ? 'border-[#181818] ring-2 ring-[#F1CE6A]' : 'border-black/5 hover:border-black/15'
+                      active ? 'border-[#0B2545] ring-2 ring-[#5FA829]' : 'border-black/5 hover:border-black/15'
                     }`}
                   >
                     <img
@@ -280,7 +280,7 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
                       className="w-11 h-14 object-contain shrink-0"
                     />
                     <div className="min-w-0">
-                      <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F8E7B2] text-[#7A5C12] mb-1">
+                      <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EDF7E5] text-[#2E5E0E] mb-1">
                         {active ? 'Selected' : 'Waitlist'}
                       </span>
                       <div className="text-xs font-bold text-[#181818] truncate">{p.name}</div>
@@ -304,19 +304,19 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
 
         {/* Right Column: Centerpiece Bottle Straddling Split + Floating Badges */}
         <div className="lg:col-span-7 relative flex flex-col sm:flex-row items-center justify-center gap-6 py-6 lg:py-0">
-          {/* Mobile gold accent strip behind bottle */}
+          {/* Mobile navy accent strip behind bottle */}
           <div
             aria-hidden="true"
-            className="lg:hidden absolute inset-y-4 right-0 w-1/2 rounded-3xl bg-[#F1CE6A] -z-10"
+            className="lg:hidden absolute inset-y-4 right-0 w-1/2 rounded-3xl bg-[#0B2545] -z-10"
           />
 
           {/* Left 3 Floating Badges */}
           <div className="flex sm:flex-col gap-4 sm:gap-7 z-10 order-2 sm:order-1">
             {LEFT_BADGES.map(({ label, icon: Icon }) => (
               <div key={label} className="flex items-center sm:justify-end gap-3">
-                <span className="text-xs font-semibold text-[#181818] hidden sm:inline">{label}</span>
-                <div className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#181818]">
-                  <Icon size={18} strokeWidth={1.8} />
+                <span className="text-xs font-semibold text-[#0B2545] hidden sm:inline">{label}</span>
+                <div className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#5FA829]">
+                  <Icon size={18} strokeWidth={1.9} />
                 </div>
               </div>
             ))}
@@ -327,9 +327,9 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
             <svg
               aria-hidden="true"
               viewBox="0 0 260 360"
-              className="absolute inset-0 w-full h-full pointer-events-none opacity-45"
+              className="absolute inset-0 w-full h-full pointer-events-none opacity-40"
               fill="none"
-              stroke="#181818"
+              stroke="#5FA829"
               strokeWidth="1.2"
               strokeLinecap="round"
             >
@@ -344,7 +344,7 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
             <img
               src="/img/products/cowmilk.webp"
               alt="MilQuuFresh Farm Fresh Milk Bottle"
-              className="w-52 sm:w-64 lg:w-72 h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.18)] relative z-10"
+              className="w-52 sm:w-64 lg:w-72 h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.28)] relative z-10"
             />
           </div>
 
@@ -352,10 +352,10 @@ const BatchSoldOut = ({ onExploreSite, asModal = false }) => {
           <div className="flex sm:flex-col gap-4 sm:gap-7 z-10 order-3">
             {RIGHT_BADGES.map(({ label, icon: Icon }) => (
               <div key={label} className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#181818]">
-                  <Icon size={18} strokeWidth={1.8} />
+                <div className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-[#0B2545]">
+                  <Icon size={18} strokeWidth={1.9} />
                 </div>
-                <span className="text-xs font-semibold text-[#181818] hidden sm:inline">{label}</span>
+                <span className="text-xs font-semibold text-white hidden sm:inline">{label}</span>
               </div>
             ))}
           </div>

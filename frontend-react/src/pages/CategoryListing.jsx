@@ -100,7 +100,7 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart, live
         >
           {/* Coming Soon Badge */}
           {live && isOutOfStock && (
-            <div className="absolute top-2 right-2 z-30 bg-amber-100 text-amber-800 text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-amber-200">
+            <div className="absolute top-2 right-2 z-30 bg-[#EEF3F8] text-milquu-blue text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-milquu-blue/15">
               COMING SOON
             </div>
           )}
@@ -167,7 +167,7 @@ const ProductCard = ({ product, index, category, getProductSlug, addToCart, live
               href={`https://wa.me/918767067884?text=${encodeURIComponent(`Hi MilQuuFresh, please notify me when ${product.name} is back in stock.`)}`}
               target="_blank"
               rel="noreferrer noopener"
-              className="w-full flex items-center justify-center space-x-1 sm:space-x-2 font-sans font-bold text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm hover:shadow-md bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+              className="w-full flex items-center justify-center space-x-1 sm:space-x-2 font-sans font-bold text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm hover:shadow-md bg-[#EDF7E5] text-[#2E5E0E] border border-[#5FA829]/30 hover:bg-milquu-gold hover:text-white"
             >
               <span>Notify Me</span>
             </a>

@@ -34,6 +34,7 @@ export const LocalBusinessSchema = {
   '@type': 'LocalBusiness',
   '@id': `${BASE_URL}/#localbusiness`,
   name: BRAND_NAME,
+  founder: { '@type': 'Person', name: 'Sudarshan Aher' },
   description:
     'Fresh milk and dairy products delivered to homes in Navi Mumbai, including Fresh Cow Milk (Pouch), A2 cow milk, buffalo milk, Bilona A2 cow ghee and paneer.',
   url: BASE_URL,
@@ -73,6 +74,7 @@ export const OrganizationSchema = {
   '@type': 'Organization',
   '@id': `${BASE_URL}/#organization`,
   name: BRAND_NAME,
+  founder: { '@type': 'Person', name: 'Sudarshan Aher' },
   url: BASE_URL,
   logo: LOGO_URL,
   email: EMAIL,

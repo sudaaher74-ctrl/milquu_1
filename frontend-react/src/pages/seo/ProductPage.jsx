@@ -330,15 +330,12 @@ const ProductPage = ({ slug }) => {
               <button 
                 type="submit" 
                 disabled={isOutOfStock || loadingStock}
-                className={`w-full relative group/btn overflow-hidden rounded-full p-[1px] mt-4 ${isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`w-full mt-4 bg-milquu-gold hover:bg-milquu-green text-white px-8 py-4 rounded-full flex items-center justify-center space-x-2 transition-all duration-300 shadow-[0_10px_24px_rgba(95,168,41,0.28)] hover:-translate-y-0.5 cursor-pointer ${isOutOfStock ? 'opacity-50 cursor-not-allowed hover:translate-y-0' : ''}`}
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-milquu-cream via-milquu-gold/40 to-milquu-cream rounded-full opacity-80 group-hover/btn:opacity-100 transition-opacity duration-300"></span>
-                <div className="relative bg-gradient-to-r from-[#FFFDF9] to-[#FFF8ED] px-8 py-4 rounded-full flex items-center justify-center space-x-2 transition-all duration-300 group-hover/btn:bg-opacity-0 group-hover/btn:shadow-[0_0_30px_rgba(212,175,55,0.4)]">
-                  <MessageCircle size={18} className="text-milquu-gold" />
-                  <span className="font-sans font-bold text-milquu-dark uppercase tracking-wide text-sm">
-                    {loadingStock ? 'Checking...' : isOutOfStock ? 'Out of Stock' : 'Send Inquiry on WhatsApp'}
-                  </span>
-                </div>
+                <MessageCircle size={18} className="text-white" />
+                <span className="font-sans font-bold uppercase tracking-wide text-sm">
+                  {loadingStock ? 'Checking...' : isOutOfStock ? 'Out of Stock' : 'Send Inquiry on WhatsApp'}
+                </span>
               </button>
             </form>
 

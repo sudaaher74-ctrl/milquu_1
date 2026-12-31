@@ -408,8 +408,12 @@ const staticEntries = () => [
       ]),
       buildFAQSchema([
         {
+          question: 'Who is the founder of MilQuuFresh?',
+          answer: 'MilQuuFresh was founded by Sudarshan Aher to deliver pure, quality-checked, preservative-free milk and dairy products every morning across Navi Mumbai.',
+        },
+        {
           question: 'Who is MilQuuFresh?',
-          answer: 'MilQuuFresh is an FSSAI-registered (21526024002768) Navi Mumbai fresh dairy delivery brand delivering cow milk, A2 Gir cow milk, buffalo milk, bilona ghee, dahi, and paneer between 4:00 AM and 7:00 AM IST.',
+          answer: 'MilQuuFresh is an FSSAI-registered (21526024002768) Navi Mumbai fresh dairy delivery brand founded by Sudarshan Aher, delivering cow milk, A2 Gir cow milk, buffalo milk, bilona ghee, dahi, and paneer between 4:00 AM and 7:00 AM IST.',
         },
         {
           question: 'Which Navi Mumbai neighbourhoods does MilQuuFresh serve?',

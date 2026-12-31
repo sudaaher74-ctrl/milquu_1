@@ -34,7 +34,7 @@ const ContactUs = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FDFBF7] to-white pt-32 pb-24 relative overflow-hidden flex items-center justify-center">
+    <div className="min-h-screen bg-gradient-to-b from-milquu-cream to-white pt-32 pb-24 relative overflow-hidden flex items-center justify-center">
       <SEOHead path="/contact" />
       
       {/* Background Ambience */}
@@ -111,15 +111,12 @@ const ContactUs = () => {
               {/* Submit Button */}
               <button 
                 type="submit" 
-                className="w-full relative group/btn overflow-hidden rounded-full p-[1px] mt-4"
+                className="w-full mt-4 bg-milquu-blue hover:bg-[#081c36] text-white px-8 py-5 rounded-full flex items-center justify-center space-x-2 transition-all duration-300 shadow-[0_12px_28px_rgba(11,37,69,0.22)] hover:-translate-y-0.5 cursor-pointer group/btn"
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-milquu-cream via-milquu-gold/40 to-milquu-cream rounded-full opacity-80 group-hover/btn:opacity-100 transition-opacity duration-300"></span>
-                <div className="relative bg-gradient-to-r from-[#FFFDF9] to-[#FFF8ED] px-8 py-5 rounded-full flex items-center justify-center space-x-2 transition-all duration-300 group-hover/btn:bg-opacity-0 group-hover/btn:shadow-[0_0_30px_rgba(212,175,55,0.4)]">
-                  <span className="font-sans font-bold text-milquu-dark uppercase tracking-wide text-sm">
-                    Submit
-                  </span>
-                  <ArrowRight size={18} className="text-milquu-gold ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                </div>
+                <span className="font-sans font-bold uppercase tracking-wide text-sm">
+                  Submit
+                </span>
+                <ArrowRight size={18} className="text-[#8CD651] ml-2 group-hover/btn:translate-x-1 transition-transform" />
               </button>
 
             </form>

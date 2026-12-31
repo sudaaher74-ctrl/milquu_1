@@ -1,6 +1,6 @@
 import 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Heart, Leaf, Users } from 'lucide-react';
+import { ShieldCheck, Heart, Leaf, Users, Award } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
 import StickyMobileCTA from '../../components/seo/StickyMobileCTA';
 import { LocalBusinessSchema, buildBreadcrumbSchema } from '../../data/schemas';
@@ -29,14 +29,14 @@ const AboutUs = () => {
   ];
 
   return (
-    <div className="bg-gradient-to-br from-[#FDFBF7] to-white min-h-screen pb-16 md:pb-0 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-milquu-cream to-white min-h-screen pb-16 md:pb-0 relative overflow-hidden">
       <SEOHead
         path="/about-us"
         schema={schema}
       />
 
       {/* Hero Section with Glassmorphism & Gradient */}
-      <section className="relative bg-gradient-to-br from-milquu-blue via-blue-800 to-indigo-900 text-white pt-32 pb-32 px-4 overflow-hidden z-10">
+      <section className="relative bg-gradient-to-br from-[#0B2545] via-[#0F2F57] to-[#153D6E] text-white pt-32 pb-32 px-4 overflow-hidden z-10">
         {/* Animated background blobbing */}
         <motion.div 
           animate={{ scale: [1, 1.1, 1], rotate: [0, 5, 0] }}
@@ -81,11 +81,29 @@ const AboutUs = () => {
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-milquu-blue mb-6">Our Story</h2>
           <div className="prose prose-lg prose-blue max-w-none text-gray-700 leading-loose">
             <p className="text-lg md:text-xl">
-              MilQuu Fresh is building a convenient platform for ordering milk, dairy products and other everyday fresh essentials. We work with trusted suppliers and milk-processing partners and bring their products closer to customers through a simple digital ordering and doorstep delivery experience.
+              Founded by <strong>Sudarshan Aher</strong>, MilQuu Fresh is building a convenient, trusted platform for ordering farm-fresh milk, dairy products, and everyday fresh essentials across Navi Mumbai. We work with vetted suppliers and milk-processing partners and bring their products closer to families through a simple digital ordering and 4:00 AM – 7:00 AM doorstep delivery experience.
             </p>
             <p className="text-lg md:text-xl">
-              Our goal is simple: make everyday fresh shopping easier, more convenient and more reliable. Milk was where we started — we're building toward dairy delights and more everyday essentials over time.
+              Our goal is simple: make everyday fresh shopping easier, more transparent, and more reliable. Milk was where we started — we&apos;re building toward pure dairy delights and more everyday essentials over time.
             </p>
+          </div>
+
+          {/* Founder Highlight Card */}
+          <div className="mt-10 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-start sm:items-center gap-5 bg-[#F8FBF6] rounded-2xl p-6 border border-[#5FA829]/20">
+            <div className="w-14 h-14 rounded-2xl bg-[#0B2545] text-white flex items-center justify-center font-serif font-bold text-xl shrink-0 shadow-md">
+              SA
+            </div>
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-milquu-gold mb-1">
+                <Award size={14} /> Founder &amp; Leadership
+              </span>
+              <h3 className="text-xl md:text-2xl font-serif font-bold text-milquu-blue">
+                Sudarshan Aher
+              </h3>
+              <p className="text-sm text-gray-600 mt-1 leading-relaxed">
+                Founder of MilQuuFresh — committed to bringing pure, quality-checked, preservative-free dairy to households across Panvel, New Panvel, and Navi Mumbai every morning.
+              </p>
+            </div>
           </div>
         </motion.div>
       </section>

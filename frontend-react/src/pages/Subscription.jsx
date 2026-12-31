@@ -286,12 +286,12 @@ const Subscription = () => {
                       className={`relative p-2 sm:p-4 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center text-center ${
                         isOutOfStock ? 'border-red-200 bg-red-50/40 opacity-60 cursor-not-allowed' :
                         selectedProduct === product.id 
-                        ? 'border-milquu-gold bg-[#FFFDF9] shadow-md scale-[1.02]' 
+                        ? 'border-milquu-gold bg-[#F7FBF4] shadow-md scale-[1.02]' 
                         : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50'
                       }`}
                     >
                       {isOutOfStock && (
-                        <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-bold px-2 py-0.5 rounded-full z-20 whitespace-nowrap">
+                        <div className="absolute top-2 right-2 bg-[#EEF3F8] text-milquu-blue border border-milquu-blue/15 text-[9px] font-bold px-2 py-0.5 rounded-full z-20 whitespace-nowrap">
                           COMING SOON
                         </div>
                       )}
@@ -526,7 +526,7 @@ const Subscription = () => {
                 </span>
               </div>
 
-              <div className="rounded-2xl border-2 border-milquu-gold/50 bg-[#FFFDF9] p-5 sm:p-6 shadow-sm space-y-4">
+              <div className="rounded-2xl border-2 border-milquu-gold/40 bg-[#F7FBF4] p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div className="flex items-start gap-3.5">
                     <div className="w-12 h-12 rounded-2xl bg-milquu-blue/10 text-milquu-blue flex items-center justify-center shrink-0">
@@ -599,15 +599,12 @@ const Subscription = () => {
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="w-full relative group/btn overflow-hidden rounded-full p-[1px] disabled:opacity-60 disabled:cursor-wait"
+                className="w-full bg-milquu-blue hover:bg-[#081c36] text-white px-8 py-5 rounded-full flex items-center justify-center space-x-2 transition-all duration-300 shadow-[0_12px_28px_rgba(11,37,69,0.22)] hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait group/btn"
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-milquu-cream via-milquu-gold/40 to-milquu-cream rounded-full opacity-80 group-hover/btn:opacity-100 transition-opacity duration-300"></span>
-                <div className="relative bg-gradient-to-r from-[#FFFDF9] to-[#FFF8ED] px-8 py-5 rounded-full flex items-center justify-center space-x-2 transition-all duration-300 group-hover/btn:bg-opacity-0 group-hover/btn:shadow-[0_0_30px_rgba(212,175,55,0.4)]">
-                  <span className="font-sans font-bold text-milquu-dark uppercase tracking-wide text-base">
-                    {isSubmitting ? 'Starting your plan…' : 'Start Subscription'}
-                  </span>
-                  <ArrowRight size={20} className="text-milquu-gold ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                </div>
+                <span className="font-sans font-bold uppercase tracking-wide text-base">
+                  {isSubmitting ? 'Starting your plan…' : 'Start Subscription'}
+                </span>
+                <ArrowRight size={20} className="text-[#8CD651] ml-2 group-hover/btn:translate-x-1 transition-transform" />
               </button>
             </div>
 

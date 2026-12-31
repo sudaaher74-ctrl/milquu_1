@@ -220,7 +220,7 @@ const MyAccount = () => {
     navigate('/login');
   };
 
-  return (<>{<div className="min-h-screen bg-gradient-to-b from-[#FDFBF7] to-white pt-28 pb-20 font-sans relative overflow-hidden">
+  return (<>{<div className="min-h-screen bg-gradient-to-b from-milquu-cream to-white pt-28 pb-20 font-sans relative overflow-hidden">
       {/* Background Orbs */}
       <div className="absolute top-0 left-0 w-full h-[40vh] pointer-events-none bg-milquu-gold/5 rounded-b-[120px]"></div>
       <div className="absolute top-40 -right-40 w-[600px] h-[600px] rounded-full blur-[120px] bg-milquu-green/10 opacity-40 pointer-events-none"></div>
@@ -607,9 +607,9 @@ const MyAccount = () => {
                     <div>
                       {/* Wallet Balance Cards */}
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                        <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-milquu-blue p-6 rounded-3xl shadow-lg text-white flex flex-col justify-between hover:shadow-xl transition-shadow group">
-                          <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl group-hover:scale-110 transition-transform"></div>
-                          <p className="text-blue-100 text-sm font-medium mb-2 relative z-10">Current Balance</p>
+                        <div className="relative overflow-hidden bg-gradient-to-br from-[#0B2545] to-[#163D6B] p-6 rounded-3xl shadow-lg text-white flex flex-col justify-between hover:shadow-xl transition-shadow group">
+                          <div className="absolute top-0 right-0 w-32 h-32 bg-[#5FA829] opacity-25 rounded-full blur-2xl group-hover:scale-110 transition-transform"></div>
+                          <p className="text-slate-200 text-sm font-medium mb-2 relative z-10">Current Balance</p>
                           <h2 className="text-4xl font-bold relative z-10">₹{wallet.walletBalance}</h2>
                         </div>
                         
@@ -685,7 +685,7 @@ const MyAccount = () => {
                           <button 
                             type="submit" 
                             disabled={recharging}
-                            className="disabled:opacity-60 bg-milquu-blue text-white px-7 py-3 rounded-xl font-bold hover:bg-blue-700 active:scale-98 transition-all shadow-md shadow-blue-600/20 whitespace-nowrap text-sm"
+                            className="disabled:opacity-60 bg-milquu-gold text-white px-7 py-3 rounded-xl font-bold hover:bg-milquu-green active:scale-98 transition-all shadow-md shadow-milquu-gold/25 whitespace-nowrap text-sm cursor-pointer"
                           >
                             Recharge Now
                           </button>
