@@ -425,25 +425,6 @@ const Cart = () => {
                       <span>Items Subtotal</span>
                       <span className="font-semibold text-milquu-dark">₹{subtotal}</span>
                     </div>
-                    <div className="flex justify-between text-gray-600 items-center">
-                      <span>Early Morning Doorstep Delivery</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-gray-400 line-through text-xs">₹30</span>
-                        <span className="font-bold text-xs uppercase px-1.5 py-0.5 rounded bg-green-100 text-green-700">FREE</span>
-                      </div>
-                    </div>
-                    <div className="flex justify-between text-gray-600 items-center">
-                      <span>Insulated Fresh Pouch</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-gray-400 line-through text-xs">₹15</span>
-                        <span className="font-bold text-xs uppercase px-1.5 py-0.5 rounded bg-green-100 text-green-700">FREE</span>
-                      </div>
-                    </div>
-
-                    <div className="bg-green-50/80 border border-green-100/80 rounded-xl p-2.5 flex items-center justify-between text-xs text-green-800 font-medium">
-                      <span>🎉 Purity Promise Savings</span>
-                      <span className="font-bold text-green-700">You save ₹45</span>
-                    </div>
 
                     <div className="border-t border-gray-200 pt-3 mt-3 flex justify-between items-center">
                       <div>
