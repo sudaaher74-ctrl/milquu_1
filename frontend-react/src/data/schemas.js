@@ -45,10 +45,10 @@ export const LocalBusinessSchema = {
   currenciesAccepted: 'INR',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Lakhani Centrium, 4th Floor',
+    streetAddress: 'Lakhani Centrium, 4th Floor, Sector 15, CBD Belapur',
     addressLocality: 'Navi Mumbai',
     addressRegion: 'Maharashtra',
-    postalCode: '410206',
+    postalCode: '400614',
     addressCountry: 'IN',
   },
   areaServed: SERVED_AREAS.map((a) => ({ '@type': 'Place', name: `${a.name}, Navi Mumbai` })),

@@ -384,7 +384,7 @@ const staticEntries = () => [
         },
         {
           question: 'Where is MilQuuFresh located in Navi Mumbai?',
-          answer: 'Our office is at Lakhani Centrium, 4th Floor, Navi Mumbai, Maharashtra 410206, and we operate under FSSAI registration 21526024002768.',
+          answer: 'Our office is at Lakhani Centrium, 4th Floor, Sector 15, CBD Belapur, Navi Mumbai, Maharashtra 400614, and we operate under FSSAI registration 21526024002768.',
         },
       ]),
     ],

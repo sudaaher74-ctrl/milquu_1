@@ -4,7 +4,7 @@ import { CONTACT_EMAIL, PHONE_NUMBER } from './schemas';
 
 export const LEGAL = {
   brand: 'MilQuuFresh',
-  // TODO(owner): confirm the registered name, address and grievance officer.
+  // Confirmed by the owner on 31 December 2026.
   legalName: 'MilQuuFresh (proprietor: Sudarshan Aher)',
   address: 'Lakhani Centrium, Sector 15, CBD Belapur, Navi Mumbai, Maharashtra 400614, India',
   grievanceOfficer: 'Sudarshan Aher',
