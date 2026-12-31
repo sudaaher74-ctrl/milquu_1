@@ -6,6 +6,7 @@ import { Users, UserPlus, UserCheck, Star, Search, ChevronLeft, ChevronRight } f
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import ExportButton from '../../components/admin/ExportButton';
 import { ChartGradients, GlassTooltip, GlowingDot } from '../../components/admin/charts/PremiumChart.jsx';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
 const PAGE_SIZE = 25;
 const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -38,6 +39,7 @@ const Customers = () => {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [confirmingWallet, setConfirmingWallet] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [walletForm, setWalletForm] = useState({ amount: '', type: 'credit', description: 'Manual Recharge' });
 
@@ -71,10 +73,7 @@ const Customers = () => {
     setSearch(searchInput.trim());
   };
 
-  const handleWalletSubmit = async (e) => {
-    e.preventDefault();
-    const verb = walletForm.type === 'credit' ? 'Add' : 'Deduct';
-    if (!window.confirm(`${verb} ₹${walletForm.amount} ${walletForm.type === 'credit' ? 'to' : 'from'} ${selectedCustomer.name}'s wallet? This is recorded in the audit log.`)) return;
+  const changeWallet = async () => {
     try {
       await api.post('/api/admin/wallets/transaction', {
         userId: selectedCustomer._id,
@@ -284,7 +283,7 @@ const Customers = () => {
           <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md mx-4">
             <h2 id="wallet-title" className="text-xl font-bold text-milquu-dark mb-1">Manage wallet</h2>
             <p className="text-sm text-gray-500 mb-6">Customer: <span className="font-bold">{selectedCustomer.name}</span> | Balance: <span className="font-bold text-milquu-blue">{rupees(selectedCustomer.walletBalance)}</span></p>
-            <form onSubmit={handleWalletSubmit} className="space-y-4">
+            <form onSubmit={(e) => { e.preventDefault(); setConfirmingWallet(true); }} className="space-y-4">
               <fieldset>
                 <legend className="block text-sm font-semibold text-gray-700 mb-1">Transaction type</legend>
                 <div className="flex space-x-4">
@@ -315,6 +314,16 @@ const Customers = () => {
             </form>
           </div>
         </div>
+      )}
+      {confirmingWallet && selectedCustomer && (
+        <ConfirmDialog
+          title={`${walletForm.type === 'credit' ? 'Add' : 'Deduct'} ₹${walletForm.amount} ${walletForm.type === 'credit' ? 'to' : 'from'} ${selectedCustomer.name}'s wallet?`}
+          confirmLabel={walletForm.type === 'credit' ? `Add ₹${walletForm.amount}` : `Deduct ₹${walletForm.amount}`}
+          onConfirm={changeWallet}
+          onClose={() => setConfirmingWallet(false)}
+        >
+          Reason: {walletForm.description}. This is saved in the wallet history and the audit log.
+        </ConfirmDialog>
       )}
     </div>
   );

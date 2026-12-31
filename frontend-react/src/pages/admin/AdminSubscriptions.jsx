@@ -4,6 +4,7 @@ import api from '../../utils/api.js';
 import { Users, CalendarCheck, AlertCircle, Search, Filter, IndianRupee, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import ExportButton from '../../components/admin/ExportButton';
 import toast from '../../utils/toast';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
 const PAGE_SIZE = 25;
 const STATUSES = ['Active', 'Pending', 'Paused', 'Cancelled'];
@@ -127,9 +128,9 @@ const AdminSubscriptions = () => {
     setIsManageModalOpen(true);
   };
 
+  const [cancelling, setCancelling] = useState(false);
   const handleUpdateStatus = async (status) => {
     if (!selectedSub) return;
-    if (status === 'Cancelled' && !window.confirm(`Cancel ${selectedSub.name || 'this'} plan? Deliveries stop from tomorrow.`)) return;
     try {
       await api.put(`/api/subscriptions/${selectedSub.id}`, { status });
       toast(`Subscription marked as ${status}`);
@@ -359,7 +360,7 @@ const AdminSubscriptions = () => {
                 Pause Delivery
               </button>
               <button 
-                onClick={() => handleUpdateStatus('Cancelled')}
+                onClick={() => setCancelling(true)}
                 className="py-2 col-span-2 border border-red-200 bg-red-50 text-red-700 font-medium rounded-lg hover:bg-red-100 transition-colors"
               >
                 Cancel Subscription
@@ -376,6 +377,16 @@ const AdminSubscriptions = () => {
             </div>
           </div>
         </div>
+      )}
+      {cancelling && selectedSub && (
+        <ConfirmDialog
+          title={`Cancel ${selectedSub.name || 'this'} plan?`}
+          confirmLabel="Cancel plan"
+          onConfirm={() => handleUpdateStatus('Cancelled')}
+          onClose={() => setCancelling(false)}
+        >
+          {selectedSub.product}. Deliveries stop from tomorrow.
+        </ConfirmDialog>
       )}
     </div>
   );
