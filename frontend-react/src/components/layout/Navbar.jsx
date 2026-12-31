@@ -29,6 +29,7 @@ const Navbar = ({ notice }) => {
   const navLinks = [
     { name: t('nav.home', 'Home'), href: '/' },
     { name: t('nav.products', 'Products'), href: '/products' },
+    { name: t('nav.blog', 'Blog'), href: '/blog' },
     { name: t('nav.aboutUs', 'About Us'), href: '/about-us' },
     { name: t('nav.contact', 'Contact Us'), href: '/contact' },
     { name: t('nav.subscriptions', 'Subscriptions'), href: '/subscribe' },
