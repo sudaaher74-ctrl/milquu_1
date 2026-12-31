@@ -2,13 +2,11 @@
 // page's full text into its static HTML, so search engines and AI assistants
 // that don't run JavaScript can read it.
 import { prerender } from 'react-dom/static';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { routes } from './router.jsx';
 import { CartProvider } from './context/CartProvider.jsx';
 import { AuthProvider } from './context/AuthProvider.jsx';
-import BatchSoldOut from './pages/BatchSoldOut';
 import './i18n';
 
 export async function render(path) {
@@ -31,7 +29,3 @@ export async function render(path) {
   if (errors.length) throw errors[0];
   return html;
 }
-
-/** The sold-out screen as plain markup, for phones to show before the code arrives. */
-export const renderSoldOut = () =>
-  renderToStaticMarkup(<MemoryRouter><div className="font-sans"><BatchSoldOut onExploreSite={() => {}} /></div></MemoryRouter>);

@@ -1,16 +1,14 @@
 import LaunchNotice from './components/layout/LaunchNotice';
 import { useBeforeOpening } from './utils/launch';
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { Outlet, useLocation, useNavigate, ScrollRestoration } from 'react-router-dom';
 import { eventBus } from './utils/eventBus';
-import api from './utils/api';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import FloatingWhatsApp from './components/layout/FloatingWhatsApp';
 import FloatingCartIsland from './components/layout/FloatingCartIsland';
 import MobileNav from './components/layout/MobileNav';
 import InstallPwaPrompt from './components/layout/InstallPwaPrompt';
-import BatchSoldOut from './pages/BatchSoldOut';
 import { trackPageView } from './utils/analytics';
 import SEOHead from './components/seo/SEOHead';
 
@@ -77,45 +75,6 @@ export default function AppLayout() {
   // global one would otherwise render on top of it at the same position.
   const isHome = location.pathname === '/';
 
-  // Sold-out waitlist overlay is shown ONLY on the homepage (/) as a
-  // dismissible modal over the live page, never replacing inner SEO/product/blog
-  // pages and never blocking initial paint.
-  const [soldOutMode, setSoldOutMode] = useState(false);
-  const [exploringSite, setExploringSite] = useState(() => {
-    try {
-      return sessionStorage.getItem('milquu_explore_site') === '1';
-    } catch {
-      return false;
-    }
-  });
-
-  const handleExploreSite = () => {
-    setExploringSite(true);
-    try {
-      sessionStorage.setItem('milquu_explore_site', '1');
-    } catch {
-      // ignore storage errors
-    }
-  };
-
-  useEffect(() => {
-    if (!isHome || exploringSite) return;
-    let active = true;
-    api
-      .get('/api/waitlist/status')
-      .then((res) => {
-        if (active && typeof res.data?.soldOutMode === 'boolean') {
-          setSoldOutMode(res.data.soldOutMode);
-        }
-      })
-      .catch(() => {
-        // Keep homepage visible if API is waking up
-      });
-    return () => {
-      active = false;
-    };
-  }, [isHome, exploringSite]);
-
   useEffect(() => {
     const handleUnauthorized = () => {
       if (location.pathname.startsWith('/chatbot')) {
@@ -142,9 +101,6 @@ export default function AppLayout() {
   return (
     <div className="font-sans">
       <ScrollRestoration />
-      {isHome && soldOutMode && !exploringSite && (
-        <BatchSoldOut asModal onExploreSite={handleExploreSite} />
-      )}
       {(isAdmin || isDelivery || isChatbot) && <SEOHead title="MilQuuFresh Staff" description="MilQuuFresh staff area." robots="noindex, nofollow" />}
       {!hideLayout && <Navbar notice={beforeOpening && <LaunchNotice />} />}
       

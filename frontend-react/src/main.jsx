@@ -1,6 +1,5 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { flushSync } from 'react-dom'
 import './fonts.css'
 import './index.css'
 import { RouterProvider, createBrowserRouter, matchRoutes } from 'react-router-dom'
@@ -78,12 +77,6 @@ Promise.race([
   new Promise((resolve) => setTimeout(resolve, 4000)),
 ]).then(() => {
   document.documentElement.classList.add('app-ready');
-  const copy = document.getElementById('sold-out-first');
-  if (copy) {
-    flushSync(mount); // draw the working screen first, so the swap can't be seen
-    copy.remove();
-  } else {
-    mount();
-  }
+  mount();
   firstPageShown();
 });
