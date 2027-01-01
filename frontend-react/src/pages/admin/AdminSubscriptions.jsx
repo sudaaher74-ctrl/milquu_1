@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../utils/api.js';
-import { Users, CalendarCheck, AlertCircle, Search, Filter, IndianRupee, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Users, CalendarCheck, AlertCircle, Search, Filter, IndianRupee, Clock, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import ExportButton from '../../components/admin/ExportButton';
 import toast from '../../utils/toast';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
@@ -129,6 +129,24 @@ const AdminSubscriptions = () => {
   };
 
   const [cancelling, setCancelling] = useState(false);
+  const [deliverTarget, setDeliverTarget] = useState(null);
+  const [deliveringId, setDeliveringId] = useState('');
+
+  const handleMarkDelivered = async () => {
+    if (!deliverTarget) return;
+    setDeliveringId(deliverTarget.id);
+    try {
+      const { data } = await api.post(`/api/subscriptions/${deliverTarget.id}/deliver`);
+      toast.success(data?.message || `Marked delivered for ${deliverTarget.name}`);
+      setDeliverTarget(null);
+      fetchSubscriptions();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not mark delivered');
+    } finally {
+      setDeliveringId('');
+    }
+  };
+
   const handleUpdateStatus = async (status) => {
     if (!selectedSub) return;
     try {
@@ -234,10 +252,19 @@ const AdminSubscriptions = () => {
                   <td className="px-6 py-4">
                     <p className="text-sm font-bold text-milquu-dark">{sub.name}</p>
                     <p className="text-xs text-gray-400">{sub.phone || sub.subscriptionId || sub.id}</p>
+                    {typeof sub.walletBalance === 'number' && (
+                      <p className={`text-[11px] font-semibold mt-0.5 ${
+                        sub.dailyAmount > 0 && sub.walletBalance < sub.dailyAmount ? 'text-red-600' : 'text-emerald-700'
+                      }`}>
+                        Wallet: ₹{sub.walletBalance.toLocaleString('en-IN')}
+                      </p>
+                    )}
                   </td>
                   <td className="px-6 py-4">
                     <p className="text-sm font-medium text-gray-800">{sub.product}</p>
-                    <p className="text-xs text-gray-500">Qty: {sub.qty}</p>
+                    <p className="text-xs text-gray-500">
+                      Qty: {sub.qty}{sub.dailyAmount > 0 ? ` · ₹${sub.dailyAmount}/day` : ''}
+                    </p>
                   </td>
                   <td className="px-6 py-4">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800">
@@ -256,7 +283,26 @@ const AdminSubscriptions = () => {
                     {sub.pausedUntil && <p className="text-xs text-gray-400">Until {sub.pausedUntil}</p>}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => openManageModal(sub)} className="text-milquu-blue text-sm font-medium hover:underline">Manage</button>
+                    <div className="inline-flex items-center justify-end gap-2">
+                      {sub.status === 'Active' && (
+                        sub.deliveredToday ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <CheckCircle2 size={13} /> Delivered
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={deliveringId === sub.id}
+                            onClick={() => setDeliverTarget(sub)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white transition-colors cursor-pointer"
+                          >
+                            <CheckCircle2 size={13} />
+                            {deliveringId === sub.id ? 'Saving...' : 'Mark Delivered'}
+                          </button>
+                        )
+                      )}
+                      <button onClick={() => openManageModal(sub)} className="text-milquu-blue text-sm font-medium hover:underline cursor-pointer">Manage</button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -386,6 +432,23 @@ const AdminSubscriptions = () => {
           onClose={() => setCancelling(false)}
         >
           {selectedSub.product}. Deliveries stop from tomorrow.
+        </ConfirmDialog>
+      )}
+      {deliverTarget && (
+        <ConfirmDialog
+          title={`Mark today's milk delivered for ${deliverTarget.name}?`}
+          confirmLabel={deliverTarget.paidToday ? 'Mark Delivered' : `Deliver & Deduct ₹${deliverTarget.dailyAmount || 0}`}
+          onConfirm={handleMarkDelivered}
+          onClose={() => setDeliverTarget(null)}
+        >
+          {deliverTarget.paidToday ? (
+            <>Today&apos;s delivery ({deliverTarget.product}) is already paid from the customer&apos;s wallet. Confirming marks it Delivered with no extra deduction.</>
+          ) : (
+            <>
+              <strong>{deliverTarget.product}</strong> (Qty: {deliverTarget.qty}) — <strong>₹{deliverTarget.dailyAmount || 0}</strong> will be deducted from {deliverTarget.name}&apos;s wallet
+              {typeof deliverTarget.walletBalance === 'number' ? ` (Current wallet balance: ₹${deliverTarget.walletBalance.toLocaleString('en-IN')})` : ''}.
+            </>
+          )}
         </ConfirmDialog>
       )}
     </div>
