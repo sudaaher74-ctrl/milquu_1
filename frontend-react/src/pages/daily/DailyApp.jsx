@@ -7,7 +7,6 @@ import { useDaily } from './DailyContext';
 import { Toast } from './ui';
 import InstallPwaPrompt from '../../components/layout/InstallPwaPrompt';
 import LaunchNotice from '../../components/layout/LaunchNotice';
-import LaunchWelcomeModal from '../../components/home/LaunchWelcomeModal';
 import { useBeforeOpening } from '../../utils/launch';
 import './daily.css';
 
@@ -54,7 +53,6 @@ export default function DailyApp() {
   return (
     <div className="mq-app">
       <SEOHead title={getAppPageTitle(pathname)} description="Order milk and dairy, and manage your MilQuuFresh plan." robots="noindex, follow" />
-      <LaunchWelcomeModal />
       <DailyProvider>
         <Shell />
       </DailyProvider>
