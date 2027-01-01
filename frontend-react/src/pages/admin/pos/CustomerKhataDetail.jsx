@@ -156,8 +156,21 @@ export default function CustomerKhataDetail({ customerId: propCustomerId, onBack
         if (cancelled || !Array.isArray(data)) return;
         const milk = data
           .filter((p) => (p.category || '').toLowerCase() === 'milk' || (p.name || '').toLowerCase().includes('milk'))
-          .map((p) => ({ name: p.name, price: Number(p.price) || 0 }));
-        setCatalogMilk(milk);
+          .map((p) => ({
+            name: p.name,
+            price: Number(p.price) || 0,
+            shopOnly: Boolean(p.shopOnly),
+          }));
+        // Ensure shop pouch milk options are always available and listed first
+        const missingPouches = FALLBACK_MILK_PRODUCTS.filter(
+          (fb) => !milk.some((m) => m.name.trim().toLowerCase() === fb.name.toLowerCase())
+        ).map((fb) => ({ ...fb, shopOnly: true }));
+        const combined = [...missingPouches, ...milk].sort((a, b) => {
+          const aPouch = a.shopOnly || a.name.toLowerCase().includes('pouch');
+          const bPouch = b.shopOnly || b.name.toLowerCase().includes('pouch');
+          return Number(bPouch) - Number(aPouch);
+        });
+        setCatalogMilk(combined);
       })
       .catch((err) => console.error('Failed to load milk prices:', err));
     return () => { cancelled = true; };

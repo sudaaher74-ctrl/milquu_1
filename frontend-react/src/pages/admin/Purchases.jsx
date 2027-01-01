@@ -908,6 +908,7 @@ const Purchases = () => {
         isModalOpen={isModalOpen}
         marginPercentage={marginPercentage}
         products={products}
+        onRefreshProducts={fetchData}
         setEditingId={setEditingId}
         setFormData={setFormData}
         setIsModalOpen={setIsModalOpen}

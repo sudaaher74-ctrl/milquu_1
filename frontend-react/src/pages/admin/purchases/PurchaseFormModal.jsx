@@ -1,4 +1,30 @@
-import { X, Landmark } from 'lucide-react';
+import { useState } from 'react';
+import { X, Landmark, Plus } from 'lucide-react';
+import api from '../../../utils/api';
+import toast from '../../../utils/toast';
+
+const SHOP_POUCH_PRESETS = [
+  {
+    name: 'Cow Milk (Pouch)',
+    category: 'milk',
+    unit: '1 Litre',
+    price: 66,
+    purchasePrice: 56,
+    stock: 0,
+    shopOnly: true,
+    image: '/img/products/cow-milk-pouch.webp',
+  },
+  {
+    name: 'Buffalo Milk (Pouch)',
+    category: 'milk',
+    unit: '1 Litre',
+    price: 72,
+    purchasePrice: 60,
+    stock: 0,
+    shopOnly: true,
+    image: '/img/products/buffalo-milk-pouch.webp',
+  },
+];
 
 // Extracted from Purchases.jsx. Receives the page state and
 // handlers it uses as props of the same name.
@@ -11,6 +37,7 @@ const PurchaseFormModal = ({
   handleSavePurchase,
   isModalOpen,
   marginPercentage,
+  onRefreshProducts,
   products,
   setEditingId,
   setFormData,
@@ -18,8 +45,41 @@ const PurchaseFormModal = ({
   financiers = [],
   purchaseSubmitting = false
 }) => {
+  const [addingPouchName, setAddingPouchName] = useState('');
   const selectedFinancier = financiers?.find(f => f._id === formData.financierId) || financiers?.[0];
   const effectivePaid = Number(formData.paidAmount) || (formData.status === 'Paid' ? computedTotalCost : 0);
+
+  const sortedProducts = [...(products || [])].sort((a, b) => {
+    const aPouch = Boolean(a.shopOnly) || (a.name || '').toLowerCase().includes('pouch');
+    const bPouch = Boolean(b.shopOnly) || (b.name || '').toLowerCase().includes('pouch');
+    return Number(bPouch) - Number(aPouch);
+  });
+
+  const missingShopPouches = SHOP_POUCH_PRESETS.filter(
+    (preset) => !sortedProducts.some((p) => (p.name || '').trim().toLowerCase() === preset.name.toLowerCase())
+  );
+
+  const handleQuickAddPouch = async (preset) => {
+    setAddingPouchName(preset.name);
+    try {
+      await api.post('/api/products', preset);
+      toast.success(`Added "${preset.name}" (Shop Only — hidden from website)`);
+      if (typeof onRefreshProducts === 'function') {
+        await onRefreshProducts();
+      }
+      setFormData((prev) => ({
+        ...prev,
+        productName: preset.name,
+        rate: String(preset.purchasePrice),
+        sellingPrice: String(preset.price),
+      }));
+    } catch (err) {
+      console.error('Error adding shop pouch product:', err);
+      toast.error(err?.response?.data?.message || `Could not add ${preset.name}`);
+    } finally {
+      setAddingPouchName('');
+    }
+  };
 
   return (
     <>
@@ -124,8 +184,10 @@ const PurchaseFormModal = ({
                     className="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-milquu-blue"
                   >
                     <option value="" disabled>Select from products catalog</option>
-                    {products.map((p) => (
-                      <option key={p._id} value={p.name}>{p.name}</option>
+                    {sortedProducts.map((p) => (
+                      <option key={p._id} value={p.name}>
+                        {p.name}{p.shopOnly ? ' (Shop Only)' : ''}
+                      </option>
                     ))}
                   </select>
                   <input
@@ -136,6 +198,23 @@ const PurchaseFormModal = ({
                     className="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-milquu-blue"
                   />
                 </div>
+                {missingShopPouches.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-medium text-emerald-800">Quick-add Shop Pouch Milk:</span>
+                    {missingShopPouches.map((preset) => (
+                      <button
+                        key={preset.name}
+                        type="button"
+                        disabled={addingPouchName === preset.name}
+                        onClick={() => handleQuickAddPouch(preset)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                      >
+                        <Plus size={12} />
+                        <span>{addingPouchName === preset.name ? 'Adding...' : preset.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {formData.productName && (
                   products.some((p) => p.name.toLowerCase() === formData.productName.trim().toLowerCase())
                     ? <p className="text-xs text-emerald-700 mt-1">This will be added to {formData.productName}&apos;s stock.</p>

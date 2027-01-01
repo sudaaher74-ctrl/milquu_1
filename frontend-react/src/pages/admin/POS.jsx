@@ -18,6 +18,34 @@ import RecycleBinModal from './pos/RecycleBinModal';
 import { DAIRY_KHATA_BANK_DETAILS } from '../../utils/khataPaymentConfig';
 import toast from '../../utils/toast';
 
+const SHOP_POUCH_PRESETS = [
+  {
+    name: 'Cow Milk (Pouch)',
+    category: 'milk',
+    unit: '1 Litre',
+    price: 66,
+    purchasePrice: 56,
+    stock: 0,
+    shopOnly: true,
+    image: '/img/products/cow-milk-pouch.webp',
+  },
+  {
+    name: 'Buffalo Milk (Pouch)',
+    category: 'milk',
+    unit: '1 Litre',
+    price: 72,
+    purchasePrice: 60,
+    stock: 0,
+    shopOnly: true,
+    image: '/img/products/buffalo-milk-pouch.webp',
+  },
+];
+
+const isShopPouchProduct = (product) => {
+  if (!product) return false;
+  return Boolean(product.shopOnly) || (product.name || '').toLowerCase().includes('pouch');
+};
+
 const POS = () => {
   // Navigation Tab State — default to 'credit' (All Shop Customers directory first)
   const [activeTab, setActiveTab] = useState('credit'); // 'credit' | 'terminal'
@@ -25,6 +53,8 @@ const POS = () => {
 
   // Products & Cart State
   const [products, setProducts] = useState([]);
+  const [posProductFilter, setPosProductFilter] = useState('all'); // 'pouch' | 'all'
+  const [addingPouchName, setAddingPouchName] = useState('');
   const [cart, setCart] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [barcodeInput, setBarcodeInput] = useState('');
@@ -144,16 +174,38 @@ const POS = () => {
   const fetchProducts = async () => {
     try {
       const { data } = await api.get('/api/products?all=1');
-      setProducts(data.map(p => ({
+      const mapped = (Array.isArray(data) ? data : []).map(p => ({
         id: p._id,
         name: p.name,
         price: p.price,
+        purchasePrice: p.purchasePrice || 0,
+        unit: p.unit || '',
+        stock: p.onHand ?? p.stock ?? 0,
+        shopOnly: Boolean(p.shopOnly),
         barcode: p.barcode || p._id,
         image: p.image,
         category: p.category || 'Dairy',
-      })));
+      }));
+      // Always pin Shop Pouch / shop-only products to the top of Shop POS
+      mapped.sort((a, b) => Number(isShopPouchProduct(b)) - Number(isShopPouchProduct(a)));
+      setProducts(mapped);
     } catch (err) {
       console.error('Error fetching products:', err);
+      toast.error(err?.response?.data?.message || 'Failed to load shop products');
+    }
+  };
+
+  const handleQuickAddPouchProduct = async (preset) => {
+    setAddingPouchName(preset.name);
+    try {
+      await api.post('/api/products', preset);
+      toast.success(`Added "${preset.name}" (Shop Only — hidden from website)`);
+      await fetchProducts();
+    } catch (err) {
+      console.error('Error adding shop pouch milk:', err);
+      toast.error(err?.response?.data?.message || `Could not add ${preset.name}`);
+    } finally {
+      setAddingPouchName('');
     }
   };
 
@@ -399,7 +451,13 @@ const POS = () => {
   };
 
   const { subtotal, total } = calculateTotals();
-  const filteredProducts = products.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const missingShopPouches = SHOP_POUCH_PRESETS.filter(
+    (preset) => !products.some((p) => p.name.trim().toLowerCase() === preset.name.toLowerCase())
+  );
+  const filteredProducts = products.filter((p) => {
+    if (posProductFilter === 'pouch' && !isShopPouchProduct(p)) return false;
+    return p.name.toLowerCase().includes(searchTerm.toLowerCase());
+  });
 
   // Autocomplete matching customers
   const matchingCustomers = customerList.filter(c => {
@@ -931,6 +989,21 @@ const POS = () => {
             )}
           </button>
 
+          <button
+            onClick={() => {
+              setActiveTab('terminal');
+              setSelectedKhataCustomerForDetail(null);
+            }}
+            className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'terminal' && !selectedKhataCustomerForDetail
+                ? 'bg-[#111111] text-white shadow-2xs'
+                : 'bg-white border border-black/5 text-stone-600 hover:bg-stone-100'
+            }`}
+          >
+            <Calculator size={14} />
+            <span>POS Billing</span>
+          </button>
+
           {/* Quick Add Regular Customer Button */}
           <button
             onClick={() => setShowAddCustomerModal(true)}
@@ -950,7 +1023,7 @@ const POS = () => {
                   customerPhone: selectedCustomer.phone || ''
                 }));
               }
-              const milkProd = products.find(isMilkProduct) || products[0];
+              const milkProd = products.find(isShopPouchProduct) || products.find(isMilkProduct) || products[0];
               if (milkProd) {
                 setDailyRegisterData(prev => ({
                   ...prev,
@@ -1013,9 +1086,9 @@ const POS = () => {
           {/* Left Side: Products Catalog & Scanner */}
           <div className="flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             
-            {/* Top Bar: Search & Barcode */}
-            <div className="p-4 border-b border-gray-100 bg-gray-50 flex gap-4">
-              <div className="relative flex-1">
+            {/* Top Bar: Search, Filter & Barcode */}
+            <div className="p-4 border-b border-gray-100 bg-gray-50 flex flex-wrap gap-3 items-center">
+              <div className="relative flex-1 min-w-[200px]">
                 <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <input 
                   type="text" 
@@ -1025,7 +1098,31 @@ const POS = () => {
                   className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-milquu-blue shadow-sm bg-white"
                 />
               </div>
-              <form onSubmit={handleBarcodeSubmit} className="relative w-64">
+              <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPosProductFilter('pouch')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    posProductFilter === 'pouch'
+                      ? 'bg-emerald-600 text-white shadow-2xs'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  Pouch Milk (Shop)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPosProductFilter('all')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    posProductFilter === 'all'
+                      ? 'bg-[#111111] text-white shadow-2xs'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  All Products
+                </button>
+              </div>
+              <form onSubmit={handleBarcodeSubmit} className="relative w-56">
                 <Barcode size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <input 
                   type="text" 
@@ -1038,10 +1135,42 @@ const POS = () => {
             </div>
 
             {/* Product Grid */}
-            <div className="flex-1 overflow-y-auto p-4 bg-gray-50/50">
+            <div className="flex-1 overflow-y-auto p-4 bg-gray-50/50 space-y-4">
+              {missingShopPouches.length > 0 && (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-emerald-950">
+                      Shop Pouch Milk not added to catalog yet
+                    </p>
+                    <p className="text-[11px] text-emerald-800 mt-0.5">
+                      Add pouch milk for Shop POS &amp; Purchases. It stays marked <strong>Shop Only</strong> and will never appear on the public website.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    {missingShopPouches.map((preset) => (
+                      <button
+                        key={preset.name}
+                        type="button"
+                        disabled={addingPouchName === preset.name}
+                        onClick={() => handleQuickAddPouchProduct(preset)}
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                      >
+                        <Plus size={14} />
+                        <span>
+                          {addingPouchName === preset.name
+                            ? 'Adding...'
+                            : `Add ${preset.name} (₹${preset.price}/L)`}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                 {filteredProducts.map(product => {
                   const isMilk = isMilkProduct(product);
+                  const isPouch = isShopPouchProduct(product);
                   const cart1L = cart.find(i => i.id === `${product.id}-1L` || (!isMilk && i.id === product.id));
                   const cart500 = cart.find(i => i.id === `${product.id}-500ml`);
                   const nonMilkCart = !isMilk && cart.find(i => i.id === product.id);
@@ -1049,8 +1178,15 @@ const POS = () => {
                   return (
                     <div 
                       key={product.id}
-                      className="relative bg-white p-3 rounded-2xl border border-gray-200 shadow-xs hover:shadow-md hover:border-milquu-blue/60 transition-all flex flex-col items-center text-center group"
+                      className={`relative bg-white p-3 rounded-2xl border shadow-xs hover:shadow-md hover:border-milquu-blue/60 transition-all flex flex-col items-center text-center group ${
+                        isPouch ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-gray-200'
+                      }`}
                     >
+                      {isPouch && (
+                        <span className="absolute top-2 left-2 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md z-10">
+                          Shop Pouch
+                        </span>
+                      )}
                       {/* Active in-bill badges */}
                       <div className="absolute top-2 right-2 flex flex-col gap-1 items-end z-10">
                         {isMilk && cart1L && (

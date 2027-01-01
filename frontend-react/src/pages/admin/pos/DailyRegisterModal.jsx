@@ -139,8 +139,9 @@ const DailyRegisterModal = ({ customerList, dailyRegisterData, handleDailyRegist
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Select Milk Variant</label>
               <div className="grid grid-cols-2 gap-2 mb-2">
-                {products.filter(isMilkProduct).slice(0, 4).map((p) => {
+                {products.filter(isMilkProduct).map((p) => {
                   const isSelected = dailyRegisterData.productId === p.id;
+                  const isPouch = Boolean(p.shopOnly) || (p.name || '').toLowerCase().includes('pouch');
                   return (
                     <button
                       key={p.id}
@@ -158,10 +159,19 @@ const DailyRegisterModal = ({ customerList, dailyRegisterData, handleDailyRegist
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
                           ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-500'
-                          : 'border-gray-200 hover:border-gray-300 bg-white'
+                          : isPouch
+                            ? 'border-emerald-200 hover:border-emerald-400 bg-emerald-50/30'
+                            : 'border-gray-200 hover:border-gray-300 bg-white'
                       }`}
                     >
-                      <p className="text-xs font-bold text-gray-800 leading-tight">{p.name}</p>
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="text-xs font-bold text-gray-800 leading-tight">{p.name}</p>
+                        {isPouch && (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">
+                            Pouch
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[11px] text-gray-500 font-mono mt-0.5">Base: ₹{p.price} / L</p>
                     </button>
                   );
