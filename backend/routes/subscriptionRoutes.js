@@ -476,6 +476,7 @@ router.get('/today-orders', protect, staffUp, async (req, res) => {
       .skip((page - 1) * limit)
       .limit(limit)
       .populate('items.product', 'name image')
+      .populate('user', 'name walletBalance')
       .lean();
 
     const todayDeliveries = candidates.filter((sub) => isDeliveryDay(sub, startOfToday));
@@ -483,8 +484,7 @@ router.get('/today-orders', protect, staffUp, async (req, res) => {
     const cutoff = new Date(startOfToday.getTime() - 2 * 60 * 60 * 1000);
 
     const todayOrders = await Order.find({
-      isDelivered: false,
-      deliveryStatus: { $ne: 'Cancelled' },
+      deliveryStatus: { $nin: ['Cancelled', 'Failed'] },
       $or: [
         { scheduledDeliveryDate: { $gte: startOfToday, $lte: endOfToday } },
         { scheduledDeliveryDate: null, createdAt: { $gte: cutoff, $lte: endOfToday } },
@@ -503,17 +503,25 @@ router.get('/today-orders', protect, staffUp, async (req, res) => {
     const standaloneOrders = [];
     for (const order of todayOrders) {
       if (order.subscription) ordersBySubscription.set(String(order.subscription), order);
-      else standaloneOrders.push(order);
+      else if (!order.isDelivered) standaloneOrders.push(order);
     }
 
     const subResults = todayDeliveries.map(sub => {
       const generated = ordersBySubscription.get(String(sub._id));
+      const itemPaise = sumItemsPaise(sub.items || []);
+      const dailyPaise = itemPaise > 0
+        ? itemPaise
+        : (sub.dailyTotal ? toPaise(sub.dailyTotal) : (sub.monthlyTotal ? Math.round(toPaise(sub.monthlyTotal) / 30) : 0));
       return {
         ...sub,
+        isSubscription: true,
+        dailyAmount: toRupees(dailyPaise),
+        walletBalance: sub.user && typeof sub.user.walletBalance === 'number' ? sub.user.walletBalance : null,
         assignedStaffInfo: staffList.find(s => s._id.toString() === (sub.assignedStaff || '').toString()) || null,
         // Present when tonight's engine run has already produced the order.
         orderId: generated?._id || null,
         isPaid: generated?.isPaid ?? false,
+        deliveredToday: Boolean(generated?.isDelivered),
         deliveryStatus: generated?.deliveryStatus || null
       };
     });

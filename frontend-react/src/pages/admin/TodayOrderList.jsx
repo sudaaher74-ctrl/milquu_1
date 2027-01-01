@@ -1,29 +1,55 @@
 import { scheduleRequest } from '../../utils/scheduleRequest';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../../utils/api.js';
 import { motion } from 'framer-motion';
-import { RefreshCw, Download, Users, Package, Clock, CheckCircle } from 'lucide-react';
+import { RefreshCw, Download, Users, Package, Clock, CheckCircle, CheckCircle2 } from 'lucide-react';
 import { generateDeliveryReportPDF } from '../../utils/reportUtils.js';
+import toast from '../../utils/toast';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
+
+const getIstDateKey = (offsetDays = 0) => {
+  const istMs = Date.now() + 5.5 * 60 * 60 * 1000 + offsetDays * 24 * 60 * 60 * 1000;
+  return new Date(istMs).toISOString().slice(0, 10);
+};
 
 const TodayOrderList = () => {
+  const [dayMode, setDayMode] = useState('today'); // 'today' | 'tomorrow'
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [assigningId, setAssigningId] = useState(null);
   const [filterStaff, setFilterStaff] = useState('All');
+  const [deliverTarget, setDeliverTarget] = useState(null);
+  const [deliveringId, setDeliveringId] = useState('');
 
-  const fetchTodayOrders = async () => {
+  const fetchTodayOrders = useCallback(async (mode = dayMode) => {
     setLoading(true);
     try {
-      const res = await api.get('/api/subscriptions/today-orders');
+      const dateParam = getIstDateKey(mode === 'tomorrow' ? 1 : 0);
+      const res = await api.get('/api/subscriptions/today-orders', { params: { date: dateParam } });
       setData(res.data);
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
     }
-  };
+  }, [dayMode]);
 
-  useEffect(() => scheduleRequest(fetchTodayOrders), []);
+  useEffect(() => scheduleRequest(() => fetchTodayOrders(dayMode)), [dayMode, fetchTodayOrders]);
+
+  const handleMarkDelivered = async () => {
+    if (!deliverTarget) return;
+    setDeliveringId(deliverTarget._id);
+    try {
+      const { data: resData } = await api.post(`/api/subscriptions/${deliverTarget._id}/deliver`);
+      toast.success(resData?.message || `Marked delivered for ${deliverTarget.name}`);
+      setDeliverTarget(null);
+      await fetchTodayOrders(dayMode);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not mark delivered');
+    } finally {
+      setDeliveringId('');
+    }
+  };
 
   const handleAssignStaff = async (subId, staffId) => {
     setAssigningId(subId);
@@ -83,17 +109,41 @@ const TodayOrderList = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">📋 Today's Delivery List</h1>
+          <h1 className="text-3xl font-sans font-bold text-milquu-dark tracking-tight">
+            📋 {dayMode === 'tomorrow' ? "Tomorrow's" : "Today's"} Delivery List
+          </h1>
           <p className="text-gray-500 text-sm mt-1">
             {data
-              ? `${data.dayName}, ${data.date} · ${data.totalDeliveries} subscriptions to deliver`
+              ? `${data.dayName}, ${data.date} · ${data.totalDeliveries} deliveries scheduled`
               : 'Generating list from active subscriptions...'}
           </p>
         </div>
-        <button onClick={fetchTodayOrders}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors">
-          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1">
+            <button
+              type="button"
+              onClick={() => setDayMode('today')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                dayMode === 'today' ? 'bg-milquu-dark text-white' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Today ({getIstDateKey(0).slice(5)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setDayMode('tomorrow')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                dayMode === 'tomorrow' ? 'bg-milquu-dark text-white' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Tomorrow ({getIstDateKey(1).slice(5)})
+            </button>
+          </div>
+          <button onClick={() => fetchTodayOrders(dayMode)}
+            className="flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors cursor-pointer">
+            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh
+          </button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -192,6 +242,7 @@ const TodayOrderList = () => {
                     <th className="px-4 py-3 font-semibold">Slot</th>
                     {filterStaff === 'All' && <th className="px-4 py-3 font-semibold">Delivery Boy</th>}
                     <th className="px-4 py-3 font-semibold">Assign To</th>
+                    {dayMode === 'today' && <th className="px-4 py-3 font-semibold text-right">Status / Wallet</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -252,6 +303,29 @@ const TodayOrderList = () => {
                             ))}
                           </select>
                         </td>
+                        {dayMode === 'today' && (
+                          <td className="px-4 py-3 text-right">
+                            {sub.isSubscription ? (
+                              sub.deliveredToday ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <CheckCircle2 size={13} /> Delivered
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={deliveringId === sub._id}
+                                  onClick={() => setDeliverTarget(sub)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                  <CheckCircle2 size={13} />
+                                  {deliveringId === sub._id ? 'Saving...' : 'Mark Delivered'}
+                                </button>
+                              )
+                            ) : (
+                              <span className="text-xs text-gray-400">One-time</span>
+                            )}
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
@@ -260,6 +334,23 @@ const TodayOrderList = () => {
             </div>
           )}
         </motion.div>
+      )}
+      {deliverTarget && (
+        <ConfirmDialog
+          title={`Mark today's milk delivered for ${deliverTarget.name}?`}
+          confirmLabel={deliverTarget.isPaid ? 'Mark Delivered' : `Deliver & Deduct ₹${deliverTarget.dailyAmount || 0}`}
+          onConfirm={handleMarkDelivered}
+          onClose={() => setDeliverTarget(null)}
+        >
+          {deliverTarget.isPaid ? (
+            <>Today&apos;s delivery is already paid from the customer&apos;s wallet. Confirming marks it Delivered with no extra deduction.</>
+          ) : (
+            <>
+              <strong>₹{deliverTarget.dailyAmount || 0}</strong> will be deducted from {deliverTarget.name}&apos;s wallet
+              {typeof deliverTarget.walletBalance === 'number' ? ` (Current balance: ₹${deliverTarget.walletBalance.toLocaleString('en-IN')})` : ''}.
+            </>
+          )}
+        </ConfirmDialog>
       )}
     </div>
   );

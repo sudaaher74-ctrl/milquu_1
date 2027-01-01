@@ -255,7 +255,7 @@ export const createPurchase = async (req, res) => {
           }
         }
       } catch (err) {
-        console.error('Failed to record initial vendor payment:', err);
+        console.error('Failed to record initial vendor payment');
       }
     }
 
@@ -355,7 +355,7 @@ export const updatePurchase = async (req, res) => {
           }
         }
       } catch (err) {
-        console.error('Failed to record vendor payment on update:', err);
+        console.error('Failed to record vendor payment on update');
       }
     }
 
@@ -1016,7 +1016,7 @@ export const getPOSDaybookSummary = async (req, res) => {
       wastages
     });
   } catch (error) {
-    console.error('Error fetching POS daybook summary:', error);
+    console.error('Error fetching POS daybook summary');
     res.status(500).json({ message: 'Failed to fetch daybook summary', error: error.message });
   }
 };
@@ -1054,7 +1054,8 @@ export const getOrders = async (req, res) => {
         and.push({ $or: [{ name: pattern }, ...(digits.length >= 4 ? [{ phone: new RegExp(digits) }] : [])] });
       }
     }
-    if (['Website', 'App', 'POS'].includes(req.query.source)) query.orderSource = req.query.source;
+    if (req.query.source === 'Online') query.orderSource = { $ne: 'POS' };
+    else if (['Website', 'App', 'POS'].includes(req.query.source)) query.orderSource = req.query.source;
     if (req.query.payment === 'paid') query.isPaid = true;
     if (req.query.payment === 'unpaid') query.isPaid = false;
     if (req.query.delivery === 'delivered') query.isDelivered = true;
@@ -1117,7 +1118,18 @@ const orderEntryDateKey = (order) => {
 
 export const createOrder = async (req, res) => {
   try {
-    const orderData = { ...req.body };
+    if (req.body.orderSource && req.body.orderSource !== 'POS') {
+      return res.status(400).json({ message: 'Counter sales only' });
+    }
+    const { user, name, phone, orderItems, discount, paymentMethod, billingCycle, entryDate, notes } = req.body;
+    if (!Array.isArray(orderItems) || !orderItems.length || orderItems.length > 100 ||
+        (user && (typeof user !== 'string' || !await User.exists({ _id: user, role: 'user' })))) {
+      return res.status(400).json({ message: 'Check the customer and order items' });
+    }
+    if (!['Cash', 'Card', 'UPI', 'Credit'].includes(paymentMethod ?? 'Cash')) {
+      return res.status(400).json({ message: 'Invalid counter payment method' });
+    }
+    const orderData = { user, name, phone, orderItems, discount, paymentMethod: paymentMethod ?? 'Cash', billingCycle, entryDate, notes, orderSource: 'POS' };
 
     if (orderData.orderSource === 'POS') {
       const entryDate = entryDateToTimestamp(
@@ -1159,7 +1171,7 @@ export const createOrder = async (req, res) => {
           } catch {}
         }
 
-        // POS is admin-only, and the shop sets its own rate (the daily milk
+        // The shop sets its own rate (the daily milk
         // register takes a per-customer price), so a valid price sent by the
         // admin is honoured; otherwise the catalogue price applies.
         const qty = Number(item.qty ?? item.quantity);
@@ -1174,7 +1186,6 @@ export const createOrder = async (req, res) => {
           const catalogPrice = (isMilk && isHalfLitre) ? Math.ceil(productDoc.price / 2) : productDoc.price;
           const effectivePrice = hasSentPrice ? sentPrice : catalogPrice;
           secureItems.push({
-            ...item,
             qty,
             product: productDoc._id,
             name: item.name || productDoc.name,
@@ -1187,7 +1198,6 @@ export const createOrder = async (req, res) => {
           // Graceful fallback for custom items
           const price = hasSentPrice ? sentPrice : 0;
           secureItems.push({
-            ...item,
             qty,
             product: undefined,
             name: item.name || 'Dairy Item',
@@ -1200,22 +1210,18 @@ export const createOrder = async (req, res) => {
       }
       orderData.orderItems = secureItems;
       const discount = Math.max(0, Number(orderData.discount) || 0);
-      orderData.totalPrice = Math.max(0, calculatedTotalPrice - discount);
+      if (!Number.isFinite(calculatedTotalPrice) || calculatedTotalPrice < 0 || !Number.isFinite(discount) ||
+          discount > calculatedTotalPrice) return res.status(400).json({ message: 'Invalid price or discount' });
+      orderData.totalPrice = roundMoney(calculatedTotalPrice - discount);
     }
 
     if (orderData.orderSource === 'POS') {
       // Auto-link or auto-create User for POS customer so daily entries always attach to account
       if (!orderData.user && (orderData.phone || orderData.name)) {
         try {
-          let existingUser = null;
-          if (orderData.phone && String(orderData.phone).trim()) {
-            existingUser = await User.findOne({ phone: normalisePhone(orderData.phone) });
-          }
-          if (!existingUser && orderData.name && String(orderData.name).trim()) {
-            existingUser = await User.findOne({
-              name: exactCaseInsensitive(orderData.name)
-            });
-          }
+          const existingUser = isValidPhone(orderData.phone)
+            ? await User.findOne({ role: 'user', phone: normalisePhone(orderData.phone) })
+            : null;
           if (existingUser) {
             orderData.user = existingUser._id;
             if (!orderData.phone && existingUser.phone) {
@@ -1238,7 +1244,7 @@ export const createOrder = async (req, res) => {
             orderData.user = savedUser._id;
           }
         } catch (userErr) {
-          console.error('Error auto-linking customer in POS:', userErr);
+          console.error('Error auto-linking customer in POS');
         }
       }
 
@@ -1272,7 +1278,7 @@ export const createOrder = async (req, res) => {
 
         // Auto-mark registered customer as credit customer
         if (orderData.user) {
-          await User.findByIdAndUpdate(orderData.user, {
+          await User.findOneAndUpdate({ _id: orderData.user, role: 'user' }, {
             isCreditCustomer: true,
             ...(cycle ? { billingCycle: cycle } : {})
           });
@@ -1284,20 +1290,6 @@ export const createOrder = async (req, res) => {
         orderData.deliveryStatus = 'Delivered';
         orderData.isDelivered = true;
         orderData.deliveredAt = new Date();
-      }
-    }
-
-    // Auto-assign delivery boy based on shipping area
-    if (orderData.shippingAddress && orderData.shippingAddress.city) {
-      const area = orderData.shippingAddress.city;
-      // Find an active delivery staff for this area
-      const staff = await DeliveryStaff.findOne({ 
-        area: exactCaseInsensitive(area), 
-        status: 'Active' 
-      });
-      
-      if (staff) {
-        orderData.deliveryStaff = staff._id;
       }
     }
 
@@ -1319,15 +1311,10 @@ export const updateOrder = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
+    if (order.orderSource !== 'POS') return res.status(409).json({ message: 'Only counter sales are editable here.' });
     const { qty, quantity, price, unit, productName, shift, date, notes, orderItems, totalPrice } = req.body;
 
-    // What a website or app customer paid is settled. Changing the bill under
-    // it would leave their money unaccounted for. Shop entries stay editable.
-    const changesBill = [qty, quantity, price, unit, productName, orderItems, totalPrice].some((v) => v !== undefined);
-    if (changesBill && order.isPaid && order.orderSource !== 'POS') {
-      return res.status(409).json({ message: 'This order is already paid. Refund the difference in Refunds, or cancel the order.' });
-    }
-
+    const changesBill = [qty, quantity, price, unit, productName, orderItems, totalPrice].some(value => value !== undefined);
     // Entries older than stock tracking never took any, so edits must not either
     const before = order.toObject();
     const tracked = before.orderItems.some((i) => i.stockQty != null);
@@ -1356,8 +1343,17 @@ export const updateOrder = async (req, res) => {
       order.totalPrice = Math.round(newQty * newPrice * 100) / 100;
     }
 
-    if (totalPrice !== undefined && totalPrice !== null) {
-      order.totalPrice = Number(totalPrice);
+    if (changesBill) {
+      if (!order.orderItems.length || order.orderItems.some(line =>
+        !Number.isFinite(line.qty) || line.qty <= 0 || !Number.isFinite(line.price) || line.price < 0)) {
+        return res.status(400).json({ message: 'Check the quantity and price of each item' });
+      }
+      const total = roundMoney(order.orderItems.reduce((sum, line) => sum + line.qty * line.price, 0) - (order.discount || 0));
+      if (!Number.isFinite(total) || total < (order.creditPaidAmount || 0) ||
+          (totalPrice != null && roundMoney(Number(totalPrice)) !== total)) {
+        return res.status(400).json({ message: 'The total must match the items and payments' });
+      }
+      order.totalPrice = total;
     }
 
     if (shift) {
@@ -1388,7 +1384,7 @@ export const updateOrder = async (req, res) => {
     }
     res.json(updated);
   } catch (error) {
-    console.error('Error updating order:', error);
+    console.error('Error updating order');
     res.status(500).json({ message: 'Failed to update order', error: error.message });
   }
 };
@@ -1405,6 +1401,11 @@ export const deleteOrder = async (req, res) => {
       return res.status(409).json({
         message: `This order is paid. Cancel it, or refund ₹${refundableAmount(order)} first, so the customer gets their money back.`
       });
+    }
+
+    if (order.orderSource !== 'POS' &&
+        (order.deliveryStatus !== 'Cancelled' || !['admin', 'superadmin'].includes(req.user.role))) {
+      return res.status(409).json({ message: 'Only an administrator can archive a cancelled online order.' });
     }
 
     // Save copy to RecycleBin for quick recovery
@@ -1462,7 +1463,7 @@ export const deleteOrder = async (req, res) => {
     if (removed && holdsStock(removed)) await returnOrderStock(removed, 'Entry deleted');
     res.json({ message: 'Order moved to Recycle Bin successfully' });
   } catch (error) {
-    console.error('Error deleting order:', error);
+    console.error('Error deleting order');
     res.status(500).json({ message: 'Failed to delete order', error: error.message });
   }
 };
@@ -1861,7 +1862,11 @@ export const getDeliveryStaff = async (req, res) => {
 
 export const createDeliveryStaff = async (req, res) => {
   try {
-    const staff = new DeliveryStaff(req.body);
+    const { staffId, name, email, phone, area, password, city, vehicleType, vehicleNumber, image } = req.body;
+    if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
+      return res.status(400).json({ message: 'Use a password of 8 to 72 bytes.' });
+    }
+    const staff = new DeliveryStaff({ staffId, name, email, phone, area, password, city, vehicleType, vehicleNumber, image });
     const createdStaff = await staff.save();
     await recordAudit(req, {
       action: 'delivery-staff.create',
@@ -1881,6 +1886,7 @@ export const deleteDeliveryStaff = async (req, res) => {
     const { id } = req.params;
     const removed = await DeliveryStaff.findOneAndDelete({ staffId: id });
     if (removed) {
+      req.app.get('disconnectUser')?.(String(removed._id));
       await recordAudit(req, {
         action: 'delivery-staff.delete',
         entity: 'DeliveryStaff',
@@ -1939,6 +1945,7 @@ export const getCreditCustomers = async (req, res) => {
 
     // 2. Fetch all registered users marked as credit customers or with billing cycles
     const registeredCreditUsers = await User.find({
+      role: 'user',
       $or: [
         { isCreditCustomer: true },
         { billingCycle: { $in: ['10 Days', '15 Days', '30 Days', 'Custom'] } }
@@ -1982,7 +1989,7 @@ export const getCreditCustomers = async (req, res) => {
     for (const o of allPosOrders) {
       const userObj = o.user && typeof o.user === 'object' && o.user._id ? o.user : null;
       const userId = userObj ? userObj._id.toString() : (o.user ? o.user.toString() : null);
-      const key = userId || `guest_${o.phone || o.name || o._id.toString()}`;
+      const key = userId || `guest_${o._id.toString()}`;
 
       // Only create a synthetic guest entry if the order is unpaid or belongs to an existing credit customer
       if (!customerMap.has(key)) {
@@ -2190,7 +2197,7 @@ export const settleCreditCustomer = async (req, res) => {
     let query = { orderSource: 'POS', isPaid: false };
     if (id.startsWith('guest_')) {
       const phoneOrName = id.replace('guest_', '');
-      query.$or = [{ phone: phoneOrName }, { name: phoneOrName }];
+      Object.assign(query, { user: null, _id: /^[a-f0-9]{24}$/i.test(phoneOrName) ? phoneOrName : null });
     } else {
       query.user = id;
     }
@@ -2249,20 +2256,16 @@ export const markPOSOrderPaid = async (req, res) => {
     const { id } = req.params;
     const { paymentMethod = 'Cash' } = req.body;
 
-    const order = await Order.findById(id);
-    if (!order) {
-      return res.status(404).json({ message: 'Order not found' });
-    }
-
-    if (order.isPaid) return res.status(409).json({ message: 'This entry is already paid' });
+    if (!['Cash', 'Card', 'UPI'].includes(paymentMethod)) return res.status(400).json({ message: 'Invalid payment method' });
+    const order = await Order.findOneAndUpdate(
+      { _id: id, orderSource: 'POS', deliveryStatus: { $ne: 'Cancelled' }, isPaid: false },
+      { $set: { isPaid: true, paidAt: new Date(), paymentStatus: 'PAID',
+        creditSettledAt: new Date(), creditSettledMethod: paymentMethod } },
+      { returnDocument: 'after' }
+    );
+    if (!order) return res.status(409).json({ message: 'Choose an unpaid counter entry' });
     const received = (order.totalPrice || 0) - (order.creditPaidAmount || 0);
-    order.isPaid = true;
-    order.paidAt = new Date();
-    order.paymentStatus = 'PAID';
-    order.creditSettledAt = new Date();
-    order.creditSettledMethod = paymentMethod;
-    await order.save();
-    if (order.orderSource === 'POS') await recordKhataPayment({ orders: [order], amount: received, method: paymentMethod, req });
+    await recordKhataPayment({ orders: [order], amount: received, method: paymentMethod, req });
     await recordAudit(req, {
       action: 'order.mark-paid',
       entity: 'Order',
@@ -2282,9 +2285,9 @@ export const getCreditCustomerOrders = async (req, res) => {
     let query = { orderSource: 'POS' };
     if (id.startsWith('guest_')) {
       const phoneOrName = id.replace('guest_', '');
-      query.$or = [{ phone: phoneOrName }, { name: phoneOrName }];
+      Object.assign(query, { user: null, _id: /^[a-f0-9]{24}$/i.test(phoneOrName) ? phoneOrName : null });
     } else {
-      query.$or = [{ user: id }, { phone: id }];
+      query.user = id;
     }
 
     const orders = await Order.find(query).sort({ createdAt: -1 }).lean();
@@ -2303,13 +2306,15 @@ export const getCreditCustomerDetails = async (req, res) => {
 
     if (id.startsWith('guest_')) {
       const phoneOrName = id.replace('guest_', '');
-      orderQuery.$or = [{ phone: phoneOrName }, { name: phoneOrName }];
+      Object.assign(orderQuery, { user: null, _id: /^[a-f0-9]{24}$/i.test(phoneOrName) ? phoneOrName : null });
       billQuery = { guestId: id };
+      const guest = orderQuery._id && await Order.findOne(orderQuery).lean();
+      if (!guest) return res.status(404).json({ message: 'Unlinked counter entry required' });
       customer = {
         customerId: id,
         userId: null,
-        name: phoneOrName,
-        phone: isValidPhone(phoneOrName) ? phoneOrName : '',
+        name: guest.name || 'Guest',
+        phone: guest.phone || '',
         email: '',
         address: '',
         billingCycle: '15 Days',
@@ -2318,9 +2323,9 @@ export const getCreditCustomerDetails = async (req, res) => {
         status: 'Active'
       };
     } else {
-      orderQuery.$or = [{ user: id }, { phone: id }];
+      orderQuery.user = id;
       billQuery = { user: id };
-      const u = await User.findById(id).lean();
+      const u = await User.findOne({ _id: id, role: 'user' }).lean();
       if (u) {
         customer = {
           customerId: u._id.toString(),
@@ -2394,7 +2399,7 @@ export const getCreditCustomerDetails = async (req, res) => {
       bills
     });
   } catch (err) {
-    console.error('Error in getCreditCustomerDetails:', err);
+    console.error('Error in getCreditCustomerDetails');
     res.status(500).json({ message: 'Failed to fetch customer details', error: err.message });
   }
 };
@@ -2424,9 +2429,13 @@ export const createCreditCustomerBill = async (req, res) => {
     let isGuest = id.startsWith('guest_');
 
     if (isGuest) {
-      customerName = id.replace('guest_', '');
+      const guestId = id.slice(6);
+      const guest = /^[a-f0-9]{24}$/i.test(guestId) && await Order.findOne({ _id: guestId, user: null, orderSource: 'POS' }).lean();
+      if (!guest) return res.status(404).json({ message: 'Unlinked counter entry required' });
+      customerName = guest.name || 'Guest';
+      customerPhone = guest.phone || '';
     } else {
-      const u = await User.findById(id).lean();
+      const u = await User.findOne({ _id: id, role: 'user' }).lean();
       if (u) {
         customerName = u.name;
         customerPhone = u.phone || '';
@@ -2444,10 +2453,10 @@ export const createCreditCustomerBill = async (req, res) => {
     };
     let existingBillQuery = {};
     if (isGuest) {
-      orderQuery.$or = [{ phone: customerName }, { name: customerName }];
+      Object.assign(orderQuery, { user: null, _id: id.slice(6) });
       existingBillQuery = { guestId: id };
     } else {
-      orderQuery.$or = [{ user: id }, { phone: customerPhone || id }];
+      orderQuery.user = id;
       existingBillQuery = { user: id };
     }
 
@@ -2612,7 +2621,7 @@ export const createCreditCustomerBill = async (req, res) => {
       bill: newBill
     });
   } catch (err) {
-    console.error('Error creating khata bill:', err);
+    console.error('Error creating khata bill');
     res.status(500).json({ message: 'Failed to create bill', error: err.message });
   }
 };
@@ -2641,15 +2650,16 @@ export const settleCreditBill = async (req, res) => {
     const ids = [...getBillAllocatedOrderIds(bill)];
     let entries;
     if (ids.length) {
-      entries = await Order.find({ _id: { $in: ids }, isPaid: false, deliveryStatus: { $ne: 'Cancelled' } });
+      entries = await Order.find({ _id: { $in: ids }, orderSource: 'POS', user: bill.user || null, isPaid: false, deliveryStatus: { $ne: 'Cancelled' } });
     } else {
       const orderQuery = { orderSource: 'POS', isPaid: false, deliveryStatus: { $ne: 'Cancelled' } };
       if (bill.user) {
         orderQuery.user = bill.user;
       } else if (bill.guestId) {
         const gName = bill.guestId.replace('guest_', '');
-        orderQuery.$or = [{ phone: gName }, { name: gName }];
+        Object.assign(orderQuery, { user: null, _id: /^[a-f0-9]{24}$/i.test(gName) ? gName : null });
       }
+      if (!bill.user && !bill.guestId) return res.status(409).json({ message: 'Bill requires an owner before settlement' });
       const billStartKey = localDateKey(new Date(bill.startDate));
       const billEndKey = localDateKey(new Date(bill.endDate));
       entries = (await Order.find(orderQuery)).filter((o) => {
@@ -2685,7 +2695,7 @@ export const settleCreditBill = async (req, res) => {
       bill
     });
   } catch (err) {
-    console.error('Error settling bill:', err);
+    console.error('Error settling bill');
     res.status(500).json({ message: 'Failed to settle bill', error: err.message });
   }
 };

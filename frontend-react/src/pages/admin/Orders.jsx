@@ -36,7 +36,7 @@ const Orders = () => {
 
   // Filters live in the URL, so the header search and a refresh land on the same view.
   const search = searchParams.get('search') || '';
-  const source = searchParams.get('source') ?? 'Website';
+  const source = searchParams.get('source') ?? 'Online';
   const payment = searchParams.get('payment') || '';
   const delivery = searchParams.get('delivery') || '';
   const currentPage = Math.max(1, parseInt(searchParams.get('page'), 10) || 1);
@@ -178,7 +178,7 @@ const Orders = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
             {[
-              { key: 'source', value: source, label: 'Source', options: [['', 'All sources'], ['Website', 'Website'], ['App', 'App'], ['POS', 'Shop POS']] },
+              { key: 'source', value: source, label: 'Source', options: [['Online', 'All Online (Web + App)'], ['', 'All sources'], ['Website', 'Website'], ['App', 'App / Subscriptions'], ['POS', 'Shop POS']] },
               { key: 'payment', value: payment, label: 'Payment', options: [['', 'All payments'], ['paid', 'Paid'], ['unpaid', 'Unpaid']] },
               { key: 'delivery', value: delivery, label: 'Delivery', options: [['', 'All deliveries'], ['pending', 'Pending'], ['unassigned', 'Unassigned'], ['delivered', 'Delivered'], ['failed', 'Failed'], ['cancelled', 'Cancelled']] }
             ].map((f) => (
@@ -237,7 +237,9 @@ const Orders = () => {
                   </td>
                   <td className="px-6 py-4">
                     <p className={`text-sm font-bold flex items-center ${order.deliveryStaff ? 'text-milquu-dark' : 'text-red-600'}`}><Truck size={12} className="mr-1 text-milquu-blue" /> {staffName(order)}</p>
-                    <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider mt-0.5">{order.shippingAddress?.city || '—'}</p>
+                    <p className="text-[11px] text-gray-500 font-medium mt-0.5 max-w-[200px] truncate" title={order.shippingAddress?.address || ''}>
+                      {order.shippingAddress?.address || order.shippingAddress?.city || '—'}
+                    </p>
                   </td>
                   <td className="px-6 py-4">
                     <StatusBadge status={deliveryLabel(order)} />
@@ -428,11 +430,16 @@ const Orders = () => {
                   {selectedOrder.proofOfDelivery ? (
                     <div className="w-full sm:w-1/3 mb-4 sm:mb-0">
                       <h4 className="text-xs font-bold text-gray-500 uppercase mb-2">Proof of Delivery</h4>
-                      <img 
-                        src={selectedOrder.proofOfDelivery} 
-                        alt="Proof of Delivery" 
-                        className="w-full max-w-[150px] rounded-lg shadow-sm border border-gray-200" 
-                      />
+                      <button type="button" className="underline" onClick={async () => {
+                        try {
+                          const { data } = await api.get('/api/upload/proof/' + selectedOrder._id);
+                          const link = document.createElement('a');
+                          link.href = data.url;
+                          link.rel = 'noopener noreferrer';
+                          link.target = '_blank';
+                          link.click();
+                        } catch { window.alert('Private delivery proof unavailable.'); }
+                      }}>Open private photo</button>
                     </div>
                   ) : (
                     <div className="w-full sm:w-1/3 mb-4 sm:mb-0"></div>

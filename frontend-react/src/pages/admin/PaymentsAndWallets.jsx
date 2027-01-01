@@ -8,7 +8,8 @@ import {
   ArrowDownLeft,
   Users,
   X,
-  FileText
+  FileText,
+  MapPin
 } from 'lucide-react';
 import api from '../../utils/api';
 
@@ -228,7 +229,13 @@ const PaymentsAndWallets = () => {
                       </td>
                       <td className="px-5 py-3">
                         <div className="font-medium text-slate-900 text-xs">{p.customerName}</div>
-                        {p.customerPhone && <div className="text-[11px] text-slate-400">{p.customerPhone}</div>}
+                        {p.customerPhone && <div className="text-[11px] text-slate-500">{p.customerPhone}</div>}
+                        {p.customerAddress && (
+                          <div className="text-[11px] text-slate-400 flex items-start gap-1 mt-0.5 max-w-[260px]">
+                            <MapPin size={11} className="shrink-0 mt-0.5 text-slate-400" />
+                            <span>{p.customerAddress}</span>
+                          </div>
+                        )}
                       </td>
                       <td className="px-5 py-3 text-xs font-medium text-slate-700">{p.source}</td>
                       <td className="px-5 py-3 text-[11px] font-mono text-slate-600">
@@ -289,7 +296,13 @@ const PaymentsAndWallets = () => {
                           className="text-left hover:underline cursor-pointer"
                         >
                           <div className="font-medium text-slate-900 text-xs">{tx.user?.name || 'Customer'}</div>
-                          <div className="text-[11px] text-slate-400">{tx.user?.phone || ''}</div>
+                          <div className="text-[11px] text-slate-500">{tx.user?.phone || ''}</div>
+                          {tx.customerAddress && (
+                            <div className="text-[11px] text-slate-400 flex items-start gap-1 mt-0.5 max-w-[240px]">
+                              <MapPin size={11} className="shrink-0 mt-0.5 text-slate-400" />
+                              <span>{tx.customerAddress}</span>
+                            </div>
+                          )}
                         </button>
                       </td>
                       <td className="px-5 py-3 text-xs text-slate-700">
@@ -332,6 +345,7 @@ const PaymentsAndWallets = () => {
                 <tr className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <th className="px-5 py-3">Customer</th>
                   <th className="px-5 py-3">Phone</th>
+                  <th className="px-5 py-3">Address</th>
                   <th className="px-5 py-3 text-right">Current Balance</th>
                   <th className="px-5 py-3 text-right">Statement</th>
                 </tr>
@@ -339,7 +353,7 @@ const PaymentsAndWallets = () => {
               <tbody className="divide-y divide-slate-100">
                 {(summary.topWallets || []).length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="px-5 py-10 text-center text-slate-400 text-xs">
+                    <td colSpan="5" className="px-5 py-10 text-center text-slate-400 text-xs">
                       No active customer wallet balances.
                     </td>
                   </tr>
@@ -347,7 +361,17 @@ const PaymentsAndWallets = () => {
                   (summary.topWallets || []).map((u) => (
                     <tr key={u._id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-3 font-medium text-slate-900 text-xs">{u.name}</td>
-                      <td className="px-5 py-3 text-xs text-slate-500">{u.phone || '—'}</td>
+                      <td className="px-5 py-3 text-xs text-slate-500 whitespace-nowrap">{u.phone || '—'}</td>
+                      <td className="px-5 py-3 text-xs text-slate-600 max-w-[260px]">
+                        {u.formattedAddress ? (
+                          <span className="inline-flex items-start gap-1">
+                            <MapPin size={12} className="shrink-0 mt-0.5 text-slate-400" />
+                            <span>{u.formattedAddress}</span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
                       <td className="px-5 py-3 text-right font-semibold text-slate-900 tabular-nums">
                         ₹{(u.walletBalance || 0).toLocaleString('en-IN')}
                       </td>
