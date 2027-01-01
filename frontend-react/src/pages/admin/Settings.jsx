@@ -573,7 +573,15 @@ const DeliveryAreasTab = ({ canEdit }) => {
       const { data } = await api.get('/api/admin/service-areas');
       setAreas(Array.isArray(data?.areas) ? data.areas : []);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not load delivery areas');
+      // Fallback to public /api/service-areas if admin endpoint is still deploying
+      try {
+        const { data: pub } = await api.get('/api/service-areas');
+        if (Array.isArray(pub) && pub.length > 0) {
+          setAreas(pub.map((a) => ({ ...a, enabled: true })));
+        }
+      } catch {
+        toast.error(err.response?.data?.message || 'Could not load delivery areas');
+      }
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import express from 'express';
 import { 
   loginAdmin, 
+  googleLoginAdmin,
   getOverview, 
   getOrders, 
   getCustomers, 
@@ -23,7 +24,7 @@ import {
   updateEmployee,
   getAuditLogs
 } from '../controllers/adminPanelControllers.js';
-import { payoutDetails, getWithdrawalRequests, updateWithdrawalStatus } from '../controllers/adminWithdrawalControllers.js';
+import { getWithdrawalRequests, updateWithdrawalStatus } from '../controllers/adminWithdrawalControllers.js';
 import { getOrderRefundsData, issueOrderRefund, cancelCustomerOrder } from '../controllers/adminRefundControllers.js';
 import {
   getWalletSummary,
@@ -47,6 +48,7 @@ const router = express.Router();
 //   admin     — admins only: money out, staff accounts, settings, audit log
 
 router.post('/login', loginAdmin);
+router.post('/google-login', googleLoginAdmin);
 
 // The morning summary
 router.get('/today', protect, staffUp, getToday);
@@ -58,7 +60,7 @@ router.get('/customers', protect, staffUp, getCustomers);
 router.get('/customers/insights', protect, managerUp, getCustomerInsights);
 router.post('/customers', protect, staffUp, createCustomer);
 router.put('/customers/:id', protect, staffUp, updateCustomer);
-router.delete('/customers/:id', protect, managerUp, deleteCustomer);
+router.delete('/customers/:id', protect, staffUp, deleteCustomer);
 router.get('/revenue-analytics', protect, managerUp, getRevenueAnalytics);
 
 // Business settings: everyone reads them (receipts print them), admins edit
@@ -81,7 +83,6 @@ router.get('/wallets/:userId/statement', protect, managerUp, getCustomerWalletSt
 router.get('/payments/activity', protect, managerUp, getPaymentActivity);
 router.post('/wallets/transaction', protect, admin, createWalletTransaction);
 router.get('/withdrawals', protect, admin, getWithdrawalRequests);
-router.get('/withdrawals/:id/destination', protect, admin, payoutDetails);
 router.put('/withdrawals/:id/status', protect, admin, updateWithdrawalStatus);
 router.get('/refunds/orders', protect, admin, getOrderRefundsData);
 router.post('/refunds/orders', protect, admin, issueOrderRefund);
