@@ -18,7 +18,7 @@ import { ADMIN_ROLES } from '../middleware/authMiddleware.js';
 import { recordAudit } from '../utils/audit.js';
 import { escapeRegex } from '../utils/regex.js';
 import { istStartOfDay, istTomorrow, istDateKey, isLockedForChanges, isSameIstDay } from '../utils/ist.js';
-import { isServiceableArea, areaName } from '../config/serviceAreas.js';
+import { isServiceableArea, areaName, normaliseServiceAreas, setLiveServiceAreas } from '../config/serviceAreas.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const LOW_STOCK_THRESHOLD = 20;
@@ -250,6 +250,46 @@ export const updateBusinessSettings = async (req, res) => {
   }
 };
 
+// @route  GET /api/admin/service-areas
+// @access Staff and above
+export const getAdminServiceAreas = async (req, res) => {
+  try {
+    const settings = await BusinessSettings.current();
+    const areas = setLiveServiceAreas(settings.serviceAreas);
+    res.json({ areas });
+  } catch (error) {
+    res.status(500).json({ message: 'Could not load delivery areas', error: error.message });
+  }
+};
+
+// @route  PUT /api/admin/service-areas
+// @access Admin
+export const updateAdminServiceAreas = async (req, res) => {
+  try {
+    if (!Array.isArray(req.body?.areas)) {
+      return res.status(400).json({ message: 'areas must be a list of delivery localities' });
+    }
+    const cleaned = normaliseServiceAreas(req.body.areas);
+    const settings = await BusinessSettings.current();
+    settings.serviceAreas = cleaned;
+    settings.updatedBy = req.user._id;
+    await settings.save();
+    setLiveServiceAreas(cleaned);
+
+    const enabledNames = cleaned.filter((a) => a.enabled).map((a) => a.name);
+    const disabledNames = cleaned.filter((a) => !a.enabled).map((a) => a.name);
+    await recordAudit(req, {
+      action: 'settings.service_areas',
+      entity: 'Settings',
+      summary: `Updated delivery areas (${enabledNames.length} active${disabledNames.length ? `, ${disabledNames.length} paused: ${disabledNames.join(', ')}` : ''})`
+    });
+
+    res.json({ areas: cleaned });
+  } catch (error) {
+    res.status(500).json({ message: 'Could not save delivery areas', error: error.message });
+  }
+};
+
 // --- Employees ---
 
 const EMPLOYEE_ROLES = ['superadmin', 'admin', 'manager', 'staff'];
@@ -356,6 +396,7 @@ export const updateEmployee = async (req, res) => {
     if (!changes.length) return res.json(publicEmployee(employee));
 
     await employee.save();
+    req.app.get('disconnectUser')?.(String(employee._id));
     await recordAudit(req, {
       action: 'employee.update',
       entity: 'Employee',
@@ -471,6 +512,7 @@ export const assignStaffToArea = async (req, res) => {
 
     staff.area = areaName(area);
     await staff.save();
+    req.app.get('disconnectUser')?.(String(staff._id));
 
     const planQuery = {
       deliveryArea: area,

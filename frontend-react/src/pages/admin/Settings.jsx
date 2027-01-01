@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Store, Truck, Users, Moon, Save, Shield, Activity, Search, ShieldCheck, UserPlus, X, KeyRound, Power, Lock, MessageCircle
+  Store, Truck, Users, Moon, Save, Shield, Activity, Search, ShieldCheck, UserPlus, X, KeyRound, Power, Lock, MessageCircle, MapPin, Plus, Trash2
 } from 'lucide-react';
 import api from '../../utils/api.js';
 import toast from '../../utils/toast.js';
@@ -321,7 +321,7 @@ const EmployeesTab = ({ me }) => {
     setBusy(true);
     try {
       await api.post('/api/admin/employees', newEmployee);
-      toast.success(`${newEmployee.name} can now sign in at /admin/login.`);
+      toast.success(`${newEmployee.name} was created. Enroll their authenticator before sign-in.`);
       setNewEmployee(EMPTY_EMPLOYEE);
       setAdding(false);
       await load();
@@ -558,6 +558,191 @@ const AuditTab = () => {
   );
 };
 
+// --- Delivery areas -----------------------------------------------------------
+
+const DeliveryAreasTab = ({ canEdit }) => {
+  const [areas, setAreas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newCity, setNewCity] = useState('Navi Mumbai');
+
+  const loadAreas = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.get('/api/admin/service-areas');
+      setAreas(Array.isArray(data?.areas) ? data.areas : []);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not load delivery areas');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadAreas(); }, [loadAreas]);
+
+  const persistAreas = async (nextAreas, successMsg) => {
+    if (!canEdit) return;
+    setSaving(true);
+    try {
+      const { data } = await api.put('/api/admin/service-areas', { areas: nextAreas });
+      setAreas(Array.isArray(data?.areas) ? data.areas : nextAreas);
+      toast.success(successMsg);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not save delivery areas');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggle = (slug) => {
+    const target = areas.find((a) => a.slug === slug);
+    if (!target) return;
+    const activeCount = areas.filter((a) => a.enabled).length;
+    if (target.enabled && activeCount <= 1) {
+      toast.error('At least one delivery area must remain active.');
+      return;
+    }
+    const next = areas.map((a) => (a.slug === slug ? { ...a, enabled: !a.enabled } : a));
+    persistAreas(
+      next,
+      target.enabled
+        ? `Paused deliveries in ${target.name} — hidden from website & app.`
+        : `Enabled deliveries in ${target.name}.`
+    );
+  };
+
+  const handleAddArea = async (e) => {
+    e.preventDefault();
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    const slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!slug) {
+      toast.error('Enter a valid area name');
+      return;
+    }
+    if (areas.some((a) => a.slug === slug)) {
+      toast.error(`${trimmed} is already in your delivery areas list.`);
+      return;
+    }
+    const next = [...areas, { slug, name: trimmed, city: newCity.trim() || 'Navi Mumbai', enabled: true }];
+    await persistAreas(next, `Added ${trimmed} to serviceable delivery areas.`);
+    setNewName('');
+  };
+
+  const handleRemoveArea = (area) => {
+    if (!window.confirm(`Remove "${area.name}" from the delivery areas list? Customers in this area won't be able to place new orders.`)) {
+      return;
+    }
+    const next = areas.filter((a) => a.slug !== area.slug);
+    if (!next.some((a) => a.enabled)) {
+      toast.error('At least one active delivery area is required.');
+      return;
+    }
+    persistAreas(next, `Removed ${area.name}.`);
+  };
+
+  const activeCount = areas.filter((a) => a.enabled).length;
+
+  return (
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-milquu-dark">Delivery Areas</h2>
+          <p className="text-xs text-gray-500 mt-1">
+            Control which localities customers can select on the website and mobile app. Turning an area off immediately blocks new orders and subscriptions there.
+          </p>
+        </div>
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+          {activeCount} of {areas.length} active
+        </span>
+      </div>
+
+      {canEdit && (
+        <form onSubmit={handleAddArea} className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Add new locality (e.g. Ulwe, Kalamboli, Vashi)"
+            className="flex-1 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-milquu-blue"
+          />
+          <input
+            type="text"
+            value={newCity}
+            onChange={(e) => setNewCity(e.target.value)}
+            placeholder="City"
+            className="sm:w-40 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-milquu-blue"
+          />
+          <button
+            type="submit"
+            disabled={saving || !newName.trim()}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#111111] hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+          >
+            <Plus size={14} /> Add Area
+          </button>
+        </form>
+      )}
+
+      {loading ? (
+        <p className="text-sm text-gray-400 py-6 text-center">Loading delivery areas…</p>
+      ) : (
+        <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+          {areas.map((area) => (
+            <div key={area.slug} className="flex items-center justify-between gap-4 px-4 py-3.5 bg-white hover:bg-gray-50/70 transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  area.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-400'
+                }`}>
+                  <MapPin size={15} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className={`text-sm font-semibold truncate ${area.enabled ? 'text-milquu-dark' : 'text-gray-400 line-through'}`}>
+                      {area.name}
+                    </p>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      area.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+                    }`}>
+                      {area.enabled ? 'Delivering' : 'Paused'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-gray-400">{area.city} · slug: {area.slug}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="sr-only peer"
+                    checked={Boolean(area.enabled)}
+                    disabled={!canEdit || saving}
+                    onChange={() => handleToggle(area.slug)}
+                    aria-label={`Toggle delivery in ${area.name}`}
+                  />
+                  <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600" />
+                </label>
+                {canEdit && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleRemoveArea(area)}
+                    title={`Remove ${area.name}`}
+                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // --- Preferences --------------------------------------------------------------
 
 const PreferencesTab = () => {
@@ -595,6 +780,7 @@ const Settings = () => {
 
   const tabs = [
     { name: 'Business', icon: <Store size={18} /> },
+    { name: 'Delivery areas', icon: <MapPin size={18} /> },
     ...(admin ? [
       { name: 'Employees & roles', icon: <Users size={18} /> },
       { name: 'Audit log', icon: <Activity size={18} /> }
@@ -631,6 +817,7 @@ const Settings = () => {
 
         <div className="lg:col-span-3">
           {activeTab === 'Business' && <BusinessTab canEdit={admin} />}
+          {activeTab === 'Delivery areas' && <DeliveryAreasTab canEdit={admin} />}
           {activeTab === 'Employees & roles' && admin && <EmployeesTab me={me} />}
           {activeTab === 'Audit log' && admin && <AuditTab />}
           {activeTab === 'Preferences' && <PreferencesTab />}

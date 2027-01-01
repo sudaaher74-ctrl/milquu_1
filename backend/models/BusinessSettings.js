@@ -20,6 +20,17 @@ const businessSettingsSchema = new mongoose.Schema({
   ifscCode: { type: String, default: '', trim: true, uppercase: true, maxlength: 15 },
   upiId: { type: String, default: '', trim: true, maxlength: 80 },
   soldOutMode: { type: Boolean, default: true },
+  serviceAreas: {
+    type: [
+      {
+        slug: { type: String, required: true, trim: true, lowercase: true, maxlength: 60 },
+        name: { type: String, required: true, trim: true, maxlength: 80 },
+        city: { type: String, default: 'Navi Mumbai', trim: true, maxlength: 80 },
+        enabled: { type: Boolean, default: true }
+      }
+    ],
+    default: undefined
+  },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, {
   timestamps: true
