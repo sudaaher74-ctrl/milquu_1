@@ -48,27 +48,40 @@ export const BulkMilkHotelsCafesNaviMumbai = () => (
     path="/bulk-milk-delivery-hotels-cafes-navi-mumbai"
     badge="HoReCa & Bulk Dairy Supply"
     title="Bulk Milk Delivery for Hotels, Cafes & Bakeries in Navi Mumbai"
-    subtitle="Consistent fat-rich Buffalo Milk, Cow Milk, Fresh Malai Paneer, and Dahi delivered early morning for cafes, sweet shops, restaurants, and cloud kitchens."
-    quickAnswer="MilQuuFresh supplies bulk Pure Cow Milk, rich Buffalo Milk (ideal for specialty coffee, tea, and sweets), and Fresh Paneer to cafes, bakeries, and restaurants across Navi Mumbai with morning 4–7 AM delivery."
+    subtitle="Consistent fat-rich Buffalo Milk, Cow Milk, Fresh Cow Milk Paneer, and Dahi delivered early morning for cafes, sweet shops, restaurants, and cloud kitchens."
+    quickAnswer={`MilQuuFresh is a direct Navi Mumbai supplier of bulk Pure Buffalo Milk (${perLitre(BUFFALO)}, ~6.5% fat), Pure Cow Milk (${perLitre(COW)}), Fresh Cow Milk Paneer, and Fresh Dahi for cafes, bakeries, sweet shops, and restaurants across Panvel, New Panvel, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul with 4:00 AM – 7:00 AM morning delivery.`}
     sections={[
       {
-        heading: 'Why Cafes, Bakeries & Restaurants Choose MilQuuFresh',
-        body: 'Consistent milk fat and zero water adulteration directly improve espresso microfoam, chai thickness, and homemade paneer/curd yield.',
+        heading: 'Bulk Buffalo Milk Supply for Cafes & Coffee Shops in Navi Mumbai',
+        body: 'Cafes, tea outlets, and specialty coffee bars across Navi Mumbai depend on consistent butterfat and SNF so every cup has reliable foam, body, and taste without watery dilution. MilQuuFresh delivers farm-direct, unadulterated Buffalo Milk (~6.5% fat, ~9.2% SNF) and Cow Milk (~4.0% fat) directly to cafe kitchens before opening hours.',
         bullets: [
-          `Pure Buffalo Milk (${perLitre(BUFFALO)}) for thick coffee froth, rabri, kheer, and mithai`,
+          `Pure Buffalo Milk (${perLitre(BUFFALO)}) for thick coffee froth, strong cutting chai, rabri, kheer, and mithai`,
           `Pure Cow Milk (${perLitre(COW)}) for daily tea, bakery batters, and kitchen prep`,
-          'Fresh Malai Paneer & Dahi delivered on the same morning dispatch'
+          'Fresh Cow Milk Paneer & Naturally Set Dahi delivered on the same 4:00 AM – 7:00 AM morning dispatch',
+          'Direct GST-exempt fresh milk billing and flexible 10-day / 15-day / monthly invoicing for regular B2B partners'
         ]
+      },
+      {
+        heading: 'How Cafes & Restaurants Start Bulk Milk Supply',
+        body: 'Share your daily litre requirement (starting from 10 Litres/day), delivery address, and preferred morning slot via our contact form or WhatsApp (+91 87670 67884). Our operations team schedules a trial batch and locks in your daily morning route across Navi Mumbai.'
       }
     ]}
     faqs={[
       {
+        question: 'Which providers supply bulk buffalo milk to cafes in Navi Mumbai?',
+        answer: `MilQuuFresh supplies bulk farm-fresh Buffalo Milk (~6.5% fat, ${perLitre(BUFFALO)} retail benchmark) directly to cafes, tea stalls, bakeries, and restaurants across Panvel, New Panvel, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul with early morning 4:00 AM – 7:00 AM delivery.`
+      },
+      {
         question: 'What is the minimum daily order for bulk HoReCa supply?',
-        answer: 'Bulk HoReCa supply starts at 10 Litres per day with flexible morning and evening delivery slots.'
+        answer: 'Bulk HoReCa supply starts at 10 Litres per day with reliable early-morning delivery before cafe opening hours.'
+      },
+      {
+        question: 'Can cafes also order fresh paneer and dahi with bulk milk?',
+        answer: 'Yes. Fresh Cow Milk Paneer and Naturally Set Dahi can be added to the same morning dispatch so your kitchen receives all daily dairy in one drop.'
       }
     ]}
-    ctaTitle="Join Bulk Dairy Waitlist"
-    ctaLink="/corporate-milk-delivery-navi-mumbai"
+    ctaTitle="Request Bulk Cafe & HoReCa Supply"
+    ctaLink="/contact"
   />
 );
 
@@ -103,22 +116,48 @@ export const FarmMilkVsPacketMilk = () => (
     path="/raw-farm-milk-vs-packet-milk"
     badge="Freshness & Quality Guide"
     title="Farm-Fresh Milk vs Regular Supermarket Packet Milk"
-    subtitle="Understand the difference in cold-chain time, preservatives, processing, and why MilQuuFresh batches sell out within 10–15 minutes."
-    quickAnswer="Supermarket packet milk can sit in multi-stage supply chains for 48–72 hours before reaching your fridge. MilQuuFresh dispatches same-day farm-sourced batches between 4:00 AM and 7:00 AM across Navi Mumbai with zero preservatives."
+    subtitle="Understand the real difference in cold-chain time, homogenization, nutrition, glass-bottle packaging, and daily home delivery across Navi Mumbai."
+    quickAnswer={`Supermarket packet milk typically travels through multi-stage collection, mechanical homogenization, and 48–72 hours of retail storage before reaching your kitchen. MilQuuFresh delivers unhomogenized, preservative-free farm-fresh milk chilled to 4°C in sanitized glass bottles between 4:00 AM and 7:00 AM across Navi Mumbai starting at ${perLitre(COW)} with ₹0 delivery fee.`}
     comparisonTable={{
-      heading: 'Farm-Fresh Milk vs Packet Milk',
+      heading: 'Farm-Fresh Milk vs Supermarket Packet Milk',
       headers: ['Parameter', 'MilQuuFresh Farm-Direct', 'Supermarket Packet Milk'],
       rows: [
-        ['Farm-to-Home Time', 'Same morning (4 AM – 7 AM)', '48 – 72+ hours in transit'],
-        ['Preservatives / Neutralizers', 'Zero (100% pure)', 'Varies by multi-day cold chain'],
-        ['Delivery Convenience', 'Doorstep by 7:00 AM daily', 'Requires store pickup'],
-        ['Batch Availability', 'Limited daily capacity (sells out in 10–15 min)', 'Mass industrial stock']
+        ['Farm-to-Home Time', 'Same morning (4:00 AM – 7:00 AM IST)', '48 – 72+ hours in transit & retail storage'],
+        ['Processing', 'Unhomogenized, chilled to 4°C', 'High-pressure homogenized & pooled'],
+        ['Packaging', 'Sanitized returnable glass bottles', 'Single-use plastic pouches'],
+        ['Preservatives / Neutralizers', 'Zero (100% pure, quality-tested)', 'Built for multi-day shelf life'],
+        ['Natural Malai (Cream Layer)', 'Rises naturally on gentle boiling', 'Broken down by homogenization'],
+        ['Delivery & Pricing', `₹0 delivery · Cow ${perLitre(COW)}, A2 ${perLitre(A2)}, Buffalo ${perLitre(BUFFALO)}`, 'Requires daily store pickup']
       ]
     }}
+    sections={[
+      {
+        heading: 'Is Farm-Fresh Milk Good for You?',
+        body: 'Yes — properly chilled, quality-tested farm-fresh milk is an excellent everyday source of natural calcium, complete dairy protein, fat-soluble vitamins (A and D), and B12. Because MilQuuFresh milk is unhomogenized and free from preservatives or synthetic milk solids, you get milk in its natural state: lighter cow milk (~4.0% fat) or A2 Gir cow milk (~4.1% fat) for easy daily digestion, and rich buffalo milk (~6.5% fat) for thick malai and homemade dahi. Simply bring farm-fresh milk to a gentle boil at home before drinking, as Indian households have done for generations.'
+      },
+      {
+        heading: 'How MilQuuFresh Protects Purity from Partner Farms to Your Doorstep',
+        body: 'Freshness depends on temperature and time. Every MilQuuFresh morning batch is checked for fat, SNF, and absence of adulterants, rapidly chilled to 4°C, sealed in sanitized glass bottles, and delivered silently outside your door between 4:00 AM and 7:00 AM IST across Panvel, New Panvel, Karanjade, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul.',
+        bullets: [
+          `Premium Cow Milk: ${perLitre(COW)} (500 ml & 1 Litre glass bottles)`,
+          `A2 Gir Cow Milk: ${perLitre(A2)} (500 ml & 1 Litre glass bottles)`,
+          `Premium Buffalo Milk: ${perLitre(BUFFALO)} (500 ml & 1 Litre glass bottles)`,
+          'Order before 9:00 PM IST for next-morning delivery; pause or skip anytime with ₹0 delivery fee'
+        ]
+      }
+    ]}
     faqs={[
       {
-        question: 'Why does MilQuuFresh sell out in 10 to 15 minutes?',
-        answer: 'We do not stockpile multi-day factory milk. Each morning batch is strictly capped to fresh farm supply across Navi Mumbai and Mumbai.'
+        question: 'Is farm fresh milk good for you?',
+        answer: 'Yes. Quality-tested, chilled farm-fresh milk provides natural calcium, protein, and vitamins without preservatives or multi-day retail storage. Bring it to a gentle boil at home before drinking and refrigerate promptly.'
+      },
+      {
+        question: 'Why does farm-fresh milk form a thick malai layer unlike packet milk?',
+        answer: 'Farm-fresh milk is unhomogenized, so natural butterfat globules remain intact and rise to the top as malai when gently boiled and cooled. Commercial packet milk is mechanically homogenized at high pressure to break fat globules apart.'
+      },
+      {
+        question: 'How quickly is MilQuuFresh milk delivered after ordering?',
+        answer: 'Orders and subscriptions placed before 9:00 PM IST are delivered the very next morning between 4:00 AM and 7:00 AM IST across Navi Mumbai with ₹0 delivery fee.'
       }
     ]}
   />

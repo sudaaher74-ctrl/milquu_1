@@ -142,9 +142,21 @@ export const productSEOData = {
         ],
         link: { to: '/blog/a2-milk-vs-regular-milk', label: 'Read our complete A1 vs A2 Milk guide' },
       },
+      {
+        heading: 'How to Order & Morning Delivery Timeline',
+        paragraphs: [
+          'Select 500 ml or 1 Litre above to place a one-time order or start a daily, alternate-day, or weekly milk subscription. Any order confirmed before 9:00 PM IST is chilled to 4°C overnight and placed silently outside your door between 4:00 AM and 7:00 AM IST the next morning across Panvel, New Panvel, Karanjade, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul — with ₹0 delivery fee and 0% GST.',
+        ],
+        link: { to: '/subscribe', label: 'Start a daily A2 cow milk subscription' },
+      },
     ],
     storage: REFRIGERATED_STORAGE,
     faqs: [
+      {
+        question: 'Is fresh cow milk good for you?',
+        answer:
+          'Yes. Fresh cow milk is a naturally light, nutrient-rich daily food providing bioavailable calcium, complete protein, and vitamins without preservatives. A2 Gir cow milk (~4.1% fat) is especially popular with children, seniors, and sensitive drinkers because its A2 beta-casein protein digests gently.',
+      },
       {
         question: 'What is A2 milk?',
         answer:
@@ -283,6 +295,13 @@ export const productSEOData = {
         ],
         link: { to: '/blog/cow-vs-buffalo-milk', label: 'Compare Cow Milk vs Buffalo Milk' },
       },
+      {
+        heading: 'How to Order Buffalo Milk & Morning Delivery Timings',
+        paragraphs: [
+          'Choose 500 ml or 1 Litre above for a one-time delivery or start a flexible daily subscription. Orders confirmed before 9:00 PM IST are delivered chilled in sanitized glass bottles between 4:00 AM and 7:00 AM IST the next morning across all 8 Navi Mumbai localities with ₹0 delivery fee and 0% GST.',
+        ],
+        link: { to: '/subscribe', label: 'Start a daily buffalo milk subscription' },
+      },
     ],
     storage: REFRIGERATED_STORAGE,
     faqs: [
@@ -341,6 +360,12 @@ export const productSEOData = {
           'With a naturally high smoke point of approximately 250°C (482°F), Bilona A2 cow ghee stays stable during tadkas, roasting, and sautéing without breaking down like refined seed oils. Because milk solids are clarified out, it is naturally near-zero in lactose and casein.',
         ],
       },
+      {
+        heading: 'Naturally Danedar (Granular) Texture & How to Order',
+        paragraphs: [
+          'Authentic slow-simmered Bilona desi cow ghee naturally develops a rich, aromatic danedar (granular) texture as it cools in the glass jar — a hallmark of traditional curd-churned ghee with zero palm oil, vanaspati, or artificial flavouring. Order your jar online before 9:00 PM IST and receive ₹0 free morning doorstep delivery between 4:00 AM and 7:00 AM IST across Panvel, New Panvel, Kharghar, Kamothe, Taloja, Karanjade, CBD Belapur, and Nerul.',
+        ],
+      },
     ],
     storage:
       // OWNER-CONFIRM: add the real shelf-life / storage guidance.
@@ -369,83 +394,105 @@ export const productSEOData = {
 
   'fresh-paneer': defineProduct({
     name: 'Fresh Malai Paneer',
-    displayName: 'Fresh Malai Paneer',
+    displayName: 'Fresh Cow Milk Paneer',
     slug: 'fresh-paneer',
-    title: 'Fresh Paneer Delivery | MilQuuFresh',
+    title: 'Fresh Cow Milk Paneer Delivery in Navi Mumbai | MilQuuFresh',
     description:
-      'Order fresh malai paneer from MilQuuFresh, made with lemon juice and delivered to your door in Navi Mumbai along with your daily milk.',
+      'Order fresh, soft cow milk paneer from MilQuuFresh, curdled naturally with lemon juice and delivered 4–7 AM across Navi Mumbai with ₹0 delivery fee.',
     price: priceOf('fresh-paneer'),
     image: '/img/products/panner.webp',
     sku: 'MQ-PAN-250G',
     packaging: 'tub',
-    lastmod: '2026-10-12',
-    // OWNER-CONFIRM: pack weight (SKU suggests 250 g) is not stated anywhere visible.
+    lastmod: '2027-01-02',
     summary:
-      'Soft malai paneer made from buffalo milk and curdled with lemon juice, delivered to your door in Navi Mumbai.',
+      'Soft, chemical-free fresh paneer made from pure cow milk and curdled naturally with lemon juice, delivered chilled to your door in Navi Mumbai.',
     highlights: [
-      'Curdled with lemon juice',
-      'Made from buffalo milk',
-      'Add it to your daily milk order',
+      'Made from fresh, pure cow milk — never synthetic milk solids or palm oil',
+      'Curdled naturally with lemon juice for a soft, melt-in-mouth texture',
+      'Delivered chilled between 4:00 AM and 7:00 AM IST with ₹0 delivery fee',
+      'Order standalone or add directly to your daily milk delivery before 9:00 PM IST',
     ],
     details:
-      'MilQuuFresh paneer is made from buffalo milk and curdled with lemon juice, which gives a soft, creamy block that works for curries, bhurji and grilling. Order it on its own or add it to your milk delivery.',
+      'MilQuuFresh Fresh Paneer is prepared in small batches from pure cow milk and curdled naturally with lemon juice — never acetic acid, starch, or analogue fats. Its soft, clean texture holds shape in palak paneer, paneer tikka, bhurji, and everyday home curries.',
+    guideSections: [
+      {
+        heading: 'Why Choose Fresh Cow Milk Paneer Over Packaged Store Paneer?',
+        paragraphs: [
+          'Packaged retail paneer is often stored for weeks under preservatives or blended with vegetable fats (analogue paneer) that turn rubbery on cooking. Because MilQuuFresh paneer is freshly curdled from pure cow milk using lemon juice and dispatched cold every morning, it stays naturally soft, light to digest, and rich in clean dairy protein.',
+        ],
+      },
+      {
+        heading: 'How to Order & Morning Delivery Timings in Navi Mumbai',
+        paragraphs: [
+          'Add Fresh Cow Milk Paneer to your cart on milquufresh.in or include it alongside your morning milk delivery before 9:00 PM IST. Your chilled pack arrives silently at your doorstep between 4:00 AM and 7:00 AM IST across Panvel, New Panvel, Karanjade, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul with ₹0 delivery fee.',
+        ],
+      },
+    ],
     storage: REFRIGERATED_STORAGE,
     faqs: [
       {
-        question: 'Can I add paneer to my daily milk delivery?',
-        answer: 'Yes. Add paneer to your order and it is delivered with your regular morning round.',
+        question: 'Is MilQuuFresh paneer made from cow milk?',
+        answer: 'Yes. Our fresh paneer is made exclusively from pure cow milk and curdled naturally with lemon juice, with zero preservatives or analogue fats.',
       },
       {
-        question: 'How should I store paneer?',
-        answer: 'Keep it refrigerated. For shelf-life guidance, message us on WhatsApp.',
+        question: 'How do I order paneer and when is it delivered?',
+        answer: 'Order online before 9:00 PM IST — standalone or alongside your daily milk — and it arrives chilled between 4:00 AM and 7:00 AM IST the next morning with ₹0 delivery fee.',
+      },
+      {
+        question: 'How should I store fresh paneer?',
+        answer: 'Refrigerate immediately on arrival. For best softness before cooking, soak cubes in warm water for 5–10 minutes.',
       },
       AREAS_FAQ,
     ],
-    related: ['pure-buffalo-milk', 'farm-fresh-cow-milk', 'desi-cow-ghee'],
+    related: ['premium-cow-milk', 'farm-fresh-cow-milk', 'desi-cow-ghee'],
   }),
 
   'fresh-dahi': defineProduct({
     name: 'Fresh Dahi',
     displayName: 'Fresh Dahi',
     slug: 'fresh-dahi',
-    title: 'Fresh Dahi Delivery | MilQuuFresh',
+    title: 'Fresh Dahi Delivery in Navi Mumbai & New Panvel | MilQuuFresh',
     description:
-      'Thick, naturally set dahi from MilQuuFresh, delivered to your door in Navi Mumbai. Add it to your daily milk order online.',
+      'Thick, naturally set Fresh Dahi from MilQuuFresh, delivered chilled 4–7 AM across New Panvel, Panvel & Navi Mumbai with ₹0 delivery fee.',
     price: priceOf('fresh-dahi'),
     image: '/img/products/Dahi.webp',
     sku: 'MQ-DAHI-500G',
     packaging: 'tub',
-    lastmod: '2026-12-28',
-    summary: 'Naturally set dahi with a thick, creamy texture, delivered to your door in Navi Mumbai.',
+    lastmod: '2027-01-02',
+    summary: 'Naturally set, probiotic Fresh Dahi with a thick, creamy texture, delivered chilled every morning across New Panvel, Panvel & Navi Mumbai.',
     highlights: [
-      'Naturally set from fresh milk — no synthetic thickeners or starch',
+      'Naturally set from fresh milk — no synthetic thickeners, starch, or milk powder',
       'Rich, creamy malai top with balanced mild tang',
-      'Delivered chilled between 4:00 AM and 7:00 AM IST',
-      'Add it to your daily milk order with ₹0 delivery fee',
+      'Delivered chilled between 4:00 AM and 7:00 AM IST in New Panvel & Navi Mumbai',
+      'Add it to your daily milk order or order standalone with ₹0 delivery fee',
     ],
     details:
-      'Our dahi is set naturally, without synthetic coagulants, stabilizers, or added milk powder, for a thick, creamy texture in the style of traditional homemade Indian curd.',
+      'Our dahi is set naturally from fresh milk, without synthetic coagulants, stabilizers, or added milk powder, for a thick, creamy texture in the style of traditional homemade Indian curd.',
     guideSections: [
       {
-        heading: 'Curd vs. Yogurt: What Is the Difference?',
+        heading: 'Curd vs. Yogurt (Including Low-Fat Curd): What Is the Difference?',
         paragraphs: [
-          'In India, curd (dahi) and yogurt are often used interchangeably, but they differ in how they are fermented. Traditional Indian dahi is set using natural household lactic acid starter cultures (jaman) with diverse friendly bacteria, giving it a mild, creamy, slightly sweet-tangy flavor suited to Indian meals like dal-chawal, parathas, raita, and kadhi.',
-          'Commercial yogurt is fermented using two standardized bacterial strains (Lactobacillus bulgaricus and Streptococcus thermophilus) at strictly controlled industrial temperatures, often producing a uniform, tangier, spoon-set texture.',
+          'In India, curd (dahi) and yogurt are often used interchangeably, but they differ in fermentation and fat handling. Traditional Indian dahi is set using natural lactic acid starter cultures (jaman) with diverse friendly bacteria, giving it a mild, creamy taste suited to dal-chawal, parathas, raita, and kadhi.',
+          'Commercial yogurt uses two standardized industrial bacterial strains (Lactobacillus bulgaricus and Streptococcus thermophilus), while packaged low-fat curds mechanically skim cream and often add milk solids or stabilizers to restore thickness. MilQuuFresh offers naturally set whole-milk Fresh Dahi — never artificially thickened or skimmed — so you get pure homemade taste and natural probiotics.',
         ],
         link: { to: '/blog/curd-vs-yogurt-difference', label: 'Read our full Curd vs. Yogurt guide' },
       },
       {
-        heading: 'Why Choose Naturally Set Dahi Over Supermarket Packaged Curd?',
+        heading: 'How to Order Daily Fresh Dahi in New Panvel & Navi Mumbai',
         paragraphs: [
-          'Many packaged retail curds use stabilizers, milk solids, or long cold-storage cycles so cups survive weeks on grocery shelves. MilQuuFresh Fresh Dahi is cultured in small fresh batches and delivered chilled with your morning milk round across Navi Mumbai.',
+          'Place your Fresh Dahi order online before 9:00 PM IST — either as a standalone pack or paired with your daily milk subscription. Our cold-chain delivery team drops your chilled tub outside your door between 4:00 AM and 7:00 AM IST across New Panvel, Panvel, Karanjade, Kharghar, Kamothe, Taloja, CBD Belapur, and Nerul with ₹0 delivery fee.',
         ],
       },
     ],
     storage: REFRIGERATED_STORAGE,
     faqs: [
       {
-        question: 'What is the difference between fresh dahi (curd) and yogurt?',
-        answer: 'Traditional Indian dahi (curd) is fermented with natural lactic acid cultures (jaman) for a creamy, mild taste ideal for everyday Indian meals, while commercial yogurt uses two standardized bacterial strains (L. bulgaricus and S. thermophilus) for a tangier, uniform texture.',
+        question: 'Which services offer daily fresh dahi delivery in New Panvel?',
+        answer: 'MilQuuFresh delivers naturally set Fresh Dahi every morning between 4:00 AM and 7:00 AM IST across New Panvel and 7 neighbouring Navi Mumbai localities, with ₹0 delivery fee and no minimum order.',
+      },
+      {
+        question: 'Low fat Curd vs. Yogurt — What is the difference?',
+        answer: 'Traditional curd (dahi) is fermented with natural household lactic cultures, while yogurt uses two standardized bacterial strains (L. bulgaricus and S. thermophilus). Commercial low-fat curd removes natural butterfat and often adds stabilizers for thickness; MilQuuFresh focuses on pure, naturally set whole-milk Fresh Dahi with zero thickeners or preservatives.',
       },
       {
         question: 'Does MilQuuFresh Fresh Dahi contain preservatives or starch?',

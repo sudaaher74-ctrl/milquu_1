@@ -40,7 +40,11 @@ const BlogPreview = () => {
               Milk &amp; Dairy Guides
             </h2>
             <p className="mt-3 text-gray-600 text-base max-w-2xl">
-              Learn about A2 cow milk, full-cream buffalo milk, Vedic Bilona ghee, fresh dahi, paneer, and how to choose pure daily dairy.
+              Learn about A2 cow milk, full-cream{' '}
+              <Link to="/product/pure-buffalo-milk" className="text-milquu-blue font-semibold hover:underline">buffalo milk</Link>,{' '}
+              Vedic Bilona ghee, fresh dahi, cow milk paneer,{' '}
+              <Link to="/blog/benefits-of-farm-fresh-milk" className="text-milquu-blue font-semibold hover:underline">farm fresh milk benefits</Link>, and our{' '}
+              <Link to="/blog/is-low-fat-milk-right-for-you" className="text-milquu-blue font-semibold hover:underline">fresh milk dairy</Link> guide.
             </p>
           </div>
 

@@ -8,7 +8,7 @@ import { ArrowRight, CheckCircle2, CalendarDays, Milk, Wallet } from 'lucide-rea
 import SEOHead from '../components/seo/SEOHead';
 import { trackSubscribe } from '../utils/analytics';
 import { versionedImg } from '../utils/assetUrl';
-import { priceOf } from '../data/prices';
+import { priceOf, milkPrice, packPrice, COW, A2, BUFFALO, GHEE, PANEER } from '../data/prices';
 import { SERVED_AREAS, LOCATION_PAGES } from '../data/locations';
 import { enter } from '../utils/firstPage';
 
@@ -610,40 +610,138 @@ const Subscription = () => {
           </form>
         </motion.div>
 
-        {/* What the plan includes — same facts as the delivery guide and refund policy */}
-        <section className="mt-12 grid md:grid-cols-2 gap-6" aria-label="About the subscription">
-          <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
-            <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-3">What you get</h2>
-            <p className="text-gray-600 leading-relaxed">
-              A regular milk round for homes that need milk every day, on alternate days or once a week. Choose cow milk, A2 cow milk or buffalo milk in 500 ml or 1 litre, and set how many packs you want.
-            </p>
-            <ul className="mt-4 space-y-2 text-gray-600 list-disc pl-5">
-              <li>Delivered between 4:00 AM and 7:00 AM IST</li>
-              <li>₹0 delivery fee and no minimum order</li>
-              <li>Pause, skip, resume or cancel before 9:00 PM IST for the next morning</li>
-              <li>Each delivery is paid from your MilQuuFresh wallet</li>
-            </ul>
+        {/* What the plan includes — real prices, schedule options, and delivery rules */}
+        <section className="mt-12 space-y-6" aria-label="About the subscription">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
+              <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-3">What Your Daily Milk Subscription Includes</h2>
+              <p className="text-gray-600 leading-relaxed">
+                MilQuuFresh runs a dedicated morning milk route across Navi Mumbai for families who want unhomogenized, farm-direct milk without visiting a shop every morning. Choose between{' '}
+                <Link to="/product/premium-cow-milk" className="text-milquu-blue font-semibold hover:underline">Premium Cow Milk</Link>,{' '}
+                <Link to="/product/farm-fresh-cow-milk" className="text-milquu-blue font-semibold hover:underline">A2 Gir Cow Milk</Link>, or{' '}
+                <Link to="/product/pure-buffalo-milk" className="text-milquu-blue font-semibold hover:underline">Premium Buffalo Milk</Link>{' '}
+                in 500 ml or 1 Litre returnable glass bottles.
+              </p>
+              <ul className="mt-4 space-y-2 text-gray-600 list-disc pl-5">
+                <li><strong>Morning delivery window:</strong> Silent doorstep drop between 4:00 AM and 7:00 AM IST.</li>
+                <li><strong>Zero hidden charges:</strong> ₹0 delivery fee, no minimum order value, and 0% GST on fresh milk.</li>
+                <li><strong>Flexible 9:00 PM IST cut-off:</strong> Pause for travel, skip a single morning, change bottle quantity, or cancel anytime before 9:00 PM for the next morning.</li>
+                <li><strong>Transparent prepaid wallet:</strong> Only delivered mornings are deducted from your MilQuuFresh wallet; if a delivery ever fails, the amount is automatically refunded back to your wallet.</li>
+                <li><strong>Add fresh dairy anytime:</strong> Pair your milk round with <Link to="/product/fresh-dahi" className="text-milquu-blue font-semibold hover:underline">Fresh Dahi</Link>, <Link to="/product/fresh-paneer" className="text-milquu-blue font-semibold hover:underline">Cow Milk Paneer</Link>, or <Link to="/product/desi-cow-ghee" className="text-milquu-blue font-semibold hover:underline">Bilona Desi Cow Ghee</Link>.</li>
+              </ul>
+            </div>
+
+            <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
+              <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-3">How to Start in 3 Simple Steps</h2>
+              <ol className="space-y-2.5 text-gray-600 list-decimal pl-5">
+                <li><strong>Build your plan above:</strong> Pick your milk type, pack size (500 ml or 1 Litre), daily quantity, and delivery schedule (Daily, Alternate Days, or Once a Week).</li>
+                <li><strong>Add your Navi Mumbai address:</strong> Sign in with your phone number and enter your flat, wing, society name, and locality.</li>
+                <li><strong>Top up your wallet:</strong> Recharge via UPI (PhonePe, Google Pay, CRED) or Card. Plans confirmed before 9:00 PM IST start delivering the very next morning between 4:00 AM and 7:00 AM.</li>
+              </ol>
+
+              <h3 className="text-lg font-bold text-milquu-dark mt-6 mb-2">Where We Deliver Every Morning</h3>
+              <p className="text-gray-600 leading-relaxed">
+                {SERVED_AREAS.map((area, i) => {
+                  const page = LOCATION_PAGES.find((l) => l.areaSlug === area.slug);
+                  return (
+                    <span key={area.slug}>
+                      {i > 0 && ', '}
+                      {page ? <Link to={page.path} className="text-milquu-blue font-semibold hover:underline">{area.name}</Link> : area.name}
+                    </span>
+                  );
+                })}
+                . See our <Link to="/milk-delivery-timings-and-subscription-guide" className="text-milquu-blue font-semibold hover:underline">delivery timings and subscription guide</Link> or explore{' '}
+                <Link to="/blog/benefits-of-farm-fresh-milk" className="text-milquu-blue font-semibold hover:underline">farm fresh milk benefits</Link> and our{' '}
+                <Link to="/blog/is-low-fat-milk-right-for-you" className="text-milquu-blue font-semibold hover:underline">fresh milk dairy guide</Link>.
+              </p>
+            </div>
           </div>
-          <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
-            <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-3">How to start</h2>
-            <ol className="space-y-2 text-gray-600 list-decimal pl-5">
-              <li>Pick your milk, pack size, quantity and delivery days above.</li>
-              <li>Sign in and add your delivery address.</li>
-              <li>Top up your wallet. Your first delivery comes the next morning if you order before 9:00 PM IST.</li>
-            </ol>
-            <h3 className="text-lg font-bold text-milquu-dark mt-6 mb-2">Where we deliver</h3>
-            <p className="text-gray-600 leading-relaxed">
-              {SERVED_AREAS.map((area, i) => {
-                const page = LOCATION_PAGES.find((l) => l.areaSlug === area.slug);
-                return (
-                  <span key={area.slug}>
-                    {i > 0 && ', '}
-                    {page ? <Link to={page.path} className="text-milquu-blue font-semibold hover:underline">{area.name}</Link> : area.name}
-                  </span>
-                );
-              })}
-              . Read the <Link to="/milk-delivery-timings-and-subscription-guide" className="text-milquu-blue font-semibold hover:underline">delivery timings and subscription guide</Link>.
+
+          <div className="bg-white/90 rounded-3xl p-8 border border-gray-100">
+            <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-2">Subscription Milk &amp; Dairy Price List</h2>
+            <p className="text-sm text-gray-600 mb-5">
+              Same transparent farm-direct pricing across all 8 Navi Mumbai localities — ₹0 delivery fee, no surge charges, and no long-term lock-in.
             </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
+                    <th className="py-3 pr-4 font-semibold">Product</th>
+                    <th className="py-3 px-4 font-semibold">Available Sizes &amp; Price</th>
+                    <th className="py-3 px-4 font-semibold">Best For</th>
+                    <th className="py-3 pl-4 font-semibold text-right">Delivery Fee</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-gray-700">
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-milquu-dark">
+                      <Link to="/product/premium-cow-milk" className="hover:text-milquu-blue hover:underline">Premium Cow Milk</Link>
+                    </td>
+                    <td className="py-3 px-4">{milkPrice(COW)}</td>
+                    <td className="py-3 px-4">Daily family tea, coffee &amp; light nutrition</td>
+                    <td className="py-3 pl-4 text-right font-semibold text-emerald-700">₹0 (Free)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-milquu-dark">
+                      <Link to="/product/farm-fresh-cow-milk" className="hover:text-milquu-blue hover:underline">A2 Gir Cow Milk</Link>
+                    </td>
+                    <td className="py-3 px-4">{milkPrice(A2)}</td>
+                    <td className="py-3 px-4">Easy A2 beta-casein digestion for kids &amp; elders</td>
+                    <td className="py-3 pl-4 text-right font-semibold text-emerald-700">₹0 (Free)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-milquu-dark">
+                      <Link to="/product/pure-buffalo-milk" className="hover:text-milquu-blue hover:underline">Premium Buffalo Milk</Link>
+                    </td>
+                    <td className="py-3 px-4">{milkPrice(BUFFALO)}</td>
+                    <td className="py-3 px-4">Thick malai, rich chai, homemade curd &amp; sweets</td>
+                    <td className="py-3 pl-4 text-right font-semibold text-emerald-700">₹0 (Free)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-milquu-dark">
+                      <Link to="/product/fresh-dahi" className="hover:text-milquu-blue hover:underline">Fresh Dahi (Curd)</Link>
+                    </td>
+                    <td className="py-3 px-4">{packPrice('fresh-dahi')}</td>
+                    <td className="py-3 px-4">Naturally set probiotic curd for daily meals</td>
+                    <td className="py-3 pl-4 text-right font-semibold text-emerald-700">₹0 (Free)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-milquu-dark">
+                      <Link to="/product/fresh-paneer" className="hover:text-milquu-blue hover:underline">Fresh Cow Milk Paneer</Link>
+                    </td>
+                    <td className="py-3 px-4">{packPrice(PANEER)}</td>
+                    <td className="py-3 px-4">Soft, chemical-free paneer made from cow milk</td>
+                    <td className="py-3 pl-4 text-right font-semibold text-emerald-700">₹0 (Free)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-milquu-dark">
+                      <Link to="/product/desi-cow-ghee" className="hover:text-milquu-blue hover:underline">Bilona Desi Cow Ghee</Link>
+                    </td>
+                    <td className="py-3 px-4">{packPrice(GHEE)}</td>
+                    <td className="py-3 px-4">Traditional granular (danedar) A2 cow ghee</td>
+                    <td className="py-3 pl-4 text-right font-semibold text-emerald-700">₹0 (Free)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="bg-white/80 rounded-3xl p-8 border border-gray-100">
+            <h2 className="text-2xl font-serif font-bold text-milquu-dark mb-4">Common Subscription Questions</h2>
+            <div className="grid md:grid-cols-2 gap-4 text-sm">
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                <h3 className="font-bold text-milquu-dark mb-1">Can I pause milk delivery when travelling?</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Yes. Open your MilQuuFresh account or app and pause or skip any date before 9:00 PM IST. No money is deducted for paused days, and your wallet balance stays safe.
+                </p>
+              </div>
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                <h3 className="font-bold text-milquu-dark mb-1">Is there any minimum lock-in or monthly commitment?</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  No. You can start with as little as 500 ml on alternate days, switch between Cow, A2 Gir Cow, and Buffalo milk anytime, or cancel before 9:00 PM IST with zero penalty.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
